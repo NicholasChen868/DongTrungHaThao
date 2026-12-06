@@ -541,8 +541,26 @@
   border-top: 1px solid var(--border-gold);
 }
 
+.hero-fact {
+  white-space: nowrap;
+}
+
+/* Dấu chấm giữa thuộc về mục đứng sau nó: không bao giờ treo lẻ ở cuối dòng */
 .hero-facts-dot {
+  margin-right: var(--space-3);
   color: var(--gold-primary);
+}
+
+/* Màn hẹp: mỗi mục một dòng có chủ đích, bỏ dấu chấm giữa */
+@media (max-width: 599px) {
+  .hero-facts {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .hero-facts-dot {
+    display: none;
+  }
 }
 
 .page-hero .container > * + * {
@@ -661,9 +679,15 @@
   color: var(--text-secondary);
 }
 
+/* Màn hẹp: dấu to hơn một chút so với chữ để "Một sản phẩm" nằm gọn trong vòng trong */
 @media (max-width: 599px) {
   .hero-seal {
-    --seal: 7.25rem;
+    --seal: 8.25rem;
+    gap: 0;
+  }
+
+  .hero-seal-big {
+    font-size: calc(var(--seal) * 0.2);
   }
 }
 

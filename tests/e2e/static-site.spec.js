@@ -1531,7 +1531,7 @@ const fabScan = (page, fromSel, toSel) => page.evaluate(async ([fromSel, toSel])
     const from = fromSel ? Math.max(0, abs(fromSel, 'top') - window.innerHeight) : 0;
     const to = toSel ? abs(toSel, 'bottom') : document.documentElement.scrollHeight - window.innerHeight;
     const fab = document.querySelector('.fab');
-    const blocks = [...document.querySelectorAll('[data-fab-avoid]')].flatMap((r) => [...r.querySelectorAll('p, li, h1, h2, h3, blockquote, figcaption, dt, dd, summary, a.btn')]);
+    const blocks = [...document.querySelectorAll('[data-fab-avoid]')].flatMap((r) => [...r.querySelectorAll('p, li, h1, h2, h3, blockquote, figcaption, dt, dd, summary, a.btn, .sample-badge')]);
     const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
     let shown = 0;
     const bad = [];
@@ -1547,8 +1547,13 @@ const fabScan = (page, fromSel, toSel) => page.evaluate(async ([fromSel, toSel])
         const bottom = window.innerHeight - parseFloat(cs.bottom);
         const f = { left: right - fab.offsetWidth, top: bottom - fab.offsetHeight, right, bottom };
         const range = document.createRange();
-        // So từng nút chữ (bỏ icon / watermark SVG)
+        // Nút / nhãn "Ảnh mẫu": so cả khung; chữ khác: so từng nút chữ (bỏ icon / watermark SVG)
         outer: for (const el of blocks) {
+            if (el.matches('a.btn, .sample-badge')) {
+                const b = el.getBoundingClientRect();
+                if (b.width && b.right > f.left && b.left < f.right && b.bottom > f.top && b.top < f.bottom) { bad.push(`${Math.round(y)}: [khung] ${el.textContent.trim().slice(0, 40)}`); break; }
+                continue;
+            }
             const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
             for (let node = walker.nextNode(); node; node = walker.nextNode()) {
                 if (!node.textContent.trim() || node.parentElement.closest('svg')) continue;
@@ -1612,4 +1617,70 @@ test('vòng 3–4: Lora chỉ ở h1, câu trích Câu chuyện, tên sản ph�
     expect([...new Set(await loraOf())].sort()).toEqual(['dấu niêm', 'h1', 'tên sản phẩm']);
     // Watermark con dấu GMP ≥ 120px (đo sau hiệu ứng "đặt xuống")
     expect((await page.locator('.wm--seal').boundingBox()).height).toBeGreaterThanOrEqual(119.5);
+});
+
+// ===================================
+// MD-UI-03 vòng 5 — vào thẳng neo ở CPU chậm (N-10), dấu niêm + dòng thông tin ở màn hẹp (N-11)
+// ===================================
+test('vào thẳng /#product, /#use, /#dealer ở CPU chậm 4×: CLS < 0.1 và dừng đúng mục (lặp 3 lần)', async ({ browser }) => {
+    for (const hash of ['#product', '#use', '#dealer']) {
+        for (let i = 0; i < 3; i += 1) {
+            const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+            const page = await ctx.newPage();
+            await page.route(/fonts\.(googleapis|gstatic)\.com|\/_vercel\//, (route) => route.fulfill({ status: 200, body: '' }));
+            const cdp = await ctx.newCDPSession(page);
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+            await page.addInitScript(() => {
+                window.__cls = 0;
+                new PerformanceObserver((list) => {
+                    for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+                }).observe({ type: 'layout-shift', buffered: true });
+            });
+            await page.goto(`/${hash}`);
+            await page.waitForLoadState('networkidle');
+            await page.waitForTimeout(1500);
+            const r = await page.evaluate((id) => ({ cls: window.__cls, top: document.querySelector(id).getBoundingClientRect().top }), hash);
+            expect(r.cls, `${hash} lần ${i + 1}: CLS ${r.cls.toFixed(3)}`).toBeLessThan(0.1);
+            // Mục đích nằm ngay dưới menu (sai số ±40px)
+            expect(Math.abs(r.top - 68), `${hash} lần ${i + 1}: mục cách đỉnh ${Math.round(r.top)}px`).toBeLessThanOrEqual(40);
+            await ctx.close();
+        }
+    }
+});
+
+test('màn < 600px: chữ trong dấu niêm nằm gọn trong vòng trong; dòng thông tin không có dấu "·" lẻ cuối dòng', async ({ page }) => {
+    for (const [w, h] of [[360, 780], [390, 844], [414, 896], [599, 900]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        await waitAnimations(page);
+        const seal = await page.locator('#hero .hero-seal').evaluate((el) => {
+            const c = el.getBoundingClientRect();
+            const cx = c.left + c.width / 2; const cy = c.top + c.height / 2;
+            const inner = c.width / 2 - parseFloat(getComputedStyle(el).borderTopWidth) - 2;
+            const range = document.createRange();
+            const out = [];
+            el.querySelectorAll('span').forEach((s) => {
+                range.selectNodeContents(s);
+                for (const r of range.getClientRects()) {
+                    for (const [x, y] of [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]]) {
+                        const d = Math.hypot(x - cx, y - cy);
+                        if (d > inner) out.push(`${s.textContent} lệch ${Math.round(d - inner)}px`);
+                    }
+                }
+            });
+            return out;
+        });
+        expect(seal, `${w}: ${seal.join(', ')}`).toEqual([]);
+        const dangling = await page.locator('#hero .hero-facts').evaluate((p) => {
+            // Mỗi dấu "·" đang hiện phải nằm cùng dòng với chữ ngay sau nó
+            return [...p.querySelectorAll('.hero-facts-dot')].filter((d) => d.offsetParent).filter((d) => {
+                const next = d.nextSibling; const range = document.createRange(); range.selectNodeContents(next.nodeType === 3 ? next : next);
+                const a = d.getBoundingClientRect(); const b = range.getClientRects()[0];
+                return !b || Math.abs(a.top - b.top) > 4;
+            }).length;
+        });
+        expect(dangling, `${w}: dấu "·" lẻ`).toBe(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${w}`).toBeLessThanOrEqual(0);
+    }
 });

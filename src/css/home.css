@@ -166,27 +166,34 @@
   padding-block: 0;
 }
 
-/* Có JS và không giảm chuyển động: trong lúc lifecycle.js chưa chọn chế độ (chưa có data-mode), vòng đời còn ở dạng
-   danh sách ngắn nên ảnh lazy bên dưới bị trình duyệt coi là "gần màn đầu" rồi tải sớm. Tạm chưa vẽ các ảnh đó
-   (khung sân khấu giữ nguyên kích thước, không xô chữ). JS chạy → có data-mode → ảnh hiện như thường.
-   JS không chạy được → sau 2,5 giây ảnh tự hiện (danh sách bước tĩnh đủ 4 ảnh, không khoảng trống). */
+/* Có JS và không giảm chuyển động: trong lúc lifecycle.js chưa chọn chế độ (chưa có data-mode) — tối đa 2,5 giây:
+   (1) giữ sẵn chiều cao chế độ cuộn của vòng đời (400svh) để khách vào thẳng /#product, /#use, /#dealer không bị
+       trang nhảy khi JS bật chế độ cuộn (CLS);
+   (2) tạm chưa vẽ các ảnh dưới màn đầu (bước tĩnh, cảnh 5, 6, Đại lý; khung giữ nguyên kích thước) để trình duyệt
+       không tải sớm.
+   JS chạy → có data-mode → hết chờ ngay. JS không chạy được → biến --js-wait tự hết hạn sau 2,5 giây: vòng đời về
+   danh sách bước tĩnh đủ 4 ảnh, không để khoảng trống. Trình duyệt không hỗ trợ truy vấn kiểu → bỏ qua (an toàn). */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .home-main:has(> .lifecycle:not([data-mode])) :is(.life-fig, #product .stage, #use .stage, #dealer .stage) {
+  .home-main:has(> .lifecycle:not([data-mode])) {
     --js-wait: 1;
     animation: js-wait-end 0s 2.5s forwards;
   }
 }
 
-/* Biến chờ hết hạn sau 2,5 giây (khung vẫn hiển thị nên hiệu ứng luôn chạy, kể cả khi JS hỏng) */
+/* Biến chờ hết hạn sau 2,5 giây (khối <main> luôn hiển thị nên hiệu ứng luôn chạy, kể cả khi JS hỏng) */
 @keyframes js-wait-end {
   to {
     --js-wait: 0;
   }
 }
 
-/* Trình duyệt không hỗ trợ truy vấn kiểu này thì bỏ qua cả khối: ảnh hiện ngay như bình thường (an toàn) */
 @container style(--js-wait: 1) {
-  .stage > img {
+  .lifecycle:not([data-mode]) {
+    height: 400svh;
+    padding-block: 0;
+  }
+
+  :is(.life-fig, #product .stage, #use .stage, #dealer .stage) > img {
     display: none;
   }
 }
