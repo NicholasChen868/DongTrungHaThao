@@ -34,7 +34,7 @@ Trang Câu chuyện cũ kể nhà máy Hà Giang nuôi cấy 45 ngày và loài 
 **Chương II — câu đã sửa** (bỏ vế "nuôi cấy, thu hoạch"):
 > Nhà máy ở Hà Giang, nơi tôi đặt toàn bộ khâu nuôi cấy, thu hoạch, đóng gói.
 
-Trên trang hiện là: "Nhà máy ở Hà Giang, nơi tôi đặt khâu đóng gói." (cần Bố xác nhận nhà máy làm khâu gì).
+MD-UI-03 (06/12/2026) bỏ luôn câu này: trang chỉ còn kể "ba nơi: vùng nguyên liệu ở Tây Tạng, Hà Giang, và văn phòng ở Sài Gòn" và những chuyến lên Hà Giang, không nói Hà Giang làm khâu gì (cần Bố xác nhận).
 
 **Chương III — đoạn đã gỡ hẳn:**
 > Người ta hay hỏi tôi nuôi cấy Đông Trùng Hạ Thảo mất bao lâu. Câu trả lời là 45 ngày, và không ngày nào trong đó tôi lơ là được.
@@ -48,11 +48,11 @@ Trên trang hiện là: "Nhà máy ở Hà Giang, nơi tôi đặt khâu đóng 
 **Chương III — câu đã sửa:**
 > Sau thu hoạch là sấy thăng hoa: sấy ở nhiệt độ cực thấp trong áp suất chân không, …
 
-Trên trang hiện là: "Đông trùng được sấy thăng hoa: sấy ở nhiệt độ cực thấp trong áp suất chân không, …"
+Trên trang hiện là (MD-UI-03): "Nguyên liệu được sấy thăng hoa, tức là sấy ở nhiệt độ thấp trong chân không cho nước chuyển thẳng thành hơi, khác với sấy bằng nhiệt thông thường." (bỏ vế "giữ được gần như toàn bộ dưỡng chất" vì không kiểm chứng được).
 
 > **Mỗi viên là 100% con nhộng Cordyceps militaris nguyên chất.** Cordyceps militaris là loài nấm dược liệu ký sinh trên nhộng côn trùng; phần con nhộng có hàm lượng cordycepin và adenosine cao nhất.
 
-Trên trang hiện là: "**Mỗi viên là 100% Đông Trùng Hạ Thảo Tây Tạng (Cordyceps sinensis) nguyên chất.**" (câu thứ hai gỡ vì nói về loài militaris).
+MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu chuyện (chờ bản tự công bố sản phẩm để đối chiếu thành phần); trang chỉ còn: "Maldala làm từ Đông Trùng Hạ Thảo Tây Tạng (Cordyceps sinensis); trên hộp in nguồn gốc Tây Tạng."
 
 **Cần Bố xác nhận thêm:**
 - [ ] Quy trình thật từ lúc nhập nguyên liệu Tây Tạng tới lúc đóng viên (mỗi bước bao lâu, làm ở đâu).
@@ -61,6 +61,8 @@ Trên trang hiện là: "**Mỗi viên là 100% Đông Trùng Hạ Thảo Tây T
 - [ ] Web gọi nguyên liệu là "con nhộng"; đông trùng Tây Tạng ký sinh trên ấu trùng (sâu non) — có giữ chữ "nhộng" không.
 - [ ] Vỏ nang: web ghi "vỏ nang thực vật HPMC (không gelatin động vật)" — viên thật màu đồng nâu ánh kim, cần xác nhận chất liệu vỏ.
 - [ ] Ảnh `og-share.png` đang ghi sai tên thương hiệu (chưa sửa vòng này).
+- [ ] Trang Câu chuyện vẫn ghi "không pha bột phụ, không trộn tá dược, không dùng chất bảo quản" (lời Bố trong truyện gốc) — đối chiếu với bản tự công bố khi có.
+- [ ] Meta / og của trang Câu chuyện (tiêu đề chia sẻ, mô tả) chưa sửa trong MD-UI-03 vòng 1 vì là thẻ SEO (CLAUDE.md: hỏi trước).
 - [ ] Ảnh hộp hero là ảnh thật được phục chế độ nét bằng AI, đã đối chiếu chữ với ảnh gốc; thay bằng ảnh chụp gốc độ phân giải cao khi có (`public/images/that-hop-mo-*.webp`).
 
 ---

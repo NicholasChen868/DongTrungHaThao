@@ -1,7 +1,7 @@
 /* ===================================
    TRANG PHỤ — Đại lý, 404, Câu chuyện, Chính sách (DESIGN.md)
-   Chỉ dùng component chung (layout.css). Trang Câu chuyện + Chính sách: đồng bộ QUA CSS,
-   không sửa markup (cau-chuyen.html, chinh-sach-*.html, generate_policies.cjs).
+   Chỉ dùng component chung (layout.css). Trang Chính sách: đồng bộ QUA CSS,
+   không sửa markup (chinh-sach-*.html, generate_policies.cjs).
    =================================== */
 
 /* ---------- ĐẠI LÝ ---------- */
@@ -18,7 +18,10 @@
   margin-top: var(--space-5);
 }
 
-/* ---------- CÂU CHUYỆN (markup không sửa — đồng bộ qua CSS) ---------- */
+/* ---------- CÂU CHUYỆN — trang đọc dài (MD-UI-03) ----------
+   Mở đầu = hero cùng khuôn trang đại lý (chữ trái, ảnh thật phải). Thân bài: một cột chữ ~65 ký tự / dòng
+   ở giữa; mục lục dính bên trái từ 1200px, dưới 1200px là một hàng cuộn ngang dính ngay dưới menu.
+   Ảnh trong chương rộng hơn cột chữ một chút; câu trích nguyên tắc Lora nghiêng, nhấn vàng, một lần. */
 .reading-progress {
   position: fixed;
   top: 0;
@@ -31,94 +34,261 @@
   transform-origin: left center;
 }
 
-/* Mở đầu = hero rút gọn: nhãn + h1 + dòng phụ */
-.story-opening,
-.story-cta {
-  padding-block: var(--section-y);
+.story-page {
+  --story-measure: 34em;            /* bề rộng cột chữ ≈ 60–70 ký tự */
+  --story-toc-bar: 3.5rem;          /* chiều cao hàng mục lục trên màn hẹp */
 }
 
-.story-kicker {
-  margin-bottom: var(--space-4);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  color: var(--gold-light);
+/* Thân bài: mục lục + các chương */
+.story-body {
+  padding-bottom: calc(var(--section-y) / 2);
 }
 
-.story-title {
-  margin-bottom: var(--space-5);
+.story-chapters {
+  width: 100%;
+  max-width: var(--story-measure);
+  margin-inline: auto;
 }
 
-.story-title-line {
-  display: block;
-}
-
-.story-lead {
-  font-size: var(--fs-md);
-  line-height: 1.6;
-  color: var(--text-secondary);
-}
-
-/* Chương trong trang đọc dài: nửa nhịp section */
+/* Chương: nửa nhịp section; cuộn tới chương không bị menu (và hàng mục lục) che */
 .chapter {
   padding-block: calc(var(--section-y) / 2);
+  scroll-margin-top: calc(var(--header-h) + var(--story-toc-bar) + var(--space-4));
 }
 
-.chapter .chapter-number {
-  margin-bottom: var(--space-4);
+.chapter + .chapter {
+  border-top: 1px solid var(--border);
+}
+
+.chapter-head {
+  margin-bottom: var(--space-6);
+}
+
+.chapter-number {
+  margin-bottom: var(--space-3);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--gold-light);
 }
 
-.chapter-inner p {
-  margin-bottom: var(--space-4);
-  line-height: 1.85;
+.chapter > p {
+  margin-bottom: var(--space-5);
+  line-height: 1.75;
   color: var(--text-secondary);
 }
 
-.chapter-inner em,
-.pull-quote blockquote {
+.chapter > p:last-child {
+  margin-bottom: 0;
+}
+
+.chapter strong {
+  color: var(--text-primary);
+}
+
+.chapter em {
   font-family: var(--font-quote);
   font-style: italic;
   color: var(--text-primary);
 }
 
-.story-divider {
-  width: 3rem;
-  height: 1px;
-  margin: var(--space-6) auto;
-  background: var(--gold-primary);
-  border: 0;
+/* Câu trích nguyên tắc: một lần duy nhất trong trang */
+.story-quote {
+  margin: var(--space-7) 0;
+  padding: var(--space-2) 0 var(--space-2) var(--space-6);
+  border-left: 2px solid var(--gold-primary);
 }
 
-.pull-quote {
-  max-width: calc(var(--container-narrow) + 2 * var(--gutter));
-  margin: var(--space-7) auto;
-  padding: var(--space-7) var(--gutter);
-  border-block: 1px solid var(--border-gold);
-}
-
-.pull-quote blockquote {
+.story-quote p {
+  font-family: var(--font-quote);
   font-size: var(--fs-xl);
+  font-style: italic;
   line-height: var(--lh-quote);
+  color: var(--text-primary);
 }
 
-/* Dải cuối Câu chuyện: cảnh nền đỏ thẫm */
-.story-cta {
-  background: var(--crimson);
+/* Ảnh trong chương: rộng hơn cột chữ một chút (màn rộng), có chú thích ngắn */
+.story-figure {
+  margin: var(--space-7) 0;
 }
 
-.story-page > .story-cta {
-  margin-top: var(--space-7);
+.story-figure .stage {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 
-.story-cta h2 {
-  margin-bottom: var(--space-3);
+.story-figure-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
-.story-cta .sub {
-  margin-bottom: var(--space-6);
-  color: var(--text-secondary);
+.story-figure figcaption {
+  margin-top: var(--space-3);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Hộp mở là ảnh đứng: khung 5:4 chung, ảnh tràn cao hơn một chút cho hộp đủ to */
+.story-figure-tall > img {
+  inset: 3% 4% 6%;
+  height: 91%;
+}
+
+@media (min-width: 768px) {
+  .story-figure {
+    margin-inline: calc(var(--space-7) * -1);
+  }
+
+  .story-figure-row {
+    gap: var(--space-4);
+  }
+
+  .story-figure figcaption {
+    padding-inline: var(--space-7);
+  }
+
+  .story-quote {
+    margin-inline: calc(var(--space-6) * -1) 0;
+  }
+}
+
+/* Mục lục — màn hẹp: một hàng cuộn ngang dính dưới menu */
+.story-toc {
+  position: sticky;
+  top: var(--header-h);
+  z-index: calc(var(--z-header) - 10);
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-block: 1px solid var(--border);
+}
+
+.story-toc-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.story-toc-list {
+  display: flex;
+  gap: var(--space-2);
+  min-height: var(--story-toc-bar);
+  align-items: center;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.story-toc-list::-webkit-scrollbar {
+  display: none;
+}
+
+.story-toc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.story-toc-num {
+  min-width: 1.75em;
+  font-weight: var(--fw-semibold);
+  color: var(--gold-primary);
+}
+
+.story-toc-link:hover {
+  color: var(--text-primary);
+}
+
+.story-toc-link[aria-current] {
+  color: var(--text-primary);
+  background: var(--gold-soft);
+}
+
+/* Mục lục — màn rộng: cột trái dính, cột chữ ở giữa trang */
+@media (min-width: 1200px) {
+  .story-page {
+    --story-toc-bar: 0px;
+  }
+
+  .story-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--story-measure) minmax(0, 1fr);
+    column-gap: var(--grid-gap);
+  }
+
+  .story-chapters {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: none;
+  }
+
+  .story-toc {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    top: calc(var(--header-h) + var(--space-7));
+    margin: calc(var(--section-y) / 2) 0 0;
+    padding: 0;
+    max-width: 13rem;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 0;
+  }
+
+  .story-toc-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    margin-bottom: var(--space-3);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .story-toc-list {
+    display: grid;
+    gap: var(--space-1);
+    min-height: 0;
+    overflow: visible;
+    border-left: 1px solid var(--border);
+  }
+
+  .story-toc-link {
+    display: flex;
+    margin-left: -1px;
+    padding: var(--space-2) var(--space-3);
+    white-space: normal;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+  }
+
+  .story-toc-link[aria-current] {
+    background: none;
+    border-left-color: var(--gold-primary);
+  }
 }
 
 /* ---------- CHÍNH SÁCH (markup sinh từ generate_policies.cjs — không sửa) ---------- */
