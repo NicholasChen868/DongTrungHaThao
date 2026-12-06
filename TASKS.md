@@ -50,8 +50,11 @@ link cũ tự chuyển hướng (`vercel.json`).
 - [ ] **Ảnh thật** — mục Quy trình và mục Sản phẩm đang dùng ảnh mẫu (có nhãn "Ảnh mẫu"):
       `images/process-cultivation-room.png` (bản nén `public/images/process-cultivation-room.webp`),
       `public/images/golden-powder.png`. Có ảnh chụp thật nhà máy / bột viên nang thì thay vào `index.html`.
-- [ ] **Xác nhận ảnh hero** — `product-cordyceps.png` (CLAUDE.md ghi là ảnh thật, đang dùng làm ảnh chính, không nhãn)
-      giống hệt từng byte với `premium-bottle.png` (trước đây gắn nhãn "Ảnh mẫu"). Nếu thật ra là ảnh mẫu → cần gắn nhãn.
+- [ ] **Ảnh hero là ảnh AI** (anh Kha xác nhận 06/12/2026) — `product-cordyceps.png` đang làm ảnh chính mà
+      **chưa có nhãn "Ảnh mẫu"**. Gắn nhãn (vé ảnh MD-UI-03, hoặc sớm hơn trong MD-UI-02), rồi thay bằng ảnh chụp
+      lọ thật khi Bố gửi. Lưu ý: test e2e hiện khẳng định hero *không* có nhãn — phải đảo lại.
+- [ ] **Ảnh hiện khi chia sẻ link (`og-share.png`) ghi sai tên thương hiệu** — trên ảnh là "Maldala Duy Đức" (thiếu
+      chữ "l"); ảnh vuông 640×640. Làm lại khổ 1200×630, đúng "Maldalla Duy Đức" (vé MD-UI-03).
 - [ ] **Điều khoản sử dụng, Điều 5** vẫn ghi "Một số khu vực Website yêu cầu tài khoản đăng nhập" — website không còn
       đăng nhập. Cần người duyệt câu chữ pháp lý trước khi sửa (`generate_policies.cjs`).
 - [ ] **Tên miền trong chính sách** — 3 trang pháp lý ghi `maldalladuyduc.com` (chưa tồn tại); website thật là
@@ -60,6 +63,12 @@ link cũ tự chuyển hướng (`vercel.json`).
       "Trao đổi 1:1, có tài liệu sản phẩm", "gọi lại trong vòng 24 giờ làm việc", "ký hợp đồng đại lý bằng văn bản".
 - [ ] **Mạng xã hội** — link Facebook / TikTok / YouTube `@maldalladuyduc` và nút Messenger đã gỡ (06/12/2026)
       vì cả 4 trang đều không tồn tại. Khi Bố có trang thật thì thêm lại vào khung "Thông Tin Liên Hệ".
+- [ ] **Chuyển hosting trước khi gửi link cho khách** (chốt 06/12/2026) — gói Vercel Hobby (miễn phí) chỉ cho dùng
+      phi thương mại, và điều khoản tính cả "quảng cáo bán sản phẩm" là thương mại. Lúc này chỉ anh Kha và Bố xem
+      nên **giữ Vercel miễn phí**. Ngày Bố bắt đầu gửi link cho khách: chuyển sang **Railway gói Hobby (5 USD/tháng)**
+      trên một **tài khoản riêng của gia đình** (không dùng chung tài khoản công việc), hoặc một host miễn phí có
+      điều khoản cho phép thương mại. Khi chuyển: thay `vercel.json` (CSP + redirect) bằng cấu hình tương đương,
+      gỡ `@vercel/analytics`, đổi link `dong-trung-ha-thao.vercel.app` trong `index.html`, `public/sitemap.xml`, `public/robots.txt`.
 - [ ] (Tùy chọn) **Tên miền riêng** — nếu mua thì bật tự động gia hạn nhiều năm,
       rồi sửa link `dong-trung-ha-thao.vercel.app` trong `index.html`, `public/sitemap.xml`, `public/robots.txt`.
 

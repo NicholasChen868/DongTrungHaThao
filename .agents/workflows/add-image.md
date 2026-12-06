@@ -29,8 +29,10 @@ For sample/AI images:
 </div>
 ```
 
-### Step 4: NEVER replace real product images
-The file `product-cordyceps.png` is the REAL product image. Never replace it with AI-generated content.
+### Step 4: Không bao giờ thay ảnh thật bằng ảnh AI
+Đến 06/12/2026 website chưa có ảnh thật nào: `product-cordyceps.png` (ảnh hero) là **ảnh AI** (anh Kha xác nhận)
+nên phải gắn nhãn "Ảnh mẫu". Khi Bố gửi ảnh chụp lọ thật thì thay vào và gỡ nhãn.
+Ảnh thật thì không bao giờ được thay bằng ảnh AI.
 
 ### Step 5: Deploy
 Follow the /deploy workflow to push changes.

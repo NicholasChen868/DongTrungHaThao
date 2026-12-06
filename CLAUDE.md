@@ -103,13 +103,17 @@ Bảng màu lấy từ **packaging sản phẩm thật**:
 
 ### Ảnh hiện có
 
+> ⚠️ Đến 06/12/2026 website **chưa có ảnh thật nào** — mọi ảnh đều là ảnh AI / ảnh mẫu.
+> Ảnh chụp thật của Bố (lọ, hộp, đông trùng, chỗ đóng gói, giấy chứng nhận) là ưu tiên số 1.
+
 ```
 /public/images/
-├── product-cordyceps.png   ← ẢNH THẬT, KHÔNG CHẠM
-├── gift-box.png            ← ẢNH MẪU (có badge)
-├── capsules-macro.png      ← ẢNH MẪU (chưa dùng trên site)
-├── hero-bottle.png         ← ẢNH MẪU (chưa dùng trên site)
-└── avatars/                ← Avatar testimonials
+├── product-cordyceps.png   ← ẢNH AI (anh Kha xác nhận 06/12/2026), đang làm ảnh hero
+│                             → PHẢI gắn nhãn "Ảnh mẫu"; thay bằng ảnh chụp lọ thật khi có
+├── golden-powder.png       ← ẢNH AI, đang dùng (có nhãn)
+├── process-cultivation-room.webp ← ẢNH AI, đang dùng (có nhãn)
+├── gift-box.png, capsules-macro.png, hero-bottle.png ← ẢNH AI (chưa dùng trên site)
+└── avatars/                ← Mặt người do AI tạo — KHÔNG dùng làm "khách hàng thật"
 ```
 
 ## 🏗️ KIẾN TRÚC PROJECT
