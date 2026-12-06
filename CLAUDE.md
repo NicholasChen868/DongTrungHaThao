@@ -115,26 +115,32 @@ Bảng màu lấy từ **packaging sản phẩm thật**:
 4. Vị trí ảnh: đặt trong `/public/images/`
 5. Format: `.png` hoặc `.webp`, tối ưu dung lượng
 
-### Ảnh hiện có
+### Ảnh hiện có (cập nhật 06/12/2026)
 
-> ⚠️ Đến 06/12/2026 website **chưa có ảnh thật nào** — mọi ảnh đều là ảnh AI / ảnh mẫu.
-> Ảnh chụp thật của Bố (lọ, hộp, đông trùng, chỗ đóng gói, giấy chứng nhận) là ưu tiên số 1.
-
+**Ảnh THẬT** (sản phẩm của Bố — KHÔNG gắn nhãn "Ảnh mẫu"):
 ```
 /public/images/
-├── product-cordyceps.png   ← ẢNH AI (anh Kha xác nhận 06/12/2026), đang làm ảnh hero
-│                             → PHẢI gắn nhãn "Ảnh mẫu"; thay bằng ảnh chụp lọ thật khi có
-├── golden-powder.png       ← ẢNH AI, đang dùng (có nhãn)
-├── process-cultivation-room.webp ← ẢNH AI, đang dùng (có nhãn)
-├── gift-box.png, capsules-macro.png, hero-bottle.png ← ẢNH AI (chưa dùng trên site)
-└── avatars/                ← Mặt người do AI tạo — KHÔNG dùng làm "khách hàng thật"
+├── that-hop-mo-*.webp       ← hộp mở (hero trang chủ, đầu trang Câu chuyện). Ảnh thật đã được AI PHỤC CHẾ độ nét,
+│                              chữ trên bao bì đã đối chiếu ảnh gốc. Thay bằng ảnh chụp gốc
+│                              độ phân giải cao khi Bố có.
+├── that-tui-hop-lo-*.webp   ← túi + hộp + lọ (cảnh Thành phẩm, hero trang Đại lý)
+└── that-lo-*.webp           ← lọ (tờ Chi tiết sản phẩm, trang Câu chuyện)
 ```
+Nguồn gốc: tin đăng "Đông Trùng Hạ Thảo Maldala Duy Đức" (shop "Maldala Duy Đức") trên dropship.thitruongsi.com/product/2107075; anh Kha cho phép tải và dùng (06/12/2026).
+
+**Ảnh AI** (BẮT BUỘC nhãn "Ảnh mẫu"):
+```
+├── vong-doi-*.webp          ← 5 ảnh vòng đời viên nang (Gemini, anh Kha tạo theo viên nang thật)
+├── vien-nang-dong-*.webp    ← viên nang đóng (mục Đại lý)
+└── (ảnh AI cũ không dùng đã xóa khỏi public/images ngày 06/12/2026, còn trong lịch sử git)
+```
+KHÔNG dùng mặt người do AI tạo làm "khách hàng thật". Ảnh nào có chữ thương hiệu/bao bì thì phải đối chiếu từng chữ với sản phẩm thật trước khi dùng (AI hay viết sai, vd. "Maidala").
 
 ## 🏗️ KIẾN TRÚC PROJECT
 
 ```
 DongTrungHaThao/
-├── index.html              ← Trang chủ: Hero → Sản phẩm → Quy trình → Câu chuyện → Hợp tác → Form liên hệ (#partnership)
+├── index.html              ← Trang chủ: Hero → Vòng đời viên nang (#process) → Thành phẩm (#product) → Cách dùng (#use) → Đại lý (#dealer) → Form liên hệ (#partnership)
 ├── cau-chuyen.html         ← Câu chuyện thương hiệu
 ├── tuyen-dai-ly.html       ← Chương trình đại lý (liên hệ bằng Gọi / Zalo / form hợp tác ở trang chủ)
 ├── chinh-sach-*.html, dieu-khoan-su-dung.html  ← sinh từ generate_policies.cjs
@@ -145,7 +151,7 @@ DongTrungHaThao/
 │   ├── config.js           ← SĐT, Zalo, key Web3Forms cho JS (form, toast); số hiển thị đã chép trong HTML — đổi số xem TASKS.md
 │   ├── site.js             ← Dùng chung mọi trang: menu mobile, header, hiện dần, ẩn/hiện nút nổi Gọi/Zalo
 │   ├── main.js             ← Trang chủ: hiển thị nội dung từ data/ + form Web3Forms
-│   ├── modules/            ← render-sections.js (sản phẩm, lợi ích, quy trình)
+│   ├── modules/            ← render-sections.js (sản phẩm, lợi ích, quy trình), lifecycle.js (cuộn vòng đời viên nang)
 │   ├── utils/              ← sanitize
 │   ├── style.css           ← Nạp toàn bộ CSS — mọi trang link file này
 │   └── css/                ← tokens.css (màu, font, khoảng cách — nguồn duy nhất), base.css,
@@ -160,7 +166,7 @@ DongTrungHaThao/
 - **Form liên hệ**: Web3Forms (gửi email, miễn phí) — key trong `src/config.js`
 - **Hosting**: Vercel (auto-deploy from `main`), Vercel Analytics
 - **CSS**: Vanilla CSS với CSS Variables (KHÔNG Tailwind)
-- **Font**: Be Vietnam Pro (heading + body), Lora (quotes)
+- **Font**: Be Vietnam Pro (chữ thân, h2, nút), Lora (h1 và tên sản phẩm, câu trích; cùng giọng chữ trên bao bì) — xem DESIGN.md
 - **Test**: Vitest + Playwright
 
 ## 📐 CODE CONVENTIONS
