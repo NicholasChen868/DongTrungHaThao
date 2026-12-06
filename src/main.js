@@ -2,10 +2,11 @@
 // MAIN.JS — Trang chủ
 // Nội dung lấy từ data/*.js, form gửi email qua Web3Forms (src/config.js).
 // ===================================
-import { observeReveal } from './site.js';
-import { renderProduct, renderBenefits, renderProcess } from './modules/render-sections.js';
+import './site.js';
+import { renderProduct } from './modules/render-sections.js';
+import { initHeroLight } from './modules/light.js';
+import { initLifecycle } from './modules/lifecycle.js';
 import { product } from '../data/products.js';
-import { processSteps } from '../data/processSteps.js';
 import { CONTACT, WEB3FORMS_ACCESS_KEY } from './config.js';
 
 // ===================================
@@ -32,11 +33,49 @@ function showToast(message, success = true, { duration = 4000 } = {}) {
 // ===================================
 try {
   renderProduct(product);
-  renderBenefits(product);
-  renderProcess(processSteps);
-  observeReveal(document.getElementById('processSteps') || document);
 } catch (err) {
   console.warn('Lỗi hiển thị nội dung:', err);
+}
+
+// ===================================
+// NỀN HERO + VÒNG ĐỜI VIÊN NANG (lỗi thì bỏ qua — trang vẫn đọc được dạng danh sách tĩnh)
+// ===================================
+for (const init of [initHeroLight, initLifecycle]) {
+  try {
+    init();
+  } catch (err) {
+    console.warn('Lỗi lớp ánh sáng trang trí:', err);
+  }
+}
+
+// ===================================
+// SCROLL-SPY — menu đánh dấu mục đang xem (aria-current="true"); markup nav không đổi
+// ===================================
+function initScrollSpy() {
+  if (!('IntersectionObserver' in window)) return;
+  const links = [...document.querySelectorAll('#navLinks a[href^="/#"]')];
+  const pairs = links.map((a) => [a, document.getElementById(a.getAttribute('href').slice(2))]).filter(([, s]) => s);
+  if (!pairs.length) return;
+  const visible = new Set();
+  const apply = () => {
+    // Mục đang xem = mục có trong vùng giữa màn hình, ưu tiên mục nằm dưới cùng
+    const current = pairs.filter(([, s]) => visible.has(s)).pop();
+    pairs.forEach(([a]) => {
+      if (current && a === current[0]) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  };
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+    apply();
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  pairs.forEach(([, s]) => observer.observe(s));
+}
+
+try {
+  initScrollSpy();
+} catch (err) {
+  console.warn('Lỗi đánh dấu menu:', err);
 }
 
 // ===================================
@@ -46,7 +85,21 @@ function initPartnershipForm() {
   const form = document.getElementById('partnershipForm');
   if (!form) return;
 
-  const fallbackMsg = `Vui lòng gọi hoặc nhắn Zalo ${CONTACT.phoneDisplay} — chúng tôi phản hồi ngay.`;
+  const fallbackMsg = `Vui lòng gọi hoặc nhắn Zalo ${CONTACT.phoneDisplay}, chúng tôi phản hồi ngay.`;
+
+  // Lỗi hiện ngay dưới ô (gắn bằng aria-describedby), tự xóa khi khách sửa
+  const setError = (id, show) => {
+    const input = document.getElementById(id);
+    const msg = document.getElementById(`${id}Error`);
+    if (!input || !msg) return;
+    msg.hidden = !show;
+    if (show) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  };
+  for (const id of ['partnerName', 'partnerPhone', 'partnerEmail', 'partnerConsent']) {
+    const input = document.getElementById(id);
+    input?.addEventListener(input.type === 'checkbox' ? 'change' : 'input', () => setError(id, false));
+  }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -59,9 +112,20 @@ function initPartnershipForm() {
     const typeLabel = typeSelect?.selectedOptions?.[0]?.textContent?.trim() || '';
     const location = value('partnerLocation');
     const note = value('partnerNote');
+    const consent = document.getElementById('partnerConsent')?.checked;
+    const emailOk = !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-    if (!name || !phone) {
-      showToast('Vui lòng nhập họ tên và số điện thoại', false);
+    const errors = {
+      partnerName: !name,
+      partnerPhone: !phone,
+      partnerEmail: !emailOk,
+      partnerConsent: !consent,
+    };
+    Object.entries(errors).forEach(([id, bad]) => setError(id, bad));
+    const firstBad = Object.keys(errors).find((id) => errors[id]);
+    if (firstBad) {
+      document.getElementById(firstBad)?.focus();
+      showToast(!name || !phone ? 'Vui lòng nhập họ tên và số điện thoại' : 'Vui lòng kiểm tra lại các ô được đánh dấu', false);
       return;
     }
 
@@ -72,6 +136,7 @@ function initPartnershipForm() {
     }
 
     const submitBtn = form.querySelector('button[type="submit"]');
+    let sent = false;
     const originalText = submitBtn?.textContent;
     if (submitBtn) {
       submitBtn.textContent = 'Đang gửi…';
@@ -85,7 +150,7 @@ function initPartnershipForm() {
         body: JSON.stringify({
           access_key: WEB3FORMS_ACCESS_KEY,
           subject: `Yêu cầu hợp tác mới: ${name} (${phone})`,
-          from_name: 'Website Maldalla Duy Đức',
+          from_name: 'Website Maldala Duy Đức',
           'Họ tên': name,
           'Số điện thoại': phone,
           'Email': email || '(không có)',
@@ -101,13 +166,25 @@ function initPartnershipForm() {
 
       showToast('Cảm ơn bạn! Chúng tôi sẽ gọi lại trong 24 giờ làm việc.', true, { duration: 6000 });
       form.reset();
+      sent = true;
     } catch (err) {
       console.warn('Lỗi gửi form hợp tác:', err);
       showToast(`Gửi chưa thành công. ${fallbackMsg}`, false, { duration: 8000 });
     } finally {
       if (submitBtn) {
-        submitBtn.textContent = originalText;
-        submitBtn.disabled = false;
+        if (sent) {
+          // Trạng thái "đã gửi" vài giây rồi trở lại bình thường
+          submitBtn.textContent = 'Đã gửi ✓';
+          submitBtn.classList.add('is-sent');
+          setTimeout(() => {
+            submitBtn.textContent = originalText;
+            submitBtn.classList.remove('is-sent');
+            submitBtn.disabled = false;
+          }, 4000);
+        } else {
+          submitBtn.textContent = originalText;
+          submitBtn.disabled = false;
+        }
       }
     }
   });

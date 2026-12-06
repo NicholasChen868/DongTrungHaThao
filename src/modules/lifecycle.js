@@ -1,0 +1,185 @@
+// ===================================
+// LIFECYCLE.JS — vòng đời một viên nang, xương sống trang chủ (DESIGN.md)
+// Cảnh 1–4 (#process): sân khấu dính, tiến độ cuộn đổi ảnh tách nền (.life-shot) bằng một kiểu chuyển duy nhất:
+//   1 Chọn nguyên liệu → 2 Sơ chế, kiểm định → 3 Sấy thăng hoa → 4 Đóng viên nang (500mg).
+// Cảnh 5 (#product) và 6 (#use) là hai cảnh riêng nối tiếp.
+// Thanh tiến trình: một sợi sin đều ở mép trái, 6 nút cách đều = 6 cảnh.
+// Cuộn tự nhiên (sticky), cuộn ngược thì lùi. Chỉ cập nhật khi có cuộn và vòng đời đang trong màn hình.
+// Giảm chuyển động / JS lỗi: giữ danh sách bước tĩnh (CSS), không đăng ký gì.
+// ===================================
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const SCENES = 6;
+const BAR_AMP = 4; // px — biên độ sợi
+const BAR_PAD = 8; // px — đệm trên / dưới của sợi
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// Chuyển mượt trong khoảng [a, b]
+const smooth = (a, b, x) => {
+    const t = clamp((x - a) / (b - a));
+    return t * t * (3 - 2 * t);
+};
+// Chuyển ảnh: mỗi ranh giới cảnh (t = 1, 2, 3) có một khoảng hòa ±XFADE
+const XFADE = 0.16;
+
+// Ảnh của cảnh i (1…4) theo tiến độ t (0…4): in = đã hiện (0…1), out = đã rời (0…1).
+// CSS: opacity = in × (1 − out); ảnh cũ thu nhẹ + trôi lên, ảnh mới phóng nhẹ (home.css .life-shot).
+export function shotAt(i, t) {
+    const enter = i === 1 ? 1 : smooth(i - 1 - XFADE, i - 1 + XFADE, t);
+    const leave = i === 4 ? 0 : smooth(i - XFADE, i + XFADE, t);
+    return { in: enter, out: leave };
+}
+
+// Hạt lớp trước xoáy vào viên nang ở cảnh 4 rồi tan
+export function swirlAt(t) {
+    const s4 = clamp((t - 3) / 0.8);
+    return { swirl: smooth(0.05, 0.6, s4), 'swirl-out': smooth(0.45, 0.75, s4) };
+}
+
+// Nền đỏ thẫm cho cảnh chẵn (2, 4): độ phủ chuyển mềm ở ranh giới cảnh
+export function washAt(t) {
+    return smooth(0.92, 1.08, t) * (1 - smooth(1.92, 2.08, t)) + smooth(2.92, 3.08, t);
+}
+
+export function initLifecycle() {
+    const life = document.getElementById('process');
+    const product = document.getElementById('product');
+    const use = document.getElementById('use');
+    const shots = [...(life?.querySelectorAll('.life-live .life-shot') || [])];
+    const steps = [...(life?.querySelectorAll('.life-step') || [])];
+    const bar = document.querySelector('.life-bar');
+    if (!life || !product || !use || shots.length !== 4 || steps.length !== 4) return;
+
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+        life.dataset.mode = 'static';
+        return;
+    }
+    life.classList.add('is-live');
+    life.dataset.mode = 'live';
+    // Vùng vòng đời vừa cao thêm 4 màn → nếu khách mở thẳng một neo (vd. /#product) thì cuộn lại cho đúng
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
+
+    // --- Thanh tiến trình ---
+    let barPath = null;
+    let barLen = 0;
+    let nodes = [];
+    function buildBar() {
+        if (!bar) return;
+        const h = bar.clientHeight;
+        const w = bar.clientWidth;
+        const cx = w / 2;
+        const span = h - 2 * BAR_PAD;
+        const lambda = span / (SCENES - 1); // nút rơi đúng chỗ sợi cắt trục giữa
+        bar.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        let d = '';
+        for (let y = 0; y <= span; y += 2) {
+            const x = cx + BAR_AMP * Math.sin((2 * Math.PI * y) / lambda);
+            d += `${y ? 'L' : 'M'}${x.toFixed(2)},${(BAR_PAD + y).toFixed(2)}`;
+        }
+        const track = document.createElementNS(SVG_NS, 'path');
+        track.setAttribute('class', 'life-bar-track');
+        track.setAttribute('d', d);
+        barPath = document.createElementNS(SVG_NS, 'path');
+        barPath.setAttribute('class', 'life-bar-line');
+        barPath.setAttribute('d', d);
+        bar.replaceChildren(track, barPath);
+        barLen = barPath.getTotalLength();
+        barPath.style.strokeDasharray = `${barLen} ${barLen}`;
+        nodes = [];
+        for (let k = 0; k < SCENES; k += 1) {
+            const c = document.createElementNS(SVG_NS, 'circle');
+            c.setAttribute('class', 'life-bar-node');
+            c.setAttribute('cx', cx.toFixed(2));
+            c.setAttribute('cy', (BAR_PAD + k * lambda).toFixed(2));
+            c.setAttribute('r', '4.5');
+            bar.append(c);
+            nodes.push(c);
+        }
+    }
+
+    const docTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+
+    function update() {
+        const vh = window.innerHeight;
+        const y = window.scrollY;
+        const stage = life.querySelector('.life-stage');
+        const lifeTop = docTop(life);
+        const run = Math.max(1, life.offsetHeight - stage.offsetHeight);
+        const header = parseFloat(getComputedStyle(stage).top) || 0;
+        const p = clamp((y + header - lifeTop) / run); // tiến độ cảnh 1–4
+        const t = p * 4;
+
+        // Ảnh + nền + chữ của cảnh 1–4
+        shots.forEach((img, k) => {
+            const v = shotAt(k + 1, t);
+            img.style.setProperty('--in', v.in.toFixed(3));
+            img.style.setProperty('--out', v.out.toFixed(3));
+        });
+        life.style.setProperty('--wash', washAt(t).toFixed(3));
+        life.style.setProperty('--life-p', p.toFixed(4));
+        for (const [k, v] of Object.entries(swirlAt(t))) life.style.setProperty(`--${k}`, v.toFixed(3));
+        const local = Math.min(4, Math.floor(t) + 1);
+        steps.forEach((li, i) => {
+            li.classList.toggle('is-current', i + 1 === local);
+            li.classList.toggle('is-past', i + 1 < local);
+        });
+        life.dataset.scene = String(local);
+
+        // Cảnh toàn vòng đời 1–6 (cảnh 5, 6 = khi #product / #use qua giữa màn hình)
+        const mid = y + vh / 2;
+        const a3 = lifeTop - header + run; // hết cảnh 4
+        const a4 = docTop(product) + product.offsetHeight / 2 - vh / 2;
+        const a5 = docTop(use) + use.offsetHeight / 2 - vh / 2;
+        let scene = local;
+        if (mid >= docTop(use)) scene = 6;
+        else if (mid >= docTop(product)) scene = 5;
+        let f = p * 3 / 5;
+        if (y > a3) f = 3 / 5 + clamp((y - a3) / Math.max(1, a4 - a3)) / 5;
+        if (y > a4) f = 4 / 5 + clamp((y - a4) / Math.max(1, a5 - a4)) / 5;
+
+        if (bar) {
+            const on = lifeTop - header <= y + 1 && docTop(use) + use.offsetHeight >= mid;
+            bar.classList.toggle('is-on', on);
+            bar.dataset.scene = String(scene);
+            bar.dataset.progress = f.toFixed(3);
+            if (barPath) barPath.style.strokeDashoffset = String(barLen * (1 - f));
+            nodes.forEach((n, k) => {
+                n.classList.toggle('is-done', k + 1 < scene);
+                n.classList.toggle('is-current', k + 1 === scene);
+            });
+        }
+    }
+
+    // Ảnh 2–4 của sân khấu dính chỉ tải khi vòng đời vào màn (màn đầu chỉ tải ảnh hero)
+    const loadShots = () => shots.forEach((img) => {
+        if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; }
+        if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+    });
+
+    // Chỉ chạy khi vòng đời (cảnh 1–6) có trong màn hình: mỗi lần cuộn một khung, không vòng lặp
+    const visible = new Set();
+    let pending = false;
+    const schedule = () => {
+        if (pending || !visible.size) return;
+        pending = true;
+        requestAnimationFrame(() => { pending = false; update(); });
+    };
+    if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+            if (visible.has(life)) loadShots();
+            if (!visible.size && bar) bar.classList.remove('is-on');
+            schedule();
+        });
+        [life, product, use].forEach((el) => io.observe(el));
+    } else {
+        visible.add(life);
+        loadShots();
+    }
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', () => { buildBar(); schedule(); }, { passive: true });
+    buildBar();
+    update();
+}

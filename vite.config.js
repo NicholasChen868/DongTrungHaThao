@@ -13,7 +13,6 @@ export default defineConfig({
             input: {
                 main: resolve(__dirname, 'index.html'),
                 'cau-chuyen': resolve(__dirname, 'cau-chuyen.html'),
-                'ban-do-suc-khoe': resolve(__dirname, 'ban-do-suc-khoe.html'),
                 'tuyen-dai-ly': resolve(__dirname, 'tuyen-dai-ly.html'),
                 '404': resolve(__dirname, '404.html'),
                 'chinh-sach-doi-tra': resolve(__dirname, 'chinh-sach-doi-tra.html'),

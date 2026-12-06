@@ -16,9 +16,9 @@ const createPage = (title, content) => `<!doctype html>
   <meta name="theme-color" content="#080505" />
   <link rel="icon" type="image/png" href="/images/icon-192.png" />
   <link rel="apple-touch-icon" href="/images/icon-192.png" />
-  <title>${title} — Maldalla Duy Đức</title>
-  <meta name="description" content="${title} của Maldalla Duy Đức." />
-  <meta property="og:title" content="${title} — Maldalla Duy Đức" />
+  <title>${title} — Maldala Duy Đức</title>
+  <meta name="description" content="${title} của Maldala Duy Đức." />
+  <meta property="og:title" content="${title} — Maldala Duy Đức" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="vi_VN" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,7 +33,7 @@ const createPage = (title, content) => `<!doctype html>
 
   <header class="site-header" id="siteHeader">
     <nav class="container nav" aria-label="Menu chính">
-      <a href="/" class="nav-logo">Maldalla <span class="brand-accent">Duy Đức</span></a>
+      <a href="/" class="nav-logo">Maldala <span class="brand-accent">Duy Đức</span></a>
       <button class="nav-toggle" id="navToggle" type="button" aria-controls="navLinks" aria-expanded="false"
         aria-label="Mở menu">
         <svg class="icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -67,8 +67,8 @@ ${content}
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="/" class="footer-logo">Maldalla <span class="brand-accent">Duy Đức</span></a>
-          <p class="footer-tagline">Một sản phẩm. Một lời hứa. Một con đường.</p>
+          <a href="/" class="footer-logo">Maldala <span class="brand-accent">Duy Đức</span></a>
+          <p class="footer-tagline">Mười lăm năm chỉ làm một sản phẩm.</p>
           <p class="footer-contact">Điện thoại / Zalo: <a href="tel:0903940171">0903.940.171</a></p>
           <p class="footer-legal">Đang cập nhật thông tin đăng ký kinh doanh.</p>
         </div>
@@ -78,7 +78,6 @@ ${content}
             <li><a href="/#product">Sản phẩm</a></li>
             <li><a href="/#process">Quy trình sản xuất</a></li>
             <li><a href="/cau-chuyen.html">Câu chuyện</a></li>
-            <li><a href="/ban-do-suc-khoe.html">Bản đồ sức khỏe</a></li>
           </ul>
         </nav>
         <nav class="footer-col" aria-label="Hợp tác">
@@ -100,7 +99,7 @@ ${content}
       </div>
       <div class="footer-bottom">
         <p class="footer-disclaimer">Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
-        <p>&copy; 2026 Maldalla Duy Đức. Tất cả quyền được bảo lưu.</p>
+        <p>&copy; 2026 Maldala Duy Đức. Tất cả quyền được bảo lưu.</p>
       </div>
     </div>
   </footer>
@@ -125,7 +124,7 @@ ${content}
 
 const baoMatContent = `
         <h2>Giới thiệu</h2>
-        <p>Chính sách bảo mật này mô tả cách thức Maldalla Duy Đức (sau đây gọi là "Chúng tôi"; thông tin đăng ký kinh doanh đang cập nhật) thu thập, sử dụng, lưu trữ, chia sẻ và bảo vệ dữ liệu cá nhân của bạn khi bạn truy cập website maldalladuyduc.com (sau đây gọi là "Website").</p>
+        <p>Chính sách bảo mật này mô tả cách thức Maldala Duy Đức (sau đây gọi là "Chúng tôi"; thông tin đăng ký kinh doanh đang cập nhật) thu thập, sử dụng, lưu trữ, chia sẻ và bảo vệ dữ liệu cá nhân của bạn khi bạn truy cập website maldalladuyduc.com (sau đây gọi là "Website").</p>
         <p>Chính sách này tuân thủ Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân, Luật An ninh mạng số 24/2018/QH14, Luật Giao dịch điện tử số 20/2023/QH15, và các quy định pháp luật hiện hành.</p>
         <p>Bằng việc truy cập Website và/hoặc gửi thông tin qua các biểu mẫu trên Website, bạn xác nhận đã đọc, hiểu và đồng ý với Chính sách bảo mật này. Sự đồng ý này đáp ứng yêu cầu tại Điều 11, Nghị định 13/2023/NĐ-CP.</p>
         
@@ -200,17 +199,17 @@ const baoMatContent = `
 
         <h2>Điều 12. Liên hệ</h2>
         <p>Bộ phận phụ trách bảo vệ dữ liệu cá nhân:<br>
-        Maldalla Duy Đức — Đang cập nhật thông tin đăng ký kinh doanh.<br>
+        Maldala Duy Đức — Đang cập nhật thông tin đăng ký kinh doanh.<br>
         Điện thoại / Zalo: 0903.940.171<br>
         Cơ quan tiếp nhận khiếu nại: Cục An ninh mạng và phòng, chống tội phạm sử dụng công nghệ cao, Bộ Công an — cơ quan chuyên trách bảo vệ dữ liệu cá nhân theo NĐ 13/2023/NĐ-CP.</p>
 `;
 
 const doiTraContent = `
         <h2>Giới thiệu</h2>
-        <p>Maldalla Duy Đức là nhà sản xuất và nhà phân phối Đông Trùng Hạ Thảo nguyên chất. Website maldalladuyduc.com không bán lẻ trực tiếp. Sản phẩm được phân phối thông qua hệ thống Đại lý chính thức theo mô hình đại lý thương mại quy định tại Điều 166 đến 177, Luật Thương mại số 36/2005/QH11.</p>
+        <p>Maldala Duy Đức là nhà sản xuất và nhà phân phối Đông Trùng Hạ Thảo nguyên chất. Website maldalladuyduc.com không bán lẻ trực tiếp. Sản phẩm được phân phối thông qua hệ thống Đại lý chính thức theo mô hình đại lý thương mại quy định tại Điều 166 đến 177, Luật Thương mại số 36/2005/QH11.</p>
 
         <h2>Điều 1. Trách nhiệm của Nhà sản xuất về chất lượng</h2>
-        <p>Theo Luật Chất lượng sản phẩm, hàng hóa số 05/2007/QH12 (Chương IV), Maldalla Duy Đức chịu trách nhiệm:</p>
+        <p>Theo Luật Chất lượng sản phẩm, hàng hóa số 05/2007/QH12 (Chương IV), Maldala Duy Đức chịu trách nhiệm:</p>
         <ul>
             <li>Bảo đảm chất lượng sản phẩm phù hợp với tiêu chuẩn công bố, quy chuẩn kỹ thuật tương ứng.</li>
             <li>Thực hiện nghĩa vụ truy xuất nguồn gốc: mỗi mẻ sản xuất có hồ sơ truy xuất đầy đủ từ nguyên liệu đến thành phẩm.</li>
@@ -220,7 +219,7 @@ const doiTraContent = `
 
         <h2>Điều 2. Đổi trả giữa Nhà sản xuất và Đại lý</h2>
         <p><strong>2.1. Phạm vi áp dụng</strong><br>
-        Quan hệ giữa Maldalla Duy Đức (bên giao đại lý) và Đại lý (bên đại lý) chịu sự điều chỉnh của hợp đồng đại lý thương mại. Theo Điều 168, Luật Thương mại 2005 — hợp đồng đại lý phải lập bằng văn bản hoặc hình thức có giá trị pháp lý tương đương.</p>
+        Quan hệ giữa Maldala Duy Đức (bên giao đại lý) và Đại lý (bên đại lý) chịu sự điều chỉnh của hợp đồng đại lý thương mại. Theo Điều 168, Luật Thương mại 2005 — hợp đồng đại lý phải lập bằng văn bản hoặc hình thức có giá trị pháp lý tương đương.</p>
         <p><strong>2.2. Trường hợp Nhà sản xuất chịu trách nhiệm đổi trả</strong></p>
         <ul>
             <li>Sản phẩm bị hư hỏng do lỗi sản xuất (viên nang vỡ, bột bị ẩm, đổi màu bất thường);</li>
@@ -236,11 +235,11 @@ const doiTraContent = `
         <h2>Điều 3. Đổi trả đối với Người tiêu dùng cuối</h2>
         <p><strong>3.1. Nguyên tắc phân định trách nhiệm</strong><br>
         Việc bán hàng đến người tiêu dùng cuối do Đại lý thực hiện. Theo Điều 169, Luật Thương mại 2005, bên đại lý nhân danh chính mình mua bán hàng hóa cho bên giao đại lý. Do đó, Đại lý là bên trực tiếp chịu trách nhiệm với người tiêu dùng về chính sách đổi trả bán lẻ.<br>
-        Maldalla Duy Đức (nhà sản xuất) cam kết chất lượng sản phẩm đến tay Đại lý. Đại lý cam kết chất lượng đến tay người tiêu dùng.</p>
+        Maldala Duy Đức (nhà sản xuất) cam kết chất lượng sản phẩm đến tay Đại lý. Đại lý cam kết chất lượng đến tay người tiêu dùng.</p>
         <p><strong>3.2. Khuyến nghị chính sách tối thiểu cho Đại lý</strong><br>
         Thời hạn đổi trả: 7 ngày kể từ ngày người tiêu dùng nhận hàng. Điều kiện: sản phẩm còn nguyên seal, chưa mở nắp, còn nguyên bao bì. Hình thức: đổi sản phẩm hoặc hoàn tiền (tùy chính sách từng Đại lý). Đây là khuyến nghị — chính sách cụ thể do Đại lý tự quyết định và công bố.</p>
         <p><strong>3.3. Sản phẩm lỗi từ nhà sản xuất</strong><br>
-        Nếu người tiêu dùng phát hiện lỗi sản xuất: liên hệ Đại lý nơi mua. Đại lý phối hợp Maldalla Duy Đức xử lý. Người tiêu dùng cũng có thể liên hệ trực tiếp nhà sản xuất: 0903.940.171.</p>
+        Nếu người tiêu dùng phát hiện lỗi sản xuất: liên hệ Đại lý nơi mua. Đại lý phối hợp Maldala Duy Đức xử lý. Người tiêu dùng cũng có thể liên hệ trực tiếp nhà sản xuất: 0903.940.171.</p>
 
         <h2>Điều 4. Trường hợp KHÔNG áp dụng đổi trả</h2>
         <ul>
@@ -258,20 +257,20 @@ const doiTraContent = `
 
         <h2>Điều 6. Giải quyết tranh chấp</h2>
         <p><strong>Giữa Nhà sản xuất và Đại lý:</strong> Theo hợp đồng đại lý và Luật Thương mại 2005. Ưu tiên thương lượng, hòa giải. Không đạt thỏa thuận: trọng tài thương mại hoặc Tòa án nhân dân có thẩm quyền.</p>
-        <p><strong>Giữa Đại lý và Người tiêu dùng:</strong> Theo Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15. Người tiêu dùng có quyền khiếu nại đến cơ quan bảo vệ quyền lợi người tiêu dùng cấp tỉnh/thành phố. Maldalla Duy Đức hỗ trợ Đại lý giải quyết nếu liên quan đến chất lượng sản phẩm.</p>
+        <p><strong>Giữa Đại lý và Người tiêu dùng:</strong> Theo Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15. Người tiêu dùng có quyền khiếu nại đến cơ quan bảo vệ quyền lợi người tiêu dùng cấp tỉnh/thành phố. Maldala Duy Đức hỗ trợ Đại lý giải quyết nếu liên quan đến chất lượng sản phẩm.</p>
         <p><strong>Vi phạm hành chính:</strong> Các hành vi vi phạm liên quan đến chất lượng hàng hóa, quyền lợi người tiêu dùng có thể bị xử phạt theo NĐ 98/2020/NĐ-CP (sửa đổi bởi NĐ 24/2025). Vi phạm về an toàn thực phẩm bị xử phạt theo NĐ 115/2018/NĐ-CP — mức phạt tối đa đến 7 lần giá trị hàng hóa vi phạm.</p>
 `;
 
 const dieuKhoanContent = `
         <h2>Giới thiệu</h2>
-        <p>Điều khoản này điều chỉnh việc truy cập và sử dụng website maldalladuyduc.com do Maldalla Duy Đức vận hành (thông tin đăng ký kinh doanh đang cập nhật). Bằng việc truy cập Website, bạn đồng ý tuân thủ các điều khoản dưới đây.</p>
+        <p>Điều khoản này điều chỉnh việc truy cập và sử dụng website maldalladuyduc.com do Maldala Duy Đức vận hành (thông tin đăng ký kinh doanh đang cập nhật). Bằng việc truy cập Website, bạn đồng ý tuân thủ các điều khoản dưới đây.</p>
 
         <h2>Điều 1. Tính chất của Website</h2>
-        <p>Website là kênh thông tin chính thức của Maldalla Duy Đức — nhà sản xuất và nhà phân phối Đông Trùng Hạ Thảo nguyên chất. Website cung cấp: thông tin sản phẩm, quy trình sản xuất, câu chuyện thương hiệu, chương trình hợp tác đại lý, biểu mẫu liên hệ. Website <strong>KHÔNG</strong> phải website bán hàng. Không thực hiện giao dịch mua bán trực tuyến. Việc mua bán do hệ thống Đại lý chính thức thực hiện.</p>
+        <p>Website là kênh thông tin chính thức của Maldala Duy Đức — nhà sản xuất và nhà phân phối Đông Trùng Hạ Thảo nguyên chất. Website cung cấp: thông tin sản phẩm, quy trình sản xuất, câu chuyện thương hiệu, chương trình hợp tác đại lý, biểu mẫu liên hệ. Website <strong>KHÔNG</strong> phải website bán hàng. Không thực hiện giao dịch mua bán trực tuyến. Việc mua bán do hệ thống Đại lý chính thức thực hiện.</p>
         <p>Theo NĐ 52/2013/NĐ-CP (sửa đổi bởi NĐ 85/2021), Website thuộc loại website thương mại điện tử bán hàng của thương nhân có chức năng giới thiệu sản phẩm. Thông tin bắt buộc công bố theo Điều 29, NĐ 52/2013: tên đầy đủ, địa chỉ, SĐT, email, MST, số ĐKKD.</p>
 
         <h2>Điều 2. Phân loại sản phẩm và giới hạn nội dung</h2>
-        <p><strong>Phân loại pháp lý:</strong> Sản phẩm Maldalla Duy Đức là thực phẩm bảo vệ sức khỏe (TPBVSK) theo Khoản 1, Điều 3, NĐ 15/2018/NĐ-CP — sản phẩm dùng để bổ sung vào chế độ ăn uống nhằm duy trì, tăng cường, cải thiện các chức năng cơ thể, giảm nguy cơ mắc bệnh.</p>
+        <p><strong>Phân loại pháp lý:</strong> Sản phẩm Maldala Duy Đức là thực phẩm bảo vệ sức khỏe (TPBVSK) theo Khoản 1, Điều 3, NĐ 15/2018/NĐ-CP — sản phẩm dùng để bổ sung vào chế độ ăn uống nhằm duy trì, tăng cường, cải thiện các chức năng cơ thể, giảm nguy cơ mắc bệnh.</p>
         
         <div class="highlight-box">
             <p><strong>KHUYẾN CÁO BẮT BUỘC:</strong> "Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh." — Hiển thị chữ rõ ràng, màu tương phản với màu nền, tại footer toàn site và mọi vị trí nhắc đến công dụng sản phẩm (Khoản 3a, Điều 27, NĐ 15/2018).</p>
@@ -283,16 +282,16 @@ const dieuKhoanContent = `
         <p>Chúng tôi khuyến nghị tham khảo ý kiến bác sĩ trước khi sử dụng bất kỳ thực phẩm bảo vệ sức khỏe nào, đặc biệt nếu đang mang thai, cho con bú, điều trị bệnh, hoặc sử dụng thuốc.</p>
 
         <h2>Điều 3. Sở hữu trí tuệ</h2>
-        <p>Toàn bộ nội dung trên Website — văn bản, hình ảnh, logo, thiết kế, mã nguồn — là tài sản sở hữu trí tuệ của Maldalla Duy Đức, được bảo hộ theo Luật Sở hữu trí tuệ số 50/2005/QH11 (sửa đổi 2009, 2019, 2022). Thương hiệu "Maldalla Duy Đức", logo, và dấu hiệu nhận diện là nhãn hiệu đã đăng ký hoặc đang trong quá trình đăng ký bảo hộ. Sử dụng trái phép bị xử lý theo pháp luật SHTT và NĐ 98/2020/NĐ-CP. Cấm sao chép, phân phối, sửa đổi, tái xuất bản vì mục đích thương mại mà không có đồng ý bằng văn bản.</p>
+        <p>Toàn bộ nội dung trên Website — văn bản, hình ảnh, logo, thiết kế, mã nguồn — là tài sản sở hữu trí tuệ của Maldala Duy Đức, được bảo hộ theo Luật Sở hữu trí tuệ số 50/2005/QH11 (sửa đổi 2009, 2019, 2022). Thương hiệu "Maldala Duy Đức", logo, và dấu hiệu nhận diện là nhãn hiệu đã đăng ký hoặc đang trong quá trình đăng ký bảo hộ. Sử dụng trái phép bị xử lý theo pháp luật SHTT và NĐ 98/2020/NĐ-CP. Cấm sao chép, phân phối, sửa đổi, tái xuất bản vì mục đích thương mại mà không có đồng ý bằng văn bản.</p>
 
         <h2>Điều 4. Biểu mẫu liên hệ hợp tác</h2>
         <p>Biểu mẫu trên Website là hình thức giao dịch điện tử hợp lệ theo Luật Giao dịch điện tử số 20/2023/QH15. Thông tin gửi qua biểu mẫu có giá trị pháp lý tương đương hình thức liên hệ truyền thống. Bạn cam kết cung cấp thông tin chính xác, trung thực. Gửi biểu mẫu <strong>KHÔNG</strong> tạo thành hợp đồng hoặc cam kết hợp tác. Đây là yêu cầu tìm hiểu. Điều khoản hợp tác cụ thể được thỏa thuận bằng hợp đồng đại lý thương mại theo Điều 168, Luật Thương mại 2005. Thông tin bạn cung cấp được xử lý theo Chính sách bảo mật.</p>
 
         <h2>Điều 5. Hệ thống Đại lý và tài khoản</h2>
-        <p>Một số khu vực Website yêu cầu tài khoản đăng nhập (dành cho Đại lý chính thức). Quan hệ giữa Maldalla Duy Đức và Đại lý là quan hệ đại lý thương mại theo Luật Thương mại 2005, không phải quan hệ lao động. Đại lý chịu trách nhiệm bảo mật tài khoản. Chúng tôi có quyền tạm khóa hoặc vô hiệu hóa tài khoản khi phát hiện vi phạm.</p>
+        <p>Một số khu vực Website yêu cầu tài khoản đăng nhập (dành cho Đại lý chính thức). Quan hệ giữa Maldala Duy Đức và Đại lý là quan hệ đại lý thương mại theo Luật Thương mại 2005, không phải quan hệ lao động. Đại lý chịu trách nhiệm bảo mật tài khoản. Chúng tôi có quyền tạm khóa hoặc vô hiệu hóa tài khoản khi phát hiện vi phạm.</p>
 
         <h2>Điều 6. Hành vi bị cấm</h2>
-        <p>Khi sử dụng Website, bạn không được: sử dụng cho mục đích bất hợp pháp; gây gián đoạn, phá hoại hoạt động Website; truy cập trái phép vào hệ thống, dữ liệu; thu thập dữ liệu cá nhân người dùng khác; đăng tải nội dung xúc phạm, bôi nhọ, vi phạm pháp luật; mạo danh Maldalla Duy Đức hoặc Đại lý chính thức; sử dụng phần mềm tự động (bot, scraper) để thu thập dữ liệu.</p>
+        <p>Khi sử dụng Website, bạn không được: sử dụng cho mục đích bất hợp pháp; gây gián đoạn, phá hoại hoạt động Website; truy cập trái phép vào hệ thống, dữ liệu; thu thập dữ liệu cá nhân người dùng khác; đăng tải nội dung xúc phạm, bôi nhọ, vi phạm pháp luật; mạo danh Maldala Duy Đức hoặc Đại lý chính thức; sử dụng phần mềm tự động (bot, scraper) để thu thập dữ liệu.</p>
         <p>Vi phạm có thể bị xử lý theo Luật An ninh mạng 2018, NĐ 98/2020/NĐ-CP (mức phạt tối đa 200 triệu đồng đối với tổ chức), và pháp luật hình sự nếu đủ yếu tố cấu thành tội phạm.</p>
 
         <h2>Điều 7. Giới hạn trách nhiệm</h2>
@@ -303,7 +302,7 @@ const dieuKhoanContent = `
 
         <h2>Điều 9. Thông tin doanh nghiệp</h2>
         <p>Theo Điều 29, NĐ 52/2013/NĐ-CP (sửa đổi bởi NĐ 85/2021), công bố:<br>
-        Tên thương nhân: Maldalla Duy Đức — SĐT: 0903.940.171<br>
+        Tên thương nhân: Maldala Duy Đức — SĐT: 0903.940.171<br>
         Tên pháp lý, địa chỉ, email, mã số thuế, số ĐKKD, người đại diện pháp luật: Đang cập nhật thông tin đăng ký kinh doanh.<br>
         Ngành nghề chính: Sản xuất và phân phối thực phẩm bảo vệ sức khỏe.</p>
 `;

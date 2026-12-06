@@ -1,6 +1,5 @@
 /* ===================================
-   BASE — reset, chữ, nút, tiện ích dùng chung mọi trang
-   Màu / cỡ chữ / khoảng cách lấy từ tokens.css
+   BASE — reset, thang chữ theo vai, nút, huy hiệu, hiệu ứng hiện, trợ năng (DESIGN.md)
    =================================== */
 
 *,
@@ -34,15 +33,33 @@ body {
   }
 }
 
+/* --- Thang chữ: mỗi vai một cỡ --- */
 h1,
 h2,
-h3,
-h4 {
-  font-family: var(--font-heading);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-snug);
+h3 {
+  font-family: var(--font-body);
   letter-spacing: -0.015em;
   text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--fs-display);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  line-height: 1.08;
+  letter-spacing: -0.028em;
+}
+
+h3 {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
 }
 
 p,
@@ -57,6 +74,10 @@ img,
 svg {
   display: block;
   max-width: 100%;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 img {
@@ -82,14 +103,8 @@ textarea {
   color: inherit;
 }
 
-ul[role="list"],
-ol[role="list"] {
-  list-style: none;
-}
-
 strong {
   font-weight: var(--fw-semibold);
-  color: var(--text-primary);
 }
 
 /* --- Bàn phím & trợ năng --- */
@@ -121,16 +136,7 @@ main:focus {
   color: var(--text-on-gold);
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* --- Bố cục --- */
+/* --- Bố cục: một container, một nhịp section --- */
 .container {
   width: 100%;
   max-width: calc(var(--container) + 2 * var(--gutter));
@@ -146,14 +152,13 @@ main:focus {
   padding-block: var(--section-y);
 }
 
+/* Khối đầu mục: tiêu đề → dòng phụ */
 .section-head {
   max-width: 44rem;
   margin-bottom: var(--space-7);
 }
 
 .section-title {
-  font-size: var(--fs-2xl);
-  line-height: 1.15;
   margin-bottom: var(--space-4);
 }
 
@@ -161,15 +166,7 @@ main:focus {
   font-size: var(--fs-md);
   line-height: 1.6;
   color: var(--text-secondary);
-}
-
-.prose p + p {
-  margin-top: var(--space-4);
-}
-
-.prose p {
-  color: var(--text-secondary);
-  max-width: var(--measure);
+  text-wrap: balance;
 }
 
 .note {
@@ -178,13 +175,12 @@ main:focus {
   color: var(--text-muted);
 }
 
-/* --- Thương hiệu --- */
 .brand-accent {
   color: var(--gold-primary);
   font-weight: inherit;
 }
 
-/* --- Nút: chính (vàng đặc), phụ (viền) --- */
+/* --- Nút: chính (vàng đặc) và phụ (viền) --- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -201,7 +197,7 @@ main:focus {
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background-color var(--transition-base), border-color var(--transition-base),
-    color var(--transition-base), transform var(--transition-base);
+    color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-fast);
 }
 
 .btn svg {
@@ -209,17 +205,31 @@ main:focus {
 }
 
 .btn:active {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.98);
 }
 
-.btn-primary {
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* .btn-light: tên cũ trên trang Câu chuyện (markup không sửa) — cùng kiểu nút chính */
+.btn-primary,
+.btn-light {
   color: var(--text-on-gold);
-  background: var(--gold-primary);
+  background: linear-gradient(to bottom, var(--gold-light), var(--gold-primary));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 40%, transparent),
+    0 10px 24px -14px color-mix(in srgb, var(--gold-primary) 80%, transparent);
 }
 
-.btn-primary:hover {
+.btn-primary:hover,
+.btn-light:hover {
   color: var(--text-on-gold);
   background: var(--gold-light);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 50%, transparent),
+    0 16px 32px -14px color-mix(in srgb, var(--gold-light) 85%, transparent);
   transform: translateY(-2px);
 }
 
@@ -236,18 +246,6 @@ main:focus {
   transform: translateY(-2px);
 }
 
-/* Nút trên nền đỏ thẫm */
-.btn-light {
-  color: var(--crimson);
-  background: var(--text-primary);
-}
-
-.btn-light:hover {
-  color: var(--bg-primary);
-  background: var(--gold-light);
-  transform: translateY(-2px);
-}
-
 .btn-full {
   width: 100%;
 }
@@ -258,7 +256,7 @@ main:focus {
   gap: var(--space-3);
 }
 
-/* Mobile: nút xếp dọc, cùng độ rộng, dễ bấm */
+/* Mobile: nút trong hàng xếp dọc, cùng bề rộng */
 .btn-row .btn {
   flex: 1 1 100%;
 }
@@ -269,25 +267,17 @@ main:focus {
   }
 }
 
-.text-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: var(--fw-semibold);
-  color: var(--gold-light);
-  text-decoration: underline;
-}
-
-/* --- Nhãn ảnh mẫu (bắt buộc trên ảnh AI — CLAUDE.md) --- */
+/* --- Huy hiệu "Ảnh mẫu" (một kiểu, góc phải dưới của mọi sân khấu ảnh AI; ảnh thật không gắn) --- */
 .sample-badge {
   position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
-  z-index: 2;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 3;
   padding: var(--space-1) var(--space-3);
   font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
   line-height: 1.4;
+  white-space: nowrap;
   color: var(--text-secondary);
   background: var(--overlay);
   border: 1px solid var(--border);
@@ -295,16 +285,33 @@ main:focus {
   pointer-events: none;
 }
 
-/* --- Hiện dần khi cuộn (chỉ khi JS chạy — không JS thì luôn hiện) --- */
+/* --- Hiện khi cuộn (chỉ khi JS chạy — không JS thì luôn hiện) ---
+   Chữ: trượt lên + mờ dần. Hình: mở màn từ dưới lên (cắt trên hình bên trong, khung giữ nguyên). */
 .reveal-ready .reveal {
   opacity: 0;
   transform: translateY(18px);
-  transition: opacity var(--transition-slow), transform var(--transition-slow);
+  transition: opacity var(--transition-reveal), transform var(--transition-reveal);
+  transition-delay: var(--reveal-delay, 0s);
 }
 
 .reveal-ready .reveal.is-visible {
   opacity: 1;
   transform: none;
+}
+
+.reveal-ready .reveal-media {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-ready .reveal-media > svg {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--transition-reveal);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.reveal-ready .reveal-media.is-visible > svg {
+  clip-path: inset(0 0 0 0);
 }
 
 /* --- Thông báo nhỏ (toast) --- */
@@ -359,7 +366,7 @@ main:focus {
   background: var(--crimson);
 }
 
-/* --- Giảm chuyển động --- */
+/* --- Giảm chuyển động: mọi thứ đứng yên ở trạng thái cuối --- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -373,8 +380,10 @@ main:focus {
     transition-duration: 0.01ms !important;
   }
 
-  .reveal-ready .reveal {
+  .reveal-ready .reveal,
+  .reveal-ready .reveal-media > svg {
     opacity: 1;
     transform: none;
+    clip-path: none;
   }
 }

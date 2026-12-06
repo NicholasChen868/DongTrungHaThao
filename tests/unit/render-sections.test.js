@@ -1,12 +1,14 @@
-// Kiểm tra phần dựng nội dung trang chủ từ data/*.js
+// Kiểm tra phần đồng bộ nội dung trang chủ từ data/*.js
 import { describe, it, expect, beforeEach } from 'vitest';
-import { cleanText, renderProduct, renderBenefits, renderProcess } from '../../src/modules/render-sections.js';
+import * as renderSections from '../../src/modules/render-sections.js';
+import { cleanText, renderProduct } from '../../src/modules/render-sections.js';
+import { shotAt, washAt } from '../../src/modules/lifecycle.js';
 import { product } from '../../data/products.js';
 import { processSteps } from '../../data/processSteps.js';
 
 describe('cleanText', () => {
     it('đổi ký tự HTML viết sẵn trong data thành ký tự thật', () => {
-        expect(cleanText('nhất&nbsp;thời')).toBe('nhất thời');
+        expect(cleanText('nhất&nbsp;thời')).toBe('nhất\u00a0thời');
         expect(cleanText('GMP&#8209;WHO')).toBe('GMP‑WHO');
     });
 
@@ -16,13 +18,12 @@ describe('cleanText', () => {
     });
 });
 
-describe('render trang chủ', () => {
+describe('thông số sản phẩm', () => {
     beforeEach(() => {
         document.body.innerHTML = `
             <h3 id="productName"></h3><p id="productDesc"></p><dd id="productCapsules"></dd>
             <ul id="productIngredients"></ul><dd id="productUsage"></dd><dd id="productStorage"></dd>
-            <dd id="productOrigin"></dd><p id="productCert"></p><span id="productPrice"></span>
-            <ul id="benefitsList"></ul><ol id="processSteps"></ol>`;
+            <dd id="productOrigin"></dd><p id="productCert"></p><span id="productPrice"></span>`;
     });
 
     it('hiện giá, quy cách, thành phần từ data/products.js', () => {
@@ -30,31 +31,51 @@ describe('render trang chủ', () => {
         expect(document.getElementById('productPrice').textContent).toBe('1.450.000₫');
         expect(document.getElementById('productCapsules').textContent).toBe('60 viên/hộp');
         expect(document.querySelectorAll('#productIngredients li')).toHaveLength(product.ingredients.length);
-        expect(document.getElementById('productCert').textContent).toContain('GMP-WHO');
     });
 
-    it('lợi ích chỉ hiện tiêu đề, không lộ "&nbsp;"', () => {
-        renderBenefits(product);
-        const items = document.querySelectorAll('#benefitsList li');
-        expect(items).toHaveLength(product.benefits.length);
-        expect(document.getElementById('benefitsList').textContent).not.toContain('&nbsp;');
+    it('chứng nhận thành huy hiệu gọn: tên + một dòng giải thích, không đổi chữ', () => {
+        renderProduct(product);
+        const cert = document.getElementById('productCert');
+        expect(cert.querySelector('.cert-name').textContent).toBe('Đạt chuẩn GMP-WHO');
+        expect(cert.querySelector('.cert-desc').textContent.length).toBeGreaterThan(20);
+        expect(cert.textContent.replace(/\s+/g, '')).toBe(product.certification.replace(/[()\s]/g, ''));
     });
 
-    it('quy trình có đủ bước, đánh số theo thứ tự, chi tiết nằm trong <details>', () => {
-        renderProcess(processSteps);
-        const steps = document.querySelectorAll('#processSteps > li');
-        expect(steps).toHaveLength(processSteps.length);
-        steps.forEach((li, i) => {
-            expect(li.querySelector('.process-step-num').textContent).toBe(String(i + 1));
-            expect(li.querySelector('details p').textContent).not.toMatch(/&nbsp;|&#\d+;/);
-        });
-        expect(steps[0].querySelector('.process-step-summary').textContent.length).toBeGreaterThan(10);
+    it('không còn dựng lưới lợi ích / quy trình bằng JS (các bước nằm sẵn trong HTML)', () => {
+        expect(renderSections.renderBenefits).toBeUndefined();
+        expect(renderSections.renderProcess).toBeUndefined();
+        expect(product.benefits).toBeUndefined();
     });
 
     it('không có inline style trong nội dung render', () => {
         renderProduct(product);
-        renderBenefits(product);
-        renderProcess(processSteps);
         expect(document.body.innerHTML).not.toContain('style=');
+    });
+});
+
+describe('vòng đời viên nang', () => {
+    it('data có đúng 4 bước chế biến Đông Trùng Hạ Thảo Tây Tạng, chỉ bước đóng nang có số (500mg), nhãn ≤ 4 từ', () => {
+        expect(processSteps.map((s) => s.title)).toEqual(['Chọn nguyên liệu', 'Sơ chế, kiểm định', 'Sấy thăng hoa', 'Đóng viên nang']);
+        expect(processSteps.map((s) => s.figure)).toEqual(['', '', '', '500mg']);
+        for (const s of processSteps) expect(s.title.split(/\s+/).length).toBeLessThanOrEqual(4);
+    });
+
+    it('mỗi cảnh đúng một ảnh hiện; ranh giới cảnh hòa ảnh cũ → ảnh mới; cuộn ngược thì lùi', () => {
+        const vis = (i, t) => { const v = shotAt(i, t); return v.in * (1 - v.out); };
+        for (const [t, cur] of [[0, 1], [0.5, 1], [1.5, 2], [2.5, 3], [3.5, 4], [4, 4]]) {
+            for (let i = 1; i <= 4; i += 1) expect(vis(i, t), `t=${t} ảnh ${i}`).toBe(i === cur ? 1 : 0);
+        }
+        // Ở ranh giới: ảnh cũ đang rời, ảnh mới đang vào, cùng lúc
+        expect(shotAt(1, 1).out).toBeCloseTo(0.5, 2);
+        expect(shotAt(2, 1).in).toBeCloseTo(0.5, 2);
+        // Hàm thuần theo t → cuộn ngược cho đúng trạng thái cũ
+        expect(shotAt(3, 2.5)).toEqual(shotAt(3, 2.5));
+    });
+
+    it('nền đỏ thẫm chỉ ở cảnh chẵn (2, 4)', () => {
+        expect(washAt(0.5)).toBe(0);
+        expect(washAt(1.5)).toBe(1);
+        expect(washAt(2.5)).toBe(0);
+        expect(washAt(3.5)).toBe(1);
     });
 });

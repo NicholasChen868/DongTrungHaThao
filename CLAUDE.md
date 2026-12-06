@@ -64,11 +64,25 @@ SAU KHI LÀM:
 
 ## 🏷️ BRAND IDENTITY
 
-- **Tên thương hiệu**: `Maldalla Duy Đức` (KHÔNG phải "maldalladuyduc")
-- **Hiển thị HTML**: `Maldalla <span class="brand-accent">Duy Đức</span>`
+- **Tên thương hiệu**: `Maldala Duy Đức` — MỘT chữ L, đúng như in trên bao bì (anh Kha chốt 06/12/2026; trước đây ghi nhầm "Maldalla")
+- **Sản phẩm**: Đông trùng hạ thảo Tây Tạng — *Cordyceps sinensis* (KHÔNG phải *militaris* nuôi cấy). Không viết sản phẩm được "nuôi cấy" khi Bố chưa xác nhận quy trình
+- **Hiển thị HTML**: `Maldala <span class="brand-accent">Duy Đức</span>`
 - **"Duy Đức"** luôn dùng class `.brand-accent` (màu `--gold-primary`)
 - **SEO meta tags**: Giữ nguyên "maldalladuyduc" trong meta để không ảnh hưởng SEO
-- **Copyright**: `© 2026 Maldalla Duy Đức`
+- **Copyright**: `© 2026 Maldala Duy Đức`
+
+## ⚖️ LUẬT NGÀNH — WEB GIỚI THIỆU, KHÔNG PHẢI CỬA HÀNG ONLINE (anh Kha chốt 06/12/2026)
+
+Sản phẩm là **thực phẩm bảo vệ sức khỏe**. Bố muốn web chỉ là trang giới thiệu công ty + sản phẩm.
+
+- ✅ **Ghi giá được**, không vi phạm gì
+- ❌ **KHÔNG** thêm giỏ hàng, nút "Đặt hàng / Đặt mua", form đặt hàng, thanh toán online. Có những thứ này là có "chức năng đặt hàng trực tuyến" → phải thông báo với UBND tỉnh (Luật Thương mại điện tử 2025 + Nghị định 248/2026). Form chỉ được gọi là "Liên hệ / Tư vấn / Hợp tác"
+- ❌ **KHÔNG** viết công dụng vượt quá bản công bố sản phẩm (Nghị định 46/2026): không "thần dược", "bổ thận tráng dương", không tên bệnh (viêm gan, huyết áp, hen suyễn…), không "chữa / trị / phòng bệnh", không liều dùng khác hướng dẫn trên hộp
+- ✅ Mọi trang giữ câu: "Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh"
+- ⏳ Khi có **giấy tiếp nhận bản công bố sản phẩm** của Bố: chỉ viết công dụng đúng như giấy ghi
+
+Lịch sử: trang "Bản đồ sức khỏe" (Ngũ Hành) đã bỏ 06/12/2026 vì gán sản phẩm với từng tạng / bệnh.
+Link cũ chuyển về trang chủ (`vercel.json`). Mã cũ còn trong git history.
 
 ## 🎨 COLOR PALETTE (Crimson/Gold Theme)
 
@@ -123,7 +137,6 @@ DongTrungHaThao/
 ├── index.html              ← Trang chủ: Hero → Sản phẩm → Quy trình → Câu chuyện → Hợp tác → Form liên hệ (#partnership)
 ├── cau-chuyen.html         ← Câu chuyện thương hiệu
 ├── tuyen-dai-ly.html       ← Chương trình đại lý (liên hệ bằng Gọi / Zalo / form hợp tác ở trang chủ)
-├── ban-do-suc-khoe.html    ← Bản đồ sức khỏe Ngũ Hành (chia sẻ bằng link ?ten=&nam=)
 ├── chinh-sach-*.html, dieu-khoan-su-dung.html  ← sinh từ generate_policies.cjs
 ├── 404.html
 ├── generate_policies.cjs   ← Nguồn 3 trang pháp lý (chạy: node generate_policies.cjs)
@@ -132,9 +145,8 @@ DongTrungHaThao/
 │   ├── config.js           ← SĐT, Zalo, key Web3Forms cho JS (form, toast); số hiển thị đã chép trong HTML — đổi số xem TASKS.md
 │   ├── site.js             ← Dùng chung mọi trang: menu mobile, header, hiện dần, ẩn/hiện nút nổi Gọi/Zalo
 │   ├── main.js             ← Trang chủ: hiển thị nội dung từ data/ + form Web3Forms
-│   ├── ban-do.js           ← Bản đồ sức khỏe
 │   ├── modules/            ← render-sections.js (sản phẩm, lợi ích, quy trình)
-│   ├── utils/              ← sanitize, ngu-hanh
+│   ├── utils/              ← sanitize
 │   ├── style.css           ← Nạp toàn bộ CSS — mọi trang link file này
 │   └── css/                ← tokens.css (màu, font, khoảng cách — nguồn duy nhất), base.css,
 │                             layout.css (header / footer / nút nổi), home.css, pages.css

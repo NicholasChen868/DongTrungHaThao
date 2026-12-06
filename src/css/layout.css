@@ -1,6 +1,7 @@
 /* ===================================
-   LAYOUT — header, menu, footer, nút nổi Gọi/Zalo
-   Cùng markup + cùng CSS trên mọi trang
+   LAYOUT — component dùng chung cho cả 8 trang (DESIGN.md):
+   header, menu, footer, nút nổi Gọi/Zalo, lưới 12 cột, hero, hero rút gọn,
+   sân khấu, thẻ, danh sách bước, quy luật nền section.
    =================================== */
 
 /* --- Header --- */
@@ -29,6 +30,8 @@
 }
 
 .nav-logo {
+  display: inline-block;
+  padding-block: 0.6rem; /* vùng bấm ≥ 44px, giữ khoảng trắng giữa "Maldala" và "Duy Đức" */
   font-size: 1.125rem;
   font-weight: var(--fw-bold);
   letter-spacing: -0.01em;
@@ -64,22 +67,39 @@
 }
 
 .nav-links {
-  display: none;
   list-style: none;
 }
 
-.nav-links.is-open {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--gutter) var(--space-6);
-  background: var(--bg-primary);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
+/* Menu mobile: trượt xuống + mờ dần khi mở, khóa cuộn nền */
+@media (max-width: 959px) {
+  .nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--gutter) var(--space-6);
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity var(--transition-base), transform var(--transition-base), visibility var(--transition-base);
+  }
+
+  .nav-links.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  html.nav-open,
+  html.nav-open body {
+    overflow: hidden;
+  }
 }
 
 .nav-link {
@@ -95,11 +115,14 @@
 }
 
 .nav-link:hover,
-.nav-link[aria-current="page"] {
+.nav-link[aria-current="page"],
+.nav-link[aria-current="true"] {
   color: var(--text-primary);
 }
 
-.nav-link[aria-current="page"] {
+/* Trang hiện tại (page) hoặc mục đang xem khi cuộn (true — scroll-spy trang chủ) */
+.nav-link[aria-current="page"],
+.nav-link[aria-current="true"]:not(.nav-cta) {
   text-decoration: underline;
   text-decoration-color: var(--gold-primary);
   text-underline-offset: 0.45em;
@@ -113,9 +136,14 @@
   font-weight: var(--fw-semibold);
 }
 
-.nav-links .nav-cta:hover {
+.nav-links .nav-cta:hover,
+.nav-links .nav-cta[aria-current="true"] {
   color: var(--text-on-gold);
   background: var(--gold-light);
+}
+
+.nav-links .nav-cta[aria-current="true"] {
+  box-shadow: 0 0 0 3px var(--gold-soft);
 }
 
 @media (min-width: 960px) {
@@ -164,7 +192,8 @@
 
 .footer-logo {
   display: inline-block;
-  margin-bottom: var(--space-3);
+  padding-block: var(--space-1); /* vùng bấm ≥ 44px */
+  margin-bottom: var(--space-2);
   font-size: var(--fs-md);
   font-weight: var(--fw-bold);
   color: var(--text-primary);
@@ -177,8 +206,6 @@
 
 .footer-tagline {
   margin-bottom: var(--space-5);
-  font-family: var(--font-quote);
-  font-style: italic;
   color: var(--text-secondary);
 }
 
@@ -206,7 +233,7 @@
 .footer-col a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   color: var(--text-secondary);
   text-decoration: none;
 }
@@ -231,6 +258,26 @@
 @media (min-width: 768px) {
   .footer-grid {
     grid-template-columns: 1.6fr repeat(3, 1fr);
+  }
+}
+
+/* Màn rộng: footer cùng lưới 12 cột với nội dung (thương hiệu cột 1–5, ba cột link 7–12) */
+@media (min-width: 960px) {
+  .footer-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+  }
+
+  .footer-brand {
+    grid-column: 1 / span 5;
+  }
+
+  .footer-col {
+    grid-column: span 2;
+  }
+
+  .footer-brand + .footer-col {
+    grid-column: 7 / span 2;
   }
 }
 
@@ -308,4 +355,289 @@
   .fab {
     display: none;
   }
+}
+
+/* Chừa chỗ cho nút nổi Gọi/Zalo ở chân trang trên mobile */
+@media (max-width: 767px) {
+  .footer-bottom {
+    padding-right: 4.5rem;
+  }
+}
+
+/* ===================================
+   LƯỚI 12 CỘT — khối hai cột: chữ cột 1–5, hình / form cột 7–12 (không đảo bên).
+   Dưới 960px: một cột; hình (.split-media) đứng trước chữ, form / danh sách (.split-side) đứng sau.
+   =================================== */
+.split {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.split-media {
+  order: -1;
+}
+
+@media (min-width: 960px) {
+  .split {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+  }
+
+  .split-text {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+
+  .split-media,
+  .split-side {
+    grid-column: 7 / span 6;
+    grid-row: 1;
+    order: 0;
+  }
+}
+
+/* Nhịp chữ trong cột chữ: tiêu đề → dòng phụ 16px; → nút 32px */
+.split-text > h1,
+.split-text > h2 {
+  margin: 0 0 var(--space-4);
+}
+
+.split-text > .btn-row,
+.split-text > .steps {
+  margin-top: var(--space-6);
+}
+
+/* ===================================
+   QUY LUẬT NỀN — cảnh lẻ tối ấm, cảnh chẵn đỏ thẫm, cảnh Sử dụng nền vàng.
+   Trên nền vàng chữ + nét tối. (.scene-dark / .scene-crimson / .scene-gold)
+   =================================== */
+.scene-dark {
+  --stage-ink: var(--gold-light);
+  --stage-glow: var(--gold-primary);
+  background-color: var(--bg-primary);
+}
+
+.scene-crimson {
+  --stage-ink: var(--gold-light);
+  --stage-glow: var(--gold-primary);
+  background-color: var(--crimson);
+}
+
+.scene-gold {
+  --stage-ink: var(--bg-primary);
+  --stage-glow: var(--crimson);
+  color: var(--text-on-gold);
+  background-color: var(--gold-primary);
+}
+
+/* Trên nền đỏ thẫm: chữ mờ nâng lên chữ phụ để đủ tương phản */
+.scene-crimson .note,
+.scene-crimson .section-lead {
+  color: var(--text-secondary);
+}
+
+/* Trên nền vàng: chữ phụ, nút phụ, viền focus đổi sang màu tối */
+.scene-gold .section-lead,
+.scene-gold .note {
+  color: var(--text-on-gold);
+}
+
+.scene-gold .btn-secondary {
+  color: var(--text-on-gold);
+  border-color: color-mix(in srgb, var(--bg-primary) 55%, transparent);
+}
+
+.scene-gold .btn-secondary:hover {
+  color: var(--text-primary);
+  border-color: var(--bg-primary);
+  background: var(--bg-primary);
+}
+
+.scene-gold :focus-visible {
+  outline-color: var(--bg-primary);
+}
+
+/* ===================================
+   HERO — chữ trái (h1, một dòng phụ, ≤ 2 nút), sân khấu phải
+   HERO RÚT GỌN (trang phụ) — nhãn nhỏ + h1 + một câu (+ nút), không sân khấu
+   =================================== */
+.hero,
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--section-y);
+}
+
+.hero-title-main {
+  display: block;
+}
+
+.hero-title-brand {
+  display: block;
+  margin-top: var(--space-3);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.01em;
+  color: var(--text-secondary);
+}
+
+.hero-lead,
+.page-lead {
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.page-hero .container > * + * {
+  margin-top: var(--space-4);
+}
+
+.page-hero .btn-row {
+  margin-top: var(--space-6);
+}
+
+.page-kicker {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--gold-light);
+}
+
+.page-title-line {
+  display: block;
+  color: var(--gold-primary);
+}
+
+/* ===================================
+   SÂN KHẤU — khung 5:4; ảnh tách nền trên vũng sáng + mặt sân khấu + bóng đổ; ảnh AI có một huy hiệu "Ảnh mẫu".
+   Hình trôi rất nhẹ theo cuộn: site.js đặt --stage-p (−1 … 1).
+   =================================== */
+.stage {
+  --stage-p: 0;
+  position: relative;
+  aspect-ratio: 5 / 4;
+  margin: 0;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 6% 2% 8%;
+  z-index: 0;
+  background: radial-gradient(46% 42% at 50% 56%,
+      color-mix(in srgb, var(--stage-glow, var(--gold-primary)) 34%, transparent), transparent 72%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.stage::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 12%;
+  height: 11%;
+  z-index: 0;
+  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--bg-primary) 70%, transparent), transparent 75%);
+  border-top: 1px solid color-mix(in srgb, var(--stage-ink, var(--gold-light)) 24%, transparent);
+  border-radius: 50%;
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+/* Ảnh trên sân khấu (.stage-photo): ảnh tách nền đặt trọn khung, bóng đổ mềm (ảnh đã mất bóng khi tách nền),
+   nghiêng theo con trỏ (site.js, chỉ máy có chuột, ±4°). data-photo="that": ảnh thật, không nhãn;
+   data-photo="mau": ảnh AI, một nhãn "Ảnh mẫu" ở góc phải dưới. */
+.stage-photo > img {
+  position: absolute;
+  inset: 4% 4% 10%;
+  z-index: 1;
+  width: 92%;
+  height: 86%;
+  object-fit: contain;
+  translate: 0 calc(var(--stage-p) * 18px);
+  transform: perspective(900px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+}
+
+/* ===================================
+   THẺ — một kiểu cho thông số, hình thức hợp tác, quyền lợi
+   =================================== */
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.card-label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--gold-light);
+}
+
+.card p,
+.card dd {
+  color: var(--text-secondary);
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-4);
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .cards {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    column-gap: var(--grid-gap);
+  }
+
+  /* Danh sách thẻ ở cột 7–12: một cột, không thẻ lẻ */
+  .cards.split-side {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===================================
+   DANH SÁCH BƯỚC — số tròn + h3 (+ một dòng)
+   =================================== */
+.steps {
+  display: grid;
+  gap: var(--space-5);
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  min-height: 3rem;
+  padding-left: 4.25rem;
+}
+
+.step-num {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  font-weight: var(--fw-bold);
+  color: var(--text-on-gold);
+  background: var(--gold-primary);
+  border-radius: var(--radius-full);
+}
+
+.step h3 {
+  padding-top: var(--space-2);
+}
+
+.step p {
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
 }

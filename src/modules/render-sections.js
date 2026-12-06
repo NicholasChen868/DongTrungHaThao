@@ -1,5 +1,6 @@
 // ===================================
-// RENDER SECTIONS — Sản phẩm, lợi ích, quy trình (trang chủ)
+// RENDER SECTIONS — thông số sản phẩm (trang chủ)
+// HTML đã có sẵn nội dung (để đọc được khi tắt JS); hàm này đồng bộ lại từ data/products.js.
 // Nội dung lấy từ data/*.js. Dựng bằng DOM + textContent nên không cần escape HTML.
 // ===================================
 
@@ -23,6 +24,15 @@ function el(tag, className, text) {
     return node;
 }
 
+// Chứng nhận → huy hiệu gọn: tên (trước ngoặc) + một dòng giải thích (trong ngoặc). Không đổi chữ.
+function renderCert(text) {
+    const box = document.getElementById('productCert');
+    if (!box || !text) return;
+    const m = cleanText(text).match(/^(.*?)\s*\((.*)\)\s*$/);
+    if (!m) { box.textContent = cleanText(text); return; }
+    box.replaceChildren(el('strong', 'cert-name', m[1]), el('span', 'cert-desc', m[2]));
+}
+
 export function renderProduct(product) {
     if (!product) return;
     setText('productName', product.name);
@@ -31,7 +41,7 @@ export function renderProduct(product) {
     setText('productUsage', product.usage);
     setText('productStorage', product.storage);
     setText('productOrigin', product.origin);
-    setText('productCert', product.certification);
+    renderCert(product.certification);
 
     const price = Number(product.price) || 0;
     setText('productPrice', price ? `${price.toLocaleString('vi-VN')}₫` : 'Liên hệ');
@@ -40,33 +50,4 @@ export function renderProduct(product) {
     if (list) {
         list.replaceChildren(...(product.ingredients || []).map((item) => el('li', null, item)));
     }
-}
-
-export function renderBenefits(product) {
-    const list = document.getElementById('benefitsList');
-    if (!list || !product?.benefits) return;
-    list.replaceChildren(...product.benefits.map((b) => el('li', null, b.title)));
-}
-
-export function renderProcess(steps) {
-    const list = document.getElementById('processSteps');
-    if (!list || !steps) return;
-
-    list.replaceChildren(...steps.map((step, i) => {
-        const item = el('li', 'process-step reveal');
-        const num = el('span', 'process-step-num', String(i + 1));
-        num.setAttribute('aria-hidden', 'true');
-
-        const title = el('h3', null, step.title);
-        const duration = el('p', 'process-step-duration', step.duration);
-        const summary = el('p', 'process-step-summary', step.summary || '');
-
-        const details = document.createElement('details');
-        details.append(el('summary', null, 'Xem chi tiết'), el('p', null, step.description));
-
-        item.append(num, title, duration);
-        if (step.summary) item.append(summary);
-        item.append(details);
-        return item;
-    }));
 }

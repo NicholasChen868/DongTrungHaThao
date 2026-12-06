@@ -1,4 +1,4 @@
-# 📋 TASKS — Đông Trùng Hạ Thảo (Maldalla Duy Đức)
+# 📋 TASKS — Đông Trùng Hạ Thảo (Maldala Duy Đức)
 
 > **Cập nhật**: 2026-12-06
 > **Trạng thái**: ✅ **XONG** — website tĩnh, tự chạy, không cần người vận hành
@@ -13,7 +13,6 @@
 | `/` | 6 mục: Hero → Sản phẩm → Quy trình → Câu chuyện (tóm tắt) → Hợp tác → **form liên hệ hợp tác** |
 | `/cau-chuyen.html` | Câu chuyện thương hiệu |
 | `/tuyen-dai-ly.html` | Chương trình đại lý (viết lại cho web tĩnh) → Gọi / Zalo / form hợp tác |
-| `/ban-do-suc-khoe.html` | Bản đồ sức khỏe Ngũ Hành, chia sẻ bằng link |
 | Chính sách bảo mật, đổi trả, điều khoản, 404 | Pháp lý |
 
 Khách liên hệ bằng 3 cách, không cách nào cần database:
@@ -23,6 +22,46 @@ Khách liên hệ bằng 3 cách, không cách nào cần database:
 
 Trang cũ (admin, ctv-dashboard, chia-se, tra-cuu, thanh-vien, tuyen-ctv) đã gỡ,
 link cũ tự chuyển hướng (`vercel.json`).
+
+---
+
+## Chờ Bố kể lại quy trình thật (gỡ khỏi trang Câu chuyện ngày 06/12/2026)
+
+Sponsor chốt: sản phẩm là **Đông Trùng Hạ Thảo Tây Tạng (Cordyceps sinensis)**, tên đúng **Maldala**.
+Trang Câu chuyện cũ kể nhà máy Hà Giang nuôi cấy 45 ngày và loài militaris, nên các đoạn dưới đây
+đã được gỡ hoặc sửa khỏi `cau-chuyen.html`. Giữ nguyên văn để Bố đọc lại, kể đúng quy trình rồi viết lại.
+
+**Chương II — câu đã sửa** (bỏ vế "nuôi cấy, thu hoạch"):
+> Nhà máy ở Hà Giang, nơi tôi đặt toàn bộ khâu nuôi cấy, thu hoạch, đóng gói.
+
+Trên trang hiện là: "Nhà máy ở Hà Giang, nơi tôi đặt khâu đóng gói." (cần Bố xác nhận nhà máy làm khâu gì).
+
+**Chương III — đoạn đã gỡ hẳn:**
+> Người ta hay hỏi tôi nuôi cấy Đông Trùng Hạ Thảo mất bao lâu. Câu trả lời là 45 ngày, và không ngày nào trong đó tôi lơ là được.
+>
+> **Năm ngày đầu: chọn giống.** Trong hàng trăm bào tử, chỉ giữ lại những cá thể khỏe nhất, phần còn lại loại hết. Nếu giống không đạt mà vẫn nuôi, bốn mươi ngày sau mới phát hiện thì đã mất trắng thời gian, công sức và nguyên liệu.
+>
+> **Ba mươi lăm ngày tiếp theo: nuôi và chờ.** Phòng nuôi cấy phải tuyệt đối sạch, nhiệt độ ổn định từng giờ, độ ẩm canh từng phần trăm. Ngày nào tôi cũng vào xem, nhưng không can thiệp được nhiều. Mình chỉ giữ cho điều kiện đủ tốt rồi kiên nhẫn chờ, không ép nó nhanh hơn được.
+>
+> **Năm ngày cuối: thu hoạch.** Đây là lúc căng thẳng nhất. Thu sớm một ngày thì dưỡng chất chưa đủ, muộn một ngày thì đã bắt đầu giảm. Làm nghề mười lăm năm, tôi vẫn không dám chủ quan ở bước này.
+
+**Chương III — câu đã sửa:**
+> Sau thu hoạch là sấy thăng hoa: sấy ở nhiệt độ cực thấp trong áp suất chân không, …
+
+Trên trang hiện là: "Đông trùng được sấy thăng hoa: sấy ở nhiệt độ cực thấp trong áp suất chân không, …"
+
+> **Mỗi viên là 100% con nhộng Cordyceps militaris nguyên chất.** Cordyceps militaris là loài nấm dược liệu ký sinh trên nhộng côn trùng; phần con nhộng có hàm lượng cordycepin và adenosine cao nhất.
+
+Trên trang hiện là: "**Mỗi viên là 100% Đông Trùng Hạ Thảo Tây Tạng (Cordyceps sinensis) nguyên chất.**" (câu thứ hai gỡ vì nói về loài militaris).
+
+**Cần Bố xác nhận thêm:**
+- [ ] Quy trình thật từ lúc nhập nguyên liệu Tây Tạng tới lúc đóng viên (mỗi bước bao lâu, làm ở đâu).
+- [ ] Nhà máy Hà Giang làm khâu nào (trang sản phẩm vẫn ghi "sản xuất tại nhà máy ở Hà Giang theo một quy trình khép kín").
+- [ ] "Xuất xứ" trên web đang ghi "Việt Nam", bao bì ghi "Tibetan Origin" / "Nguồn gốc Tây Tạng".
+- [ ] Web gọi nguyên liệu là "con nhộng"; đông trùng Tây Tạng ký sinh trên ấu trùng (sâu non) — có giữ chữ "nhộng" không.
+- [ ] Vỏ nang: web ghi "vỏ nang thực vật HPMC (không gelatin động vật)" — viên thật màu đồng nâu ánh kim, cần xác nhận chất liệu vỏ.
+- [ ] Ảnh `og-share.png` đang ghi sai tên thương hiệu (chưa sửa vòng này).
+- [ ] Ảnh hộp hero là ảnh thật được phục chế độ nét bằng AI, đã đối chiếu chữ với ảnh gốc; thay bằng ảnh chụp gốc độ phân giải cao khi có (`public/images/that-hop-mo-*.webp`).
 
 ---
 
@@ -54,7 +93,7 @@ link cũ tự chuyển hướng (`vercel.json`).
       **chưa có nhãn "Ảnh mẫu"**. Gắn nhãn (vé ảnh MD-UI-03, hoặc sớm hơn trong MD-UI-02), rồi thay bằng ảnh chụp
       lọ thật khi Bố gửi. Lưu ý: test e2e hiện khẳng định hero *không* có nhãn — phải đảo lại.
 - [ ] **Ảnh hiện khi chia sẻ link (`og-share.png`) ghi sai tên thương hiệu** — trên ảnh là "Maldala Duy Đức" (thiếu
-      chữ "l"); ảnh vuông 640×640. Làm lại khổ 1200×630, đúng "Maldalla Duy Đức" (vé MD-UI-03).
+      chữ "l"); ảnh vuông 640×640. Làm lại khổ 1200×630, đúng "Maldala Duy Đức" (vé MD-UI-03).
 - [ ] **Điều khoản sử dụng, Điều 5** vẫn ghi "Một số khu vực Website yêu cầu tài khoản đăng nhập" — website không còn
       đăng nhập. Cần người duyệt câu chữ pháp lý trước khi sửa (`generate_policies.cjs`).
 - [ ] **Tên miền trong chính sách** — 3 trang pháp lý ghi `maldalladuyduc.com` (chưa tồn tại); website thật là

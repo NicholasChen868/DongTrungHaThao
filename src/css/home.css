@@ -1,141 +1,93 @@
 /* ===================================
-   TRANG CHỦ — 6 mục: Hero → Sản phẩm → Quy trình →
-   Câu chuyện → Hợp tác → Liên hệ
+   TRANG CHỦ — hero → vòng đời viên nang (6 cảnh) → Đại lý → Liên hệ (DESIGN.md)
+   Component dùng chung (lưới, sân khấu, thẻ, bước, nền cảnh) ở layout.css.
    =================================== */
 
-/* ---------- 1. HERO ---------- */
-.hero {
-  padding-block: var(--space-5) var(--section-y);
-  overflow: hidden;
-}
-
-.hero-grid {
-  display: grid;
-  gap: var(--space-5);
-  align-items: center;
-}
-
-/* Khung ảnh: mặt đỏ thẫm như nắp hộp, viền chỉ vàng */
-.hero-media {
-  width: min(100%, 300px);
-  margin-inline: auto;
-}
-
-.hero-frame {
+/* Lớp trong <main>: nền cảnh → nền sáng hero (0) → nội dung (2) */
+.home-main {
   position: relative;
-  padding: clamp(0.875rem, 0.5rem + 1.5vw, 1.75rem);
-  background: linear-gradient(160deg, var(--crimson) 0%, var(--crimson-deep) 100%);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  isolation: isolate;
 }
 
-.hero-frame::after {
-  content: "";
+.home-main > section > .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- HERO: dải lụa (canvas, light.js) + chùm đèn chiếu xuống viên nang ---------- */
+.hero-light {
   position: absolute;
-  inset: clamp(0.4rem, 0.25rem + 0.6vw, 0.75rem);
-  border: 1px solid var(--border-gold);
-  border-radius: calc(var(--radius-lg) - 8px);
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.hero-frame img {
-  position: relative;
-  z-index: 1;
+.hero-light-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: var(--radius-md);
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-out);
 }
 
-.hero-title {
-  margin-bottom: var(--space-4);
-  font-size: var(--fs-display);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-tight);
-  letter-spacing: -0.03em;
+.hero-light.is-ready .hero-light-canvas {
+  opacity: 1;
 }
 
-.hero-title-main {
-  display: block;
+.hero-media {
+  position: relative;
+  animation: hero-in 0.9s var(--ease-out) both;
 }
 
-.hero-title-brand {
-  display: block;
-  margin-top: var(--space-3);
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
-  letter-spacing: -0.01em;
-  color: var(--text-secondary);
+/* Chùm đèn: đung đưa rất chậm khi nền hero chạy (nền hero là chỗ duy nhất có vòng lặp) */
+.hero-media::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: -15%;
+  right: -15%;
+  top: -60%;
+  bottom: 12%;
+  background:
+    conic-gradient(from 180deg at 50% 0%,
+      color-mix(in srgb, var(--gold-light) 38%, transparent) 0deg,
+      transparent 7deg,
+      transparent 353deg,
+      color-mix(in srgb, var(--gold-light) 38%, transparent) 360deg),
+    conic-gradient(from 180deg at 50% 0%,
+      color-mix(in srgb, var(--gold-light) 30%, transparent) 0deg,
+      color-mix(in srgb, var(--gold-primary) 16%, transparent) 12deg,
+      transparent 23deg,
+      transparent 337deg,
+      color-mix(in srgb, var(--gold-primary) 16%, transparent) 348deg,
+      color-mix(in srgb, var(--gold-light) 30%, transparent) 360deg);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 60%, transparent 100%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  animation: beam-sway 14s ease-in-out infinite alternate;
+  animation-play-state: paused;
 }
 
-.hero-promise {
-  margin-bottom: var(--space-6);
-  font-family: var(--font-quote);
-  font-size: var(--fs-md);
-  font-style: italic;
-  line-height: var(--lh-quote);
-  color: var(--text-secondary);
+.hero[data-light="running"] .hero-media::after {
+  animation-play-state: running;
 }
 
-.hero-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, max-content));
-  gap: var(--space-4) var(--space-6);
-  margin-top: var(--space-7);
-  padding-top: var(--space-5);
-  list-style: none;
-  border-top: 1px solid var(--border);
-}
-
-.hero-stat {
-  display: flex;
-  flex-direction: column;
-}
-
-.hero-stat-num {
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-bold);
-  line-height: 1.2;
-  color: var(--text-primary);
-}
-
-.hero-stat-label {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-
-@media (min-width: 768px) {
-  .hero {
-    padding-top: var(--space-8);
-  }
-
-  .hero-grid {
-    grid-template-columns: 1.1fr 1fr;
-    gap: var(--space-8);
-  }
-
-  .hero-media {
-    order: 2;
-    width: 100%;
-    max-width: 500px;
-    margin-inline: auto 0;
-  }
-}
-
-/* Một chuỗi hiện ra khi tải trang (chỉ chạy một lần) */
-@keyframes hero-rise {
+@keyframes beam-sway {
   from {
-    opacity: 0;
-    transform: translateY(20px);
+    transform: rotate(-4deg);
   }
 
   to {
-    opacity: 1;
-    transform: none;
+    transform: rotate(4deg);
   }
 }
 
-@keyframes hero-frame-in {
+@keyframes hero-in {
   from {
     opacity: 0;
     transform: scale(0.96);
@@ -147,8 +99,48 @@
   }
 }
 
-.hero-media {
-  animation: hero-frame-in 0.9s var(--ease-out) both;
+/* Chữ và viên nang khớp vào nhau: viên nang phình sang trái, nằm sau dòng cuối của h1 */
+.hero-copy {
+  position: relative;
+  z-index: 4;
+}
+
+.hero h1 {
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.hero .hero-title-brand {
+  margin-top: var(--space-4);
+  font-size: var(--fs-md);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+/* Ảnh hộp mở thật ở hero: to, tràn nhẹ lên trên khung (khung giữ cột 7–12), chùm đèn rọi xuống nắp hộp */
+#hero .stage {
+  overflow: visible;
+}
+
+/* Bóng tiếp xúc dưới đáy hộp: phần tử riêng (mặt sân khấu), không đặt filter lên ảnh để mép luôn sắc */
+#hero .stage::after {
+  left: 18%;
+  right: 18%;
+  bottom: 2%;
+  height: 9%;
+  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--bg-primary) 92%, transparent), transparent 72%);
+}
+
+#hero .stage-photo > img {
+  inset: -14% 0 4%;
+  width: 100%;
+  height: 110%;
+}
+
+@media (min-width: 960px) {
+  .hero .split-text {
+    grid-column: 1 / span 6;
+  }
 }
 
 .hero-copy > * {
@@ -163,466 +155,558 @@
   animation-delay: 0.24s;
 }
 
-.hero-copy > :nth-child(4) {
-  animation-delay: 0.36s;
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-/* ---------- 2. SẢN PHẨM ---------- */
-.section-product {
-  background: var(--bg-secondary);
+/* ===================================
+   VÒNG ĐỜI (#process, cảnh 1–4)
+   Không JS / giảm chuyển động: danh sách bước tĩnh, mỗi bước một ảnh trên sân khấu.
+   Có JS (.is-live): một sân khấu dính cao một màn, 4 màn cuộn; tiến độ cuộn đổi ảnh (một kiểu chuyển duy nhất).
+   =================================== */
+.lifecycle {
+  position: relative;
+  padding-block: var(--section-y);
 }
 
-.product-grid {
+.life-stage {
+  position: relative;
+}
+
+/* Nội dung nằm trên lớp phủ nền đỏ thẫm */
+.life-stage > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.life-steps {
   display: grid;
-  gap: var(--space-7);
-  align-items: start;
+  gap: var(--space-6);
+  margin-top: var(--space-5);
+  list-style: none;
 }
 
-/* Bảng thông tin như nhãn in trên hộp */
-.product-label {
-  padding: var(--space-6) var(--space-5);
-  background: var(--bg-primary);
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-md);
-}
-
-.product-label-name {
-  padding-bottom: var(--space-4);
-  font-size: var(--fs-lg);
-  line-height: 1.25;
-  border-bottom: 2px solid var(--gold-primary);
-}
-
-.product-facts > div {
+.life-step {
   display: grid;
-  gap: var(--space-1);
-  padding-block: var(--space-4);
-  border-bottom: 1px solid var(--border);
+  gap: var(--space-3);
+  align-content: start;
 }
 
-.product-facts dt {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
+.life-step .step-num {
+  position: static;
+}
+
+.life-step h2 {
+  margin: 0;
+}
+
+/* Số lớn của cảnh (5 ngày, 35 ngày, 500mg) — vai "số lớn" trong DESIGN.md */
+.life-num {
+  display: block;
+  white-space: nowrap;
+  font-size: var(--fs-display);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  letter-spacing: -0.03em;
   color: var(--gold-light);
 }
 
-.product-facts dd {
-  color: var(--text-secondary);
+.life-story {
+  margin-top: var(--space-6);
 }
 
-.product-facts ul {
-  padding-left: 1.1em;
+.lifecycle:not(.is-live) .life-copy {
+  grid-column: 1 / -1;
 }
 
-.product-facts li + li {
-  margin-top: var(--space-1);
+.lifecycle:not(.is-live) .life-live,
+.lifecycle:not(.is-live) .life-wash {
+  display: none;
 }
 
+.life-fig {
+  order: -1;
+}
+
+@media (min-width: 720px) {
+  .lifecycle:not(.is-live) .life-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+  }
+}
+
+/* ---------- Chế độ cuộn: sân khấu dính ----------
+   Vật thể to (~55% bề ngang ở 1280, ~84% ở 390). Khối chữ của cảnh ở vị trí cố định cạnh vật thể
+   (từ 960px: bên trái, cùng trục chữ cả trang, vật thể cột 6–12; nhỏ hơn: ngay dưới), không chồng lên vật thể. Thứ tự đọc trong khối:
+   nhãn nhỏ "Quy trình 45 ngày" → số + đơn vị (một khối: "35 ngày", "500mg") → tên cảnh → nút câu chuyện.
+   Lớp: nền (wash, glow, hạt sau) → vật thể → hạt trước → chữ. */
+.lifecycle.is-live {
+  height: 400svh;
+  padding-block: 0;
+}
+
+.lifecycle.is-live .life-stage {
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100svh - var(--header-h));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lifecycle.is-live .life-stage > .container {
+  height: 100%;
+  align-content: center;
+}
+
+.lifecycle.is-live .life-live {
+  --obj-w: min(84vw, calc((100svh - var(--header-h) - 18rem) * 1.2));
+  position: relative;
+  z-index: 2;
+  justify-self: center;
+  width: var(--obj-w);
+  aspect-ratio: 6 / 5;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* 4 ảnh chồng nhau. Một kiểu chuyển duy nhất (lifecycle.js đặt --in, --out mỗi ảnh theo tiến độ cuộn):
+   ảnh cũ mờ + thu nhẹ + trôi lên; ảnh mới hiện + phóng nhẹ. Chỉ opacity + translate/scale. */
+.lifecycle.is-live .life-shot {
+  opacity: calc(var(--in, 0) * (1 - var(--out, 0)));
+  translate: 0 calc(var(--out, 0) * -32px + (1 - var(--in, 0)) * 16px);
+  scale: calc(0.94 + var(--in, 0) * 0.06 - var(--out, 0) * 0.06);
+}
+
+.lifecycle.is-live .life-copy {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.lifecycle.is-live .page-kicker {
+  margin: 0;
+}
+
+.lifecycle.is-live .life-steps {
+  display: grid;
+  grid-template-areas: "step";
+  margin: 0;
+}
+
+.lifecycle.is-live .life-step {
+  grid-area: step;
+  gap: var(--space-2);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--transition-base), transform var(--transition-base);
+}
+
+.lifecycle.is-live .life-step.is-past {
+  transform: translateY(-16px);
+}
+
+.lifecycle.is-live .life-step.is-current {
+  opacity: 1;
+  transform: none;
+}
+
+.lifecycle.is-live .life-fig,
+.lifecycle.is-live .life-step .step-num {
+  display: none;
+}
+
+.lifecycle.is-live .life-story {
+  margin-top: var(--space-3);
+}
+
+@media (min-width: 960px) {
+  .lifecycle.is-live .life-glow {
+    --glow-x: 64%;
+  }
+
+  .lifecycle.is-live .life-live {
+    --obj-w: min(100%, calc((100svh - var(--header-h) - 6rem) * 1.2));
+    grid-column: 6 / span 7;
+    grid-row: 1;
+  }
+
+  .lifecycle.is-live .life-copy {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+  }
+}
+
+/* Đơn vị (ngày / mg) nhỏ hơn, dính ngay sau con số trong cùng một khối */
+.life-num-unit {
+  font-size: 0.5em;
+  letter-spacing: 0;
+}
+
+/* Nền đỏ thẫm của cảnh chẵn: lớp phủ đổi độ trong (chỉ opacity) */
+.life-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(70% 60% at 50% 42%, var(--crimson), var(--crimson-deep));
+  opacity: var(--wash, 0);
+}
+
+/* Quầng sáng sân khấu + viền tối (vignette) + hạt sạn rất nhẹ */
+.life-glow {
+  display: none;
+}
+
+.lifecycle.is-live .life-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  background:
+    radial-gradient(38% 46% at var(--glow-x, 50%) 40%, color-mix(in srgb, var(--gold-primary) 30%, transparent), transparent 70%),
+    /* Dải lụa của hero chạy tiếp rất mờ qua các cảnh */
+    linear-gradient(160deg, transparent 30%, color-mix(in srgb, var(--gold-light) 7%, transparent) 38%,
+      transparent 44%, transparent 58%, color-mix(in srgb, var(--gold-primary) 6%, transparent) 63%, transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, color-mix(in srgb, var(--bg-primary) 80%, transparent) 100%);
+  pointer-events: none;
+}
+
+.lifecycle.is-live .life-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 180px 180px;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+}
+
+/* Ba lớp hạt: sau (nhỏ, chậm), giữa (trong #actor), trước (to, mờ, nhanh). Trôi theo cuộn (--life-p) */
+.life-dust {
+  display: none;
+}
+
+.lifecycle.is-live .life-dust {
+  position: absolute;
+  inset: -10% 0;
+  display: block;
+  width: 100%;
+  height: 120%;
+  pointer-events: none;
+}
+
+.life-dust--back {
+  z-index: 0;
+  opacity: 0.55;
+  transform: translateY(calc(var(--life-p, 0) * -6%));
+}
+
+/* Cảnh 4: hạt trước xoáy về phía viên nang (--swirl 0…1) rồi tan */
+.life-dust--front {
+  z-index: 3;
+  opacity: calc(0.35 * (1 - var(--swirl-out, 0)));
+  transform: translateY(calc(var(--life-p, 0) * -18%)) rotate(calc(var(--swirl, 0) * 40deg)) scale(calc(1 - var(--swirl, 0) * 0.62));
+  transform-origin: 50% 45%;
+}
+
+.dust-dot {
+  fill: var(--gold-light);
+}
+
+.life-dust--front .dust-dot {
+  filter: url(#f-soft);
+}
+
+@media (max-width: 959px) {
+  /* Khối chữ dưới vật thể: chừa lề phải cho cụm nút nổi Gọi / Zalo */
+  .lifecycle.is-live .life-copy {
+    padding-right: 4.5rem;
+  }
+
+  .life-dust--front .dust-dot {
+    filter: none;
+  }
+}
+
+/* Thanh tiến trình: sợi sin đều ở mép trái màn hình, 6 nút = 6 cảnh (lifecycle.js dựng) */
+.life-bar {
+  position: fixed;
+  top: 50%;
+  left: max(4px, calc(var(--gutter) / 2 - 8px));
+  z-index: 5;
+  width: 16px;
+  height: min(56vh, 420px);
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity var(--transition-base);
+}
+
+.life-bar.is-on {
+  opacity: 1;
+}
+
+.life-bar-track {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.life-bar-line {
+  fill: none;
+  stroke: var(--gold-light);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.life-bar-node {
+  fill: var(--bg-primary);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  transition: fill var(--transition-base), stroke var(--transition-base);
+}
+
+.life-bar-node.is-done {
+  fill: var(--gold-primary);
+  stroke: var(--gold-primary);
+}
+
+.life-bar-node.is-current {
+  fill: var(--gold-light);
+  stroke: var(--text-primary);
+}
+
+/* Cảnh 6 nền vàng: thanh đổi sang nét tối */
+.life-bar[data-scene="6"] .life-bar-track {
+  stroke: color-mix(in srgb, var(--bg-primary) 30%, transparent);
+}
+
+.life-bar[data-scene="6"] .life-bar-line,
+.life-bar[data-scene="6"] .life-bar-node {
+  stroke: var(--bg-primary);
+}
+
+.life-bar[data-scene="6"] .life-bar-node.is-done,
+.life-bar[data-scene="6"] .life-bar-node.is-current {
+  fill: var(--bg-primary);
+}
+
+/* ---------- CẢNH 5: THÀNH PHẨM ---------- */
 .product-buy {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding-top: var(--space-5);
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border-gold);
 }
 
 .product-price {
   font-size: var(--fs-xl);
   font-weight: var(--fw-bold);
   line-height: 1.1;
-  color: var(--text-primary);
 }
 
 .product-price-unit {
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
-  color: var(--text-muted);
-}
-
-.product-side {
-  display: grid;
-  gap: var(--space-5);
-}
-
-.product-figure {
-  position: relative;
-  margin: 0;
-}
-
-.product-figure img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: var(--radius-lg);
-  transition: transform var(--transition-slow);
-}
-
-.product-figure-media {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-}
-
-.product-figure-media:hover img {
-  transform: scale(1.03);
-}
-
-.product-figure figcaption {
-  margin-top: var(--space-4);
-  font-family: var(--font-quote);
-  font-size: var(--fs-md);
-  font-style: italic;
-  line-height: var(--lh-quote);
-  color: var(--text-primary);
-}
-
-.product-desc {
   color: var(--text-secondary);
 }
 
-.cert-line {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  font-size: var(--fs-sm);
-  color: var(--text-secondary);
-  border-left: 3px solid var(--gold-primary);
-  background: var(--bg-primary);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+/* "Chi tiết sản phẩm" — <details> gốc, đóng sẵn; một hàng trọn bề ngang dưới sân khấu */
+.product-details {
+  grid-column: 1 / -1;
 }
 
-.cert-line strong {
-  color: var(--gold-light);
-}
-
-.benefits {
-  margin-top: var(--space-8);
-}
-
-.benefits-title {
-  margin-bottom: var(--space-5);
-  font-size: var(--fs-lg);
-}
-
-.benefits-list {
-  display: grid;
-  gap: var(--space-4) var(--space-6);
-  list-style: none;
-}
-
-.benefits-list li {
-  padding-top: var(--space-3);
-  font-weight: var(--fw-medium);
-  color: var(--text-primary);
-  border-top: 1px solid var(--border-gold);
-}
-
-.benefits .note {
-  margin-top: var(--space-5);
-  max-width: var(--measure);
-}
-
-@media (min-width: 768px) {
-  .product-grid {
-    grid-template-columns: 1.15fr 1fr;
-    gap: var(--space-8);
-  }
-
-  .product-label {
-    padding: var(--space-7) var(--space-6);
-  }
-
-  .product-facts > div {
-    grid-template-columns: 8.5rem 1fr;
-    gap: var(--space-4);
-  }
-
-  .benefits-list {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* ---------- 3. QUY TRÌNH ---------- */
-.process-layout {
-  display: grid;
-  gap: var(--space-7);
-  align-items: start;
-}
-
-.process-steps {
-  position: relative;
-  display: grid;
-  gap: var(--space-6);
-  list-style: none;
-}
-
-/* Đường chỉ vàng nối các bước */
-.process-steps::before {
-  content: "";
-  position: absolute;
-  top: 1.375rem;
-  bottom: 1.375rem;
-  left: 1.375rem;
-  width: 1px;
-  background: var(--border-gold);
-}
-
-.process-step {
-  position: relative;
-  padding-left: 4rem;
-}
-
-.process-step-num {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  font-weight: var(--fw-bold);
-  color: var(--gold-light);
-  background: var(--bg-primary);
-  border: 1px solid var(--gold-primary);
-  border-radius: var(--radius-full);
-}
-
-.process-step h3 {
-  padding-top: var(--space-2);
-  font-size: var(--fs-md);
-  line-height: 1.3;
-}
-
-.process-step-duration {
-  margin-top: var(--space-1);
-  font-size: var(--fs-sm);
-  color: var(--gold-light);
-}
-
-.process-step-summary {
-  margin-top: var(--space-2);
-  color: var(--text-secondary);
-}
-
-.process-step details {
-  margin-top: var(--space-1);
-}
-
-.process-step summary {
+.product-details summary {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   min-height: 44px;
-  font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   color: var(--gold-light);
   cursor: pointer;
   list-style: none;
 }
 
-.process-step summary::-webkit-details-marker {
+.product-details summary::-webkit-details-marker {
   display: none;
 }
 
-.process-step summary::after {
+.product-details summary::after {
   content: "+";
-  margin-left: var(--space-2);
   font-size: var(--fs-md);
   line-height: 1;
 }
 
-.process-step details[open] summary::after {
+.product-details[open] summary::after {
   content: "\2013";
 }
 
-.process-step details p {
+.product-details summary:hover {
+  color: var(--text-primary);
+}
+
+/* Mở ra: đặt xuống như tấm kính (một lần) */
+.product-details-body {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+
+.product-details[open] .product-details-body {
+  transform-origin: 50% 0;
+  animation: glass-settle 0.36s var(--ease-out) both;
+}
+
+@keyframes glass-settle {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) rotateX(-12deg) translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.product-details-head {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Huy hiệu GMP-WHO: tên nổi + một dòng giải thích */
+.cert-badge {
+  display: grid;
+  gap: var(--space-1);
+  justify-self: start;
+  padding: var(--space-3) var(--space-4);
+  background: var(--gold-soft);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+}
+
+.cert-name {
   font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--gold-light);
+}
+
+.cert-desc {
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 
-.process-figure {
+.spec-cards {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.spec-card dd {
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.spec-card ul {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+
+.spec-card li {
   position: relative;
-  margin: 0;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
+  padding-left: var(--space-4);
 }
 
-.process-figure img {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-}
-
-.process-figure figcaption {
+.spec-card li::before {
+  content: "";
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: 0;
-  padding: var(--space-7) var(--space-5) var(--space-4);
-  font-size: var(--fs-sm);
-  color: var(--text-secondary);
-  background: linear-gradient(to top, var(--overlay), transparent);
+  top: 0.65em;
+  width: 6px;
+  height: 6px;
+  background: var(--gold-primary);
+  border-radius: var(--radius-full);
 }
 
-/* Các bước hiện lần lượt theo đúng thứ tự khi cuộn tới */
-.reveal-ready .process-step.reveal:nth-child(2) {
-  transition-delay: 0.12s;
-}
-
-.reveal-ready .process-step.reveal:nth-child(3) {
-  transition-delay: 0.24s;
-}
-
-.reveal-ready .process-step.reveal:nth-child(4) {
-  transition-delay: 0.36s;
-}
-
-@media (min-width: 768px) {
-  .process-layout {
-    grid-template-columns: 1.25fr 1fr;
-    gap: var(--space-8);
-  }
-
-  .process-figure {
-    position: sticky;
-    top: calc(var(--header-h) + var(--space-5));
-  }
-}
-
-/* ---------- 4. CÂU CHUYỆN (dải đỏ thẫm) ---------- */
-.section-story {
-  color: var(--text-primary);
-  background: var(--crimson);
-}
-
-.story-teaser {
+.product-notes {
   display: grid;
-  grid-template-areas:
-    "title"
-    "quote"
-    "body";
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
-.story-teaser .section-title {
-  grid-area: title;
-  margin: 0;
-  font-size: var(--fs-xl);
-}
-
-.story-body {
-  grid-area: body;
-}
-
-.story-body p {
-  max-width: 42ch;
+.product-desc {
+  font-size: var(--fs-sm);
+  line-height: 1.75;
   color: var(--text-secondary);
 }
 
-.story-body .btn {
-  margin-top: var(--space-5);
-}
-
-.story-quote {
-  grid-area: quote;
-  margin: 0;
+.product-tip {
   font-family: var(--font-quote);
-  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
-  font-style: italic;
-  line-height: 1.4;
-  color: var(--text-primary);
-}
-
-.story-quote footer {
-  margin-top: var(--space-4);
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  font-style: normal;
-  color: var(--text-secondary);
-}
-
-@media (min-width: 768px) {
-  .story-teaser {
-    grid-template-columns: 1fr 1.4fr;
-    grid-template-areas:
-      "title quote"
-      "body quote";
-    gap: var(--space-4) var(--space-8);
-    align-items: start;
-  }
-
-  .story-teaser .section-title {
-    align-self: end;
-  }
-
-  .story-quote {
-    align-self: center;
-    padding-left: var(--space-7);
-    border-left: 1px solid var(--border-gold);
-  }
-}
-
-/* ---------- 5. HỢP TÁC / ĐẠI LÝ ---------- */
-.dealer-grid {
-  display: grid;
-  gap: var(--space-7);
-}
-
-.dealer-grid .section-title {
-  font-size: var(--fs-xl);
-}
-
-.dealer-grid .btn-row {
-  margin-top: var(--space-6);
-}
-
-.dealer-grid .note {
-  margin-top: var(--space-4);
-}
-
-.coop-list {
-  list-style: none;
-}
-
-.coop-item {
-  padding-block: var(--space-5);
-  border-top: 1px solid var(--border);
-}
-
-.coop-item:last-child {
-  border-bottom: 1px solid var(--border);
-}
-
-.coop-item h3 {
   font-size: var(--fs-md);
-  margin-bottom: var(--space-1);
+  font-style: italic;
+  line-height: var(--lh-quote);
 }
 
-.coop-item p {
-  color: var(--text-secondary);
-}
+/* Từ 720px: 2 thẻ dài trọn hàng, 3 thẻ ngắn chung một hàng */
+@media (min-width: 720px) {
+  .spec-cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 
-@media (min-width: 768px) {
-  .dealer-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-8);
-    align-items: center;
+  .spec-card {
+    grid-column: span 2;
+  }
+
+  .spec-card--wide {
+    grid-column: 1 / -1;
   }
 }
 
-/* ---------- 6. LIÊN HỆ HỢP TÁC ---------- */
-.section-contact {
-  background: var(--bg-secondary);
-  border-top: 1px solid var(--border);
+@media (min-width: 960px) {
+  .product-details-head {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--space-5);
+  }
+
+  .spec-cards {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+  }
+
+  .spec-card {
+    grid-column: span 4;
+  }
+
+  .spec-card--wide {
+    grid-column: span 6;
+  }
+
+  .product-notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+  }
+
+  .product-tip {
+    grid-column: 1 / -1;
+  }
 }
 
-.contact-grid {
-  display: grid;
-  gap: var(--space-7);
-  align-items: start;
-}
-
+/* ---------- LIÊN HỆ: thẻ Gọi / Zalo + form ---------- */
 .contact-direct {
   display: grid;
   gap: var(--space-3);
@@ -637,27 +721,42 @@
   padding: var(--space-3) var(--space-5);
   color: var(--text-primary);
   text-decoration: none;
-  background: var(--bg-primary);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold-primary) 16%, transparent), transparent 60%),
+    var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  transition: border-color var(--transition-base), background-color var(--transition-base);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-light) 18%, transparent);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-fast);
 }
 
 .contact-line:hover {
   color: var(--text-primary);
   border-color: var(--gold-primary);
-  background: var(--bg-card);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-light) 30%, transparent),
+    0 18px 36px -20px color-mix(in srgb, var(--bg-primary) 90%, transparent);
+  transform: translateY(-2px);
 }
 
+.contact-line:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+/* Biểu tượng trong vòng vàng */
 .contact-line svg {
   flex-shrink: 0;
-  color: var(--gold-primary);
+  box-sizing: content-box;
+  padding: var(--space-2);
+  color: var(--gold-light);
+  background: color-mix(in srgb, var(--gold-primary) 14%, transparent);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-full);
 }
 
 .contact-line-label {
   display: block;
   font-size: var(--fs-sm);
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .contact-line-value {
@@ -667,26 +766,58 @@
   line-height: 1.3;
 }
 
+/* Giờ làm việc: một dòng nhỏ ngay dưới số điện thoại */
 .contact-hours {
-  margin-top: var(--space-3);
+  margin: calc(-1 * var(--space-1)) 0 var(--space-2) var(--space-5);
 }
 
-/* Form */
+.section-contact .split {
+  align-items: start;
+}
+
+/* Màn rộng: cột trái kéo cao bằng form, hai thẻ Gọi / Zalo chia đều */
+@media (min-width: 960px) {
+  .section-contact .split {
+    align-items: stretch;
+  }
+
+  .section-contact .split-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .section-contact .contact-direct {
+    flex: 1;
+    grid-template-rows: 1fr auto 1fr;
+  }
+
+  .section-contact .contact-line {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: var(--space-6);
+  }
+
+  .section-contact .contact-line svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .section-contact .contact-line-value {
+    font-size: var(--fs-xl);
+  }
+}
+
+/* Form: tấm nổi có viền vàng mảnh trên đỉnh như mép kính bắt sáng */
 .contact-form {
   padding: var(--space-6) var(--space-5);
-  background: var(--bg-elevated);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--gold-light) 6%, transparent), transparent 30%),
+    var(--bg-elevated);
   border: 1px solid var(--border);
+  border-top-color: var(--border-gold);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-}
-
-.contact-form h3 {
-  margin-bottom: var(--space-1);
-  font-size: var(--fs-lg);
-}
-
-.contact-form > .note {
-  margin-bottom: var(--space-5);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-light) 22%, transparent), var(--shadow-md);
 }
 
 .form-row {
@@ -700,10 +831,19 @@
   margin-bottom: var(--space-4);
 }
 
+/* Hai ô cùng hàng luôn thẳng nhau kể cả khi một nhãn xuống 2 dòng */
+.form-row > .form-group {
+  grid-template-rows: 1fr auto;
+  align-items: end;
+}
+
+.form-row > .form-group > .form-error {
+  grid-row: 3;
+}
+
 .form-label {
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
-  color: var(--text-primary);
 }
 
 .form-required {
@@ -731,8 +871,16 @@
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
+.contact-form input[type="text"]:hover,
+.contact-form input[type="tel"]:hover,
+.contact-form input[type="email"]:hover,
+.contact-form select:hover,
+.contact-form textarea:hover {
+  border-color: color-mix(in srgb, var(--gold-primary) 55%, var(--border-strong));
+}
+
 .contact-form textarea {
-  min-height: 104px;
+  min-height: 84px;
   resize: vertical;
 }
 
@@ -778,6 +926,31 @@
   accent-color: var(--gold-primary);
 }
 
+.form-error {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--gold-light);
+}
+
+.form-error::before {
+  content: "! ";
+  font-weight: var(--fw-bold);
+}
+
+.form-error--consent {
+  margin: calc(-1 * var(--space-3)) 0 var(--space-4);
+}
+
+.contact-form [aria-invalid="true"] {
+  border-color: var(--gold-light);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+
+.contact-form .btn.is-sent {
+  color: var(--text-primary);
+  background: var(--crimson);
+}
+
 .form-honeypot {
   position: absolute;
   left: -9999px;
@@ -787,11 +960,6 @@
 }
 
 @media (min-width: 768px) {
-  .contact-grid {
-    grid-template-columns: 1fr 1.2fr;
-    gap: var(--space-8);
-  }
-
   .contact-form {
     padding: var(--space-7) var(--space-6);
   }

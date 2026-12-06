@@ -23,7 +23,6 @@ Không có database, không có đăng nhập, không có API riêng.
 | `index.html` | `src/main.js` (nội dung từ `data/*.js` + form Web3Forms) |
 | `cau-chuyen.html` | `src/site.js` (+ thanh tiến độ đọc) |
 | `tuyen-dai-ly.html` | `src/site.js` |
-| `ban-do-suc-khoe.html` | `src/ban-do.js` + `src/utils/ngu-hanh.js` (chia sẻ bằng link `?ten=&nam=`) |
 | `chinh-sach-*.html`, `dieu-khoan-su-dung.html` | `src/site.js` — sinh từ `generate_policies.cjs` |
 | `404.html` | `src/site.js` |
 
@@ -40,7 +39,7 @@ src/style.css
   ├── css/base.css    ← reset, chữ, nút, nhãn "Ảnh mẫu", toast, hiện dần
   ├── css/layout.css  ← header/menu, footer, nút nổi Gọi + Zalo (giống nhau mọi trang)
   ├── css/home.css    ← 6 mục trang chủ
-  └── css/pages.css   ← Câu chuyện, Đại lý, Bản đồ sức khỏe, Chính sách, 404
+  └── css/pages.css   ← Câu chuyện, Đại lý, Chính sách, 404
 ```
 
 - Không khai báo `:root` ở nơi khác; không viết mã màu trong rule (chỉ `var(--…)`).
@@ -66,7 +65,7 @@ Cấu hình liên hệ: `src/config.js`.
 
 - CSP trong `vercel.json`: `script-src 'self'`, `connect-src 'self' https://api.web3forms.com`
   → HTML không được có `<script>` inline (trừ JSON-LD) hay `onclick=`/`onload=`; e2e giả lập CSP để kiểm
-- Nội dung động (tên trong link chia sẻ Ngũ Hành) đi qua `escapeHTML`
+- Nội dung động (nếu sau này có) phải đi qua `escapeHTML` (`src/utils/sanitize.js`)
 - Form có ô honeypot `botcheck` chống spam
 
 ## Service Worker
@@ -76,11 +75,11 @@ Không đăng ký service worker mới.
 
 ## Tests
 
-- `tests/unit/` — sanitize, ngu-hanh, render-sections
+- `tests/unit/` — sanitize, render-sections
 - `tests/e2e/static-site.spec.js` — mọi trang mở được, console sạch, không gọi database,
   CSP production không chặn gì, nav/footer giống nhau, ≤ 1 cụm nút nổi, trang chủ đúng 6 mục,
   trang đại lý không còn chữ hệ thống cũ, không lộ chữ mẫu pháp lý, form (có / không key Web3Forms),
-  Bản đồ sức khỏe + link chia sẻ
+  link trang Bản đồ sức khỏe cũ (đã bỏ) chuyển về trang chủ
 
 ```bash
 npm test            # unit

@@ -94,6 +94,16 @@
       "source": "/ctv-dashboard",
       "destination": "/tuyen-dai-ly.html",
       "permanent": true
+    },
+    {
+      "source": "/ban-do-suc-khoe.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/ban-do-suc-khoe",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }

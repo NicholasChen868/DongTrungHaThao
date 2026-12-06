@@ -10,11 +10,10 @@
   <link rel="manifest" href="/manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Maldalla" />
-  <link rel="preload" as="image" href="/images/product-cordyceps.png" />
-  <title>Maldalla Duy Đức — Nhà Sản Xuất & Phân Phối Đông Trùng Hạ Thảo</title>
+  <meta name="apple-mobile-web-app-title" content="Maldala" />
+  <title>Maldala Duy Đức — Nhà Sản Xuất & Phân Phối Đông Trùng Hạ Thảo</title>
   <meta name="description"
-    content="Maldalla Duy Đức — Nhà sản xuất & phân phối Đông Trùng Hạ Thảo nguyên chất. 15 năm uy tín. Kêu gọi hợp tác, mở rộng mạng lưới đại lý toàn quốc." />
+    content="Maldala Duy Đức — Nhà sản xuất & phân phối Đông Trùng Hạ Thảo nguyên chất. 15 năm uy tín. Kêu gọi hợp tác, mở rộng mạng lưới đại lý toàn quốc." />
   <meta name="keywords"
     content="đông trùng hạ thảo, viên nang, cordyceps, maldalladuyduc, sức khỏe, thực phẩm chức năng" />
   <meta name="robots" content="index, follow" />
@@ -34,7 +33,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Đông Trùng Hạ Thảo maldalladuyduc" />
-  <meta name="twitter:description" content="Viên nang con nhộng nguyên chất — Tăng cường miễn dịch, bồi bổ sức khỏe." />
+  <meta name="twitter:description" content="Viên nang con nhộng Đông Trùng Hạ Thảo nguyên chất — bào chế trực tiếp từ quy trình sản xuất khép kín." />
 
   <!-- Schema.org Structured Data -->
   <script type="application/ld+json">
@@ -74,6 +73,9 @@
     </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="image" href="/images/that-hop-mo-800.webp" type="image/webp" fetchpriority="high"
+    imagesrcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
+    imagesizes="(min-width: 1280px) 370px, (min-width: 960px) 28vw, 55vw" />
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;1,400;1,500&display=swap" />
   <link rel="stylesheet" href="/src/style.css" />
@@ -84,7 +86,7 @@
 
   <header class="site-header" id="siteHeader">
     <nav class="container nav" aria-label="Menu chính">
-      <a href="/" class="nav-logo">Maldalla <span class="brand-accent">Duy Đức</span></a>
+      <a href="/" class="nav-logo">Maldala <span class="brand-accent">Duy Đức</span></a>
       <button class="nav-toggle" id="navToggle" type="button" aria-controls="navLinks" aria-expanded="false"
         aria-label="Mở menu">
         <svg class="icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -106,184 +108,225 @@
     </nav>
   </header>
 
-  <main id="main" tabindex="-1">
+  <main id="main" tabindex="-1" class="home-main">
+    <!-- Thanh tiến trình vòng đời: sợi sin đều, 6 nút = 6 cảnh (lifecycle.js dựng) -->
+    <svg class="life-bar" aria-hidden="true" focusable="false"></svg>
 
-    <!-- 1. HERO -->
-    <section class="hero" id="hero" aria-labelledby="heroTitle" data-hide-fab>
-      <div class="container hero-grid">
-        <div class="hero-media">
-          <div class="hero-frame">
-            <img src="/images/product-cordyceps.png" alt="Lọ viên nang Đông Trùng Hạ Thảo Maldalla Duy Đức" width="640"
-              height="640" fetchpriority="high" />
-          </div>
-        </div>
-        <div class="hero-copy">
-          <h1 class="hero-title" id="heroTitle">
-            <span class="hero-title-main">Đông Trùng Hạ Thảo</span>
-            <span class="hero-title-brand">Maldalla <span class="brand-accent">Duy Đức</span></span>
-          </h1>
-          <p class="hero-promise">Mười lăm năm. Một sản phẩm.<br />Một lời hứa không thay đổi.</p>
-          <div class="btn-row">
-            <a href="#partnership" class="btn btn-primary">Hợp tác cùng Maldalla</a>
-            <a href="#product" class="btn btn-secondary">Xem sản phẩm</a>
-          </div>
-          <ul class="hero-stats" aria-label="Maldalla qua những con số">
-            <li class="hero-stat"><span class="hero-stat-num">15+</span><span class="hero-stat-label">năm tâm huyết</span></li>
-            <li class="hero-stat"><span class="hero-stat-num">10.000+</span><span class="hero-stat-label">người tin dùng</span></li>
-            <li class="hero-stat"><span class="hero-stat-num">500+</span><span class="hero-stat-label">đối tác đồng hành</span></li>
-          </ul>
-        </div>
+    <!-- HERO — ảnh thật hộp mở (tách nền) trên dải lụa + chùm đèn rọi xuống -->
+    <section class="hero scene-dark" id="hero" aria-labelledby="heroTitle" data-hide-fab>
+      <div class="hero-light" aria-hidden="true" data-light="static">
+        <canvas class="hero-light-canvas"></canvas>
       </div>
-    </section>
-
-    <!-- 2. SẢN PHẨM -->
-    <section class="section section-product" id="product" aria-labelledby="productTitle">
-      <div class="container">
-        <div class="section-head">
-          <h2 class="section-title" id="productTitle">Một sản phẩm. Làm tới nơi tới chốn.</h2>
-          <p class="section-lead">
-            Đông Trùng Hạ Thảo (Cordyceps militaris — loài nấm dược liệu ký sinh trên nhộng côn trùng).
-            Maldalla Duy Đức sử dụng 100% con nhộng nguyên chất — phần chứa hàm lượng dưỡng chất cao nhất.
-            Không pha trộn. Không phụ gia. Từ vùng nguyên liệu đến viên nang — một đường&nbsp;thẳng.
-          </p>
-        </div>
-
-        <div class="product-grid">
-          <article class="product-label" aria-labelledby="productName">
-            <h3 class="product-label-name" id="productName">Đông Trùng Hạ Thảo Maldalla Duy Đức</h3>
-            <dl class="product-facts">
-              <div>
-                <dt>Quy cách</dt>
-                <dd id="productCapsules"></dd>
-              </div>
-              <div>
-                <dt>Thành phần</dt>
-                <dd>
-                  <ul id="productIngredients"></ul>
-                </dd>
-              </div>
-              <div>
-                <dt>Cách dùng</dt>
-                <dd id="productUsage"></dd>
-              </div>
-              <div>
-                <dt>Bảo quản</dt>
-                <dd id="productStorage"></dd>
-              </div>
-              <div>
-                <dt>Xuất xứ</dt>
-                <dd id="productOrigin"></dd>
-              </div>
-            </dl>
-            <div class="product-buy">
-              <p class="product-price"><span id="productPrice"></span> <span class="product-price-unit">/ hộp</span></p>
-              <a href="#partnership" class="btn btn-primary">Liên hệ lấy giá sỉ</a>
-            </div>
-          </article>
-
-          <div class="product-side">
-            <figure class="product-figure">
-              <div class="product-figure-media">
-                <img src="/images/golden-powder.png" alt="Bột Đông Trùng Hạ Thảo màu vàng cám trong lọ thủy tinh"
-                  width="640" height="640" loading="lazy" />
-                <span class="sample-badge">Ảnh mẫu</span>
-              </div>
-              <figcaption>“Bẻ viên ra: bột vàng cám, mùi trùng thảo đặc trưng — đó là dấu hiệu của nguyên chất.”</figcaption>
-            </figure>
-            <p class="product-desc" id="productDesc"></p>
-            <p class="cert-line" id="productCert"></p>
-          </div>
-        </div>
-
-        <div class="benefits">
-          <h3 class="benefits-title">Người dùng thường chia sẻ</h3>
-          <ul class="benefits-list" id="benefitsList"></ul>
-          <p class="note">
-            Đây là trải nghiệm cá nhân, kết quả khác nhau tùy cơ địa. Sản phẩm này là thực phẩm bảo vệ sức khỏe,
-            không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. QUY TRÌNH -->
-    <section class="section section-process" id="process" aria-labelledby="processTitle">
-      <div class="container">
-        <div class="section-head">
-          <h2 class="section-title" id="processTitle">Từ Tây Tạng đến viên nang</h2>
-          <p class="section-lead">
-            Nguyên liệu là đông trùng hạ thảo nguyên con — thu hoạch từ vùng cao Tây Tạng, nơi điều kiện tự nhiên khắc
-            nghiệt tạo nên hàm lượng dưỡng chất vượt trội. Mười lăm năm qua, quy trình này chưa một lần được rút&nbsp;ngắn.
-          </p>
-        </div>
-        <div class="process-layout">
-          <ol class="process-steps" id="processSteps"></ol>
-          <figure class="process-figure">
-            <img src="/images/process-cultivation-room.webp" alt="Phòng nuôi cấy Đông Trùng Hạ Thảo" width="640"
-              height="640" loading="lazy" />
-            <span class="sample-badge">Ảnh mẫu</span>
-            <figcaption>Ảnh minh họa phòng nuôi cấy</figcaption>
+      <div class="container split">
+        <div class="hero-media split-media">
+          <figure class="stage stage-photo" data-photo="that">
+            <img src="/images/that-hop-mo-800.webp"
+              srcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
+              sizes="(min-width: 1280px) 370px, (min-width: 960px) 28vw, 55vw" width="1144" height="1657" fetchpriority="high" decoding="async"
+              alt="Hộp Đông Trùng Hạ Thảo Maldala mở nắp, nắp ghi Cordyceps Sinensis, lọ thủy tinh mờ đặt trên lụa vàng" />
           </figure>
         </div>
-      </div>
-    </section>
-
-    <!-- 4. CÂU CHUYỆN -->
-    <section class="section section-story" id="story" aria-labelledby="storyTitle">
-      <div class="container story-teaser">
-        <h2 class="section-title" id="storyTitle">Mười lăm năm, một con đường</h2>
-        <blockquote class="story-quote">
-          <p>“Mỗi viên nang tôi làm ra, tôi đều tự hỏi: mình có dám cho bố mẹ mình uống không?”</p>
-          <footer>Người sáng lập Maldalla Duy Đức</footer>
-        </blockquote>
-        <div class="story-body">
-          <p>
-            Vùng nguyên liệu ở Tây Tạng, nhà máy ở Hà Giang, văn phòng ở Sài Gòn. Mười lăm năm chỉ làm một sản phẩm,
-            vì làm một thứ cho đúng còn hơn làm mười thứ cho có.
-          </p>
-          <a href="/cau-chuyen.html" class="btn btn-light">Đọc câu chuyện</a>
+        <div class="hero-copy split-text">
+          <h1 id="heroTitle">
+            <span class="hero-title-main">Đông Trùng Hạ Thảo</span>
+            <span class="hero-title-brand">Maldala <span class="brand-accent">Duy Đức</span></span>
+          </h1>
+          <p class="hero-lead">Mười lăm năm chỉ làm một sản phẩm.</p>
+          <div class="btn-row">
+            <a href="#partnership" class="btn btn-primary">Hợp tác cùng Maldala</a>
+            <a href="#product" class="btn btn-secondary">Xem sản phẩm</a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. HỢP TÁC / ĐẠI LÝ -->
-    <section class="section section-dealer" id="dealer" aria-labelledby="dealerTitle">
-      <div class="container dealer-grid">
-        <div>
-          <h2 class="section-title" id="dealerTitle">Tìm người cùng đi, không phải người bán hàng</h2>
-          <p class="section-lead">
-            Mười lăm năm, Maldalla lớn lên nhờ những người tin tưởng sản phẩm và tự giới thiệu cho người&nbsp;thân.
-            Chúng tôi gọi đó là cách bán hàng duy nhất mà chúng tôi&nbsp;tin.
-          </p>
+    <!-- VÒNG ĐỜI cảnh 1–4 (đúng 4 bước + số trong data/processSteps.js: chọn nguyên liệu Tây Tạng → sơ chế, kiểm định → sấy thăng hoa → đóng viên nang).
+         Có JS: sân khấu dính, tiến độ cuộn đổi tư thế viên nang. Không JS / giảm chuyển động: danh sách bước tĩnh. -->
+    <section class="lifecycle scene-dark" id="process" aria-labelledby="lifeKicker">
+      <div class="life-stage">
+        <div class="life-wash" aria-hidden="true"></div>
+        <div class="life-glow" aria-hidden="true"></div>
+        <!-- Lớp hạt phía sau vật thể (trôi chậm theo cuộn) -->
+        <svg class="life-dust life-dust--back" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="dust-dot" cx="238" cy="327" r="1.2"/><circle class="dust-dot" cx="604" cy="375" r="0.9"/><circle class="dust-dot" cx="13" cy="502" r="1.1"/><circle class="dust-dot" cx="234" cy="597" r="1.3"/><circle class="dust-dot" cx="836" cy="286" r="1.4"/><circle class="dust-dot" cx="151" cy="381" r="1.7"/><circle class="dust-dot" cx="523" cy="445" r="1.5"/><circle class="dust-dot" cx="64" cy="455" r="1.4"/><circle class="dust-dot" cx="301" cy="19" r="1.7"/><circle class="dust-dot" cx="473" cy="431" r="1.7"/><circle class="dust-dot" cx="714" cy="553" r="1.2"/><circle class="dust-dot" cx="801" cy="267" r="1.7"/><circle class="dust-dot" cx="879" cy="58" r="0.9"/><circle class="dust-dot" cx="217" cy="579" r="1.2"/><circle class="dust-dot" cx="627" cy="181" r="1.3"/><circle class="dust-dot" cx="386" cy="211" r="1.4"/><circle class="dust-dot" cx="584" cy="543" r="1.5"/><circle class="dust-dot" cx="929" cy="514" r="1.8"/><circle class="dust-dot" cx="671" cy="98" r="1.7"/><circle class="dust-dot" cx="965" cy="543" r="1.4"/><circle class="dust-dot" cx="714" cy="127" r="1.6"/><circle class="dust-dot" cx="574" cy="171" r="0.9"/><circle class="dust-dot" cx="854" cy="594" r="0.9"/><circle class="dust-dot" cx="801" cy="246" r="1.0"/><circle class="dust-dot" cx="294" cy="461" r="1.7"/><circle class="dust-dot" cx="44" cy="369" r="0.8"/><circle class="dust-dot" cx="718" cy="199" r="1.7"/><circle class="dust-dot" cx="981" cy="303" r="1.8"/><circle class="dust-dot" cx="310" cy="46" r="1.4"/><circle class="dust-dot" cx="31" cy="118" r="1.2"/><circle class="dust-dot" cx="610" cy="94" r="0.8"/><circle class="dust-dot" cx="868" cy="188" r="1.8"/><circle class="dust-dot" cx="897" cy="227" r="1.3"/><circle class="dust-dot" cx="520" cy="386" r="1.4"/><circle class="dust-dot" cx="559" cy="372" r="1.7"/><circle class="dust-dot" cx="507" cy="259" r="1.5"/></svg>
+        <div class="container split">
+          <div class="split-text life-copy">
+            <p class="page-kicker" id="lifeKicker">Quy trình sản xuất</p>
+            <ol class="life-steps" id="processSteps">
+            <li class="life-step" data-scene="1">
+              <span class="step-num" aria-hidden="true">1</span>
+              <h2>Chọn nguyên liệu</h2>
+              <figure class="stage stage-photo life-fig" data-photo="mau">
+                <img src="/images/vong-doi-1-nguyen-lieu-1200.webp" srcset="/images/vong-doi-1-nguyen-lieu-640.webp 640w, /images/vong-doi-1-nguyen-lieu-1200.webp 1200w"
+                  sizes="(min-width: 960px) 600px, 90vw" width="1200" height="949" loading="lazy" decoding="async"
+                  alt="Đông Trùng Hạ Thảo Tây Tạng nguyên con, thân nâu vàng có đốt, thân nấm sẫm màu" />
+                <span class="sample-badge">Ảnh mẫu</span>
+              </figure>
+            </li>
+            <li class="life-step" data-scene="2">
+              <span class="step-num" aria-hidden="true">2</span>
+              <h2>Sơ chế, kiểm định</h2>
+              <figure class="stage stage-photo life-fig" data-photo="mau">
+                <img src="/images/vong-doi-2-kiem-dinh-1200.webp" srcset="/images/vong-doi-2-kiem-dinh-640.webp 640w, /images/vong-doi-2-kiem-dinh-1200.webp 1200w"
+                  sizes="(min-width: 960px) 600px, 90vw" width="1200" height="939" loading="lazy" decoding="async"
+                  alt="Ba con Đông Trùng Hạ Thảo trên đĩa thủy tinh để kiểm định" />
+                <span class="sample-badge">Ảnh mẫu</span>
+              </figure>
+            </li>
+            <li class="life-step" data-scene="3">
+              <span class="step-num" aria-hidden="true">3</span>
+              <h2>Sấy thăng hoa</h2>
+              <figure class="stage stage-photo life-fig" data-photo="mau">
+                <img src="/images/vong-doi-3-say-thang-hoa-1200.webp" srcset="/images/vong-doi-3-say-thang-hoa-640.webp 640w, /images/vong-doi-3-say-thang-hoa-1200.webp 1200w"
+                  sizes="(min-width: 960px) 600px, 90vw" width="1200" height="786" loading="lazy" decoding="async"
+                  alt="Bột Đông Trùng Hạ Thảo sau sấy thăng hoa bên hai con nguyên con" />
+                <span class="sample-badge">Ảnh mẫu</span>
+              </figure>
+            </li>
+            <li class="life-step" data-scene="4">
+              <span class="step-num" aria-hidden="true">4</span>
+              <span class="life-num">500<span class="life-num-unit">mg</span></span>
+              <h2>Đóng viên nang</h2>
+              <figure class="stage stage-photo life-fig" data-photo="mau">
+                <img src="/images/vong-doi-4-dong-nang-1200.webp" srcset="/images/vong-doi-4-dong-nang-640.webp 220w, /images/vong-doi-4-dong-nang-1200.webp 413w"
+                  sizes="(min-width: 960px) 600px, 90vw" width="413" height="1200" loading="lazy" decoding="async"
+                  alt="Viên nang màu đồng mở nắp, thân đầy bột Đông Trùng Hạ Thảo" />
+                <span class="sample-badge">Ảnh mẫu</span>
+              </figure>
+            </li>
+            </ol>
+            <a href="/cau-chuyen.html" class="btn btn-secondary life-story">Đọc câu chuyện</a>
+          </div>
+          <!-- Sân khấu dính: 4 ảnh chồng nhau, lifecycle.js đổi ảnh theo tiến độ cuộn (chữ thay thế nằm ở danh sách bước).
+               Ảnh 2–4 chỉ tải khi vòng đời vào màn (data-src → src), để màn đầu nhẹ. -->
+          <figure class="stage stage-photo life-live split-media" data-photo="mau">
+            <img class="life-shot" src="/images/vong-doi-1-nguyen-lieu-1200.webp" srcset="/images/vong-doi-1-nguyen-lieu-640.webp 640w, /images/vong-doi-1-nguyen-lieu-1200.webp 1200w"
+                sizes="(min-width: 960px) 720px, 84vw" width="1200" height="949" loading="lazy" decoding="async" data-shot="1" aria-hidden="true"
+                alt="" />
+            <img class="life-shot" data-src="/images/vong-doi-2-kiem-dinh-1200.webp" data-srcset="/images/vong-doi-2-kiem-dinh-640.webp 640w, /images/vong-doi-2-kiem-dinh-1200.webp 1200w"
+                sizes="(min-width: 960px) 720px, 84vw" width="1200" height="939" decoding="async" data-shot="2" aria-hidden="true"
+                alt="" />
+            <img class="life-shot" data-src="/images/vong-doi-3-say-thang-hoa-1200.webp" data-srcset="/images/vong-doi-3-say-thang-hoa-640.webp 640w, /images/vong-doi-3-say-thang-hoa-1200.webp 1200w"
+                sizes="(min-width: 960px) 720px, 84vw" width="1200" height="786" decoding="async" data-shot="3" aria-hidden="true"
+                alt="" />
+            <img class="life-shot" data-src="/images/vong-doi-4-dong-nang-1200.webp" data-srcset="/images/vong-doi-4-dong-nang-640.webp 220w, /images/vong-doi-4-dong-nang-1200.webp 413w"
+                sizes="(min-width: 960px) 720px, 84vw" width="413" height="1200" decoding="async" data-shot="4" aria-hidden="true"
+                alt="" />
+            <span class="sample-badge">Ảnh mẫu</span>
+          </figure>
+        </div>
+        <!-- Lớp hạt phía trước vật thể (to, mờ, trôi nhanh hơn) -->
+        <svg class="life-dust life-dust--front" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="dust-dot" cx="623" cy="445" r="3.8"/><circle class="dust-dot" cx="942" cy="444" r="4.0"/><circle class="dust-dot" cx="29" cy="279" r="4.1"/><circle class="dust-dot" cx="649" cy="541" r="2.4"/><circle class="dust-dot" cx="469" cy="148" r="3.3"/><circle class="dust-dot" cx="574" cy="8" r="2.6"/><circle class="dust-dot" cx="279" cy="550" r="3.7"/><circle class="dust-dot" cx="160" cy="478" r="2.5"/><circle class="dust-dot" cx="617" cy="76" r="2.2"/><circle class="dust-dot" cx="871" cy="126" r="2.6"/><circle class="dust-dot" cx="982" cy="523" r="2.8"/><circle class="dust-dot" cx="961" cy="324" r="3.6"/><circle class="dust-dot" cx="205" cy="565" r="3.6"/><circle class="dust-dot" cx="967" cy="536" r="2.8"/></svg>
+      </div>
+    </section>
+
+    <!-- CẢNH 5: THÀNH PHẨM — ảnh thật túi + hộp + lọ; giá + một nút; "Chi tiết sản phẩm" dạng thẻ -->
+    <section class="section scene-dark" id="product" aria-labelledby="productTitle">
+      <div class="container split">
+        <div class="split-text">
+          <h2 id="productTitle">Thành phẩm</h2>
+          <p class="section-lead">100% con nhộng nguyên&nbsp;chất, đạt chuẩn&nbsp;GMP-WHO.</p>
+          <div class="product-buy">
+            <p class="product-price"><span id="productPrice">1.450.000₫</span> <span class="product-price-unit">/ hộp</span></p>
+            <a href="#partnership" class="btn btn-primary">Liên hệ lấy giá sỉ</a>
+          </div>
+        </div>
+        <figure class="stage stage-photo split-media" data-photo="that">
+          <img src="/images/that-tui-hop-lo-1200.webp"
+            srcset="/images/that-tui-hop-lo-640.webp 640w, /images/that-tui-hop-lo-1200.webp 1200w, /images/that-tui-hop-lo-1800.webp 1800w"
+            sizes="(min-width: 1280px) 600px, (min-width: 960px) 46vw, 90vw" width="1200" height="788" loading="lazy" decoding="async"
+            alt="Túi giấy, hộp và lọ Đông Trùng Hạ Thảo Maldala" />
+        </figure>
+
+        <!-- Thông số đầy đủ: bấm (hoặc Enter / Space) để mở, không cần JS -->
+        <details class="product-details">
+          <summary>Chi tiết sản phẩm</summary>
+          <div class="product-details-body">
+            <div class="product-details-head">
+              <h3 id="productName">Đông Trùng Hạ Thảo Maldala Duy Đức</h3>
+              <p class="cert-badge" id="productCert"><strong class="cert-name">Đạt chuẩn GMP-WHO</strong><span class="cert-desc">Good Manufacturing Practice: tiêu chuẩn của Tổ chức Y tế Thế giới về quy trình sản xuất an toàn, nhất quán</span></p>
+            </div>
+            <dl class="spec-cards">
+              <div class="card spec-card spec-card--wide">
+                <dt class="card-label">Thành phần</dt>
+                <dd>
+                  <ul id="productIngredients">
+                    <li>100% bột Đông Trùng Hạ Thảo Tây Tạng nguyên con (Cordyceps sinensis), 500mg/viên × 60 viên</li>
+                    <li>Vỏ nang thực vật HPMC (không gelatin động vật)</li>
+                    <li>Nguyên chất, không chất bảo quản, không phẩm màu, không phụ gia</li>
+                  </ul>
+                </dd>
+              </div>
+              <div class="card spec-card spec-card--wide">
+                <dt class="card-label">Cách dùng</dt>
+                <dd id="productUsage">Ngày 2 viên: sáng 1, tối 1. Uống trước ăn 30 phút, với nước ấm. Nên dùng đều 2–3 tháng.</dd>
+              </div>
+              <div class="card spec-card">
+                <dt class="card-label">Quy cách</dt>
+                <dd id="productCapsules">60 viên/hộp</dd>
+              </div>
+              <div class="card spec-card">
+                <dt class="card-label">Bảo quản</dt>
+                <dd id="productStorage">Nơi khô ráo, thoáng mát, dưới 30°C, tránh ánh nắng.</dd>
+              </div>
+              <div class="card spec-card">
+                <dt class="card-label">Xuất xứ</dt>
+                <dd id="productOrigin">Việt Nam</dd>
+              </div>
+            </dl>
+            <div class="product-notes">
+              <p class="product-desc">
+                Đông Trùng Hạ Thảo (Cordyceps sinensis) là loài nấm dược liệu ký sinh trên nhộng côn trùng.
+                Chúng tôi dùng 100% con nhộng nguyên chất, phần có hàm lượng dưỡng chất cao nhất, không pha trộn
+                và không thêm phụ gia.
+              </p>
+              <p class="product-desc" id="productDesc"></p>
+              <p class="product-tip">“Bẻ viên ra sẽ thấy bột màu vàng cám, mùi trùng thảo đặc trưng. Đó là dấu hiệu của hàng nguyên chất.”</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- CẢNH 6: SỬ DỤNG — ảnh mẫu ly nước ấm + hai viên nang; chỉ cách dùng, không nói công dụng -->
+    <section class="section scene-gold" id="use" aria-labelledby="useTitle">
+      <div class="container split">
+        <div class="split-text">
+          <h2 id="useTitle">Ngày hai viên</h2>
+          <p class="section-lead">Sáng 1, tối 1, uống với nước ấm.</p>
+        </div>
+        <figure class="stage stage-photo split-media" data-photo="mau">
+          <img src="/images/vong-doi-6-su-dung-1200.webp" srcset="/images/vong-doi-6-su-dung-640.webp 595w, /images/vong-doi-6-su-dung-1200.webp 1115w"
+            sizes="(min-width: 960px) 600px, 90vw" width="1115" height="1200" loading="lazy" decoding="async"
+            alt="Ly nước ấm và hai viên nang màu đồng" />
+          <span class="sample-badge">Ảnh mẫu</span>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ĐẠI LÝ — cảnh sân khấu ngắn: một viên nang (ảnh mẫu) -->
+    <section class="section scene-dark" id="dealer" aria-labelledby="dealerTitle">
+      <div class="container split">
+        <div class="split-text">
+          <h2 id="dealerTitle">Tìm người đã dùng và tin sản phẩm</h2>
           <div class="btn-row">
             <a href="#partnership" class="btn btn-primary">Liên hệ hợp tác</a>
             <a href="/tuyen-dai-ly.html" class="btn btn-secondary">Xem chương trình đại lý</a>
           </div>
-          <p class="note">Thu nhập phụ thuộc nỗ lực, không đảm bảo. Quyền lợi cụ thể được trao đổi trực tiếp khi hợp tác.</p>
         </div>
-        <ul class="coop-list" aria-label="Hình thức hợp tác">
-          <li class="coop-item">
-            <h3>Đại lý phân phối</h3>
-            <p>Nhập hàng giá sỉ và phân phối tại khu vực của bạn.</p>
-          </li>
-          <li class="coop-item">
-            <h3>Hợp tác kinh doanh, đầu tư</h3>
-            <p>Cùng mở rộng mạng lưới cho một sản phẩm đã có mười lăm năm nền tảng.</p>
-          </li>
-          <li class="coop-item">
-            <h3>Mua sỉ cho tổ chức, doanh nghiệp</h3>
-            <p>Đặt số lượng lớn làm quà sức khỏe cho nhân viên, đối tác.</p>
-          </li>
-        </ul>
+        <figure class="stage stage-photo split-media" data-photo="mau">
+          <img src="/images/vien-nang-dong-1200.webp" srcset="/images/vien-nang-dong-640.webp 438w, /images/vien-nang-dong-1200.webp 736w"
+            sizes="(min-width: 960px) 600px, 90vw" width="736" height="1076" loading="lazy" decoding="async"
+            alt="Một viên nang Đông Trùng Hạ Thảo màu đồng ánh kim" />
+          <span class="sample-badge">Ảnh mẫu</span>
+        </figure>
       </div>
     </section>
 
-    <!-- 6. LIÊN HỆ HỢP TÁC -->
-    <section class="section section-contact" id="partnership" aria-labelledby="contactTitle">
-      <div class="container contact-grid">
-        <div>
+    <!-- LIÊN HỆ — cảnh nền đỏ thẫm: thẻ Gọi / Zalo + form -->
+    <section class="section section-contact scene-crimson" id="partnership" aria-labelledby="contactTitle">
+      <div class="container split">
+        <div class="split-text">
           <h2 class="section-title" id="contactTitle">Liên hệ hợp tác</h2>
-          <p class="section-lead">Gọi, nhắn Zalo hoặc để lại thông tin. Chúng tôi liên hệ lại trong vòng 24 giờ làm việc.</p>
           <div class="contact-direct">
             <a class="contact-line" href="tel:0903940171">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -296,6 +339,7 @@
                 <span class="contact-line-value">0903.940.171</span>
               </span>
             </a>
+            <p class="note contact-hours">Thứ 2 đến Thứ 7, 8:00–17:30</p>
             <a class="contact-line" href="https://zalo.me/0903940171" target="_blank" rel="noopener">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -307,26 +351,35 @@
               </span>
             </a>
           </div>
-          <p class="note contact-hours">Giờ làm việc: Thứ 2 đến Thứ 7, 8:00 – 17:30</p>
         </div>
 
-        <form class="contact-form" id="partnershipForm">
-          <h3>Gửi thông tin hợp tác</h3>
-          <p class="note">Ô có dấu * là bắt buộc.</p>
+        <form class="contact-form split-side" id="partnershipForm" aria-label="Gửi thông tin hợp tác" novalidate>
           <input type="checkbox" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="form-row">
             <div class="form-group">
               <label class="form-label" for="partnerName">Họ và tên <span class="form-required" aria-hidden="true">*</span></label>
-              <input type="text" id="partnerName" placeholder="VD: Nguyễn Văn An" autocomplete="name" required />
+              <input type="text" id="partnerName" placeholder="VD: Nguyễn Văn An" autocomplete="name" required
+                aria-describedby="partnerNameError" />
+              <p class="form-error" id="partnerNameError" hidden>Vui lòng nhập họ tên</p>
             </div>
             <div class="form-group">
               <label class="form-label" for="partnerPhone">Số điện thoại <span class="form-required" aria-hidden="true">*</span></label>
-              <input type="tel" id="partnerPhone" placeholder="VD: 0903 940 171" autocomplete="tel" inputmode="tel" required />
+              <input type="tel" id="partnerPhone" placeholder="VD: 0903 940 171" autocomplete="tel" inputmode="tel" required
+                aria-describedby="partnerPhoneError" />
+              <p class="form-error" id="partnerPhoneError" hidden>Vui lòng nhập số điện thoại</p>
             </div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="partnerEmail">Email <span class="form-optional">(không bắt buộc)</span></label>
-            <input type="email" id="partnerEmail" placeholder="VD: ten@gmail.com" autocomplete="email" />
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="partnerEmail">Email <span class="form-optional">(không bắt buộc)</span></label>
+              <input type="email" id="partnerEmail" placeholder="VD: ten@gmail.com" autocomplete="email"
+                aria-describedby="partnerEmailError" />
+              <p class="form-error" id="partnerEmailError" hidden>Email chưa đúng dạng</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="partnerLocation">Tỉnh / Thành phố <span class="form-optional">(không bắt buộc)</span></label>
+              <input type="text" id="partnerLocation" placeholder="VD: Đà Nẵng" autocomplete="address-level1" />
+            </div>
           </div>
           <div class="form-group">
             <label class="form-label" for="partnerType">Bạn muốn hợp tác theo hình thức nào?</label>
@@ -334,23 +387,20 @@
               <option value="dealer">Trở thành Đại lý phân phối</option>
               <option value="investor">Hợp tác kinh doanh / Đầu tư</option>
               <option value="wholesale">Mua sỉ cho tổ chức / doanh nghiệp</option>
-              <option value="other">Khác — tôi muốn trao đổi thêm</option>
+              <option value="other">Khác, tôi muốn trao đổi thêm</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label" for="partnerLocation">Tỉnh / Thành phố <span class="form-optional">(không bắt buộc)</span></label>
-            <input type="text" id="partnerLocation" placeholder="VD: Đà Nẵng" autocomplete="address-level1" />
-          </div>
-          <div class="form-group">
             <label class="form-label" for="partnerNote">Lời nhắn <span class="form-optional">(không bắt buộc)</span></label>
-            <textarea id="partnerNote" placeholder="Khu vực hoạt động, quy mô dự kiến, câu hỏi của bạn…" rows="3"></textarea>
+            <textarea id="partnerNote" placeholder="Khu vực hoạt động, quy mô dự kiến, câu hỏi của bạn…" rows="2"></textarea>
           </div>
           <div class="form-consent">
-            <input type="checkbox" id="partnerConsent" required />
-            <label for="partnerConsent">Tôi đồng ý để Maldalla Duy Đức thu thập và xử lý dữ liệu cá nhân cho mục đích
+            <input type="checkbox" id="partnerConsent" required aria-describedby="partnerConsentError" />
+            <label for="partnerConsent">Tôi đồng ý để Maldala Duy Đức thu thập và xử lý dữ liệu cá nhân cho mục đích
               liên hệ hợp tác theo <a href="/chinh-sach-bao-mat.html" target="_blank" rel="noopener">Chính sách bảo
                 mật</a>.</label>
           </div>
+          <p class="form-error form-error--consent" id="partnerConsentError" hidden>Vui lòng đánh dấu đồng ý để chúng tôi liên hệ</p>
           <button type="submit" class="btn btn-primary btn-full">Gửi thông tin</button>
         </form>
       </div>
@@ -362,8 +412,8 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="/" class="footer-logo">Maldalla <span class="brand-accent">Duy Đức</span></a>
-          <p class="footer-tagline">Một sản phẩm. Một lời hứa. Một con đường.</p>
+          <a href="/" class="footer-logo">Maldala <span class="brand-accent">Duy Đức</span></a>
+          <p class="footer-tagline">Mười lăm năm chỉ làm một sản phẩm.</p>
           <p class="footer-contact">Điện thoại / Zalo: <a href="tel:0903940171">0903.940.171</a></p>
           <p class="footer-legal">Đang cập nhật thông tin đăng ký kinh doanh.</p>
         </div>
@@ -373,7 +423,6 @@
             <li><a href="/#product">Sản phẩm</a></li>
             <li><a href="/#process">Quy trình sản xuất</a></li>
             <li><a href="/cau-chuyen.html">Câu chuyện</a></li>
-            <li><a href="/ban-do-suc-khoe.html">Bản đồ sức khỏe</a></li>
           </ul>
         </nav>
         <nav class="footer-col" aria-label="Hợp tác">
@@ -395,14 +444,14 @@
       </div>
       <div class="footer-bottom">
         <p class="footer-disclaimer">Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
-        <p>&copy; 2026 Maldalla Duy Đức. Tất cả quyền được bảo lưu.</p>
+        <p>&copy; 2026 Maldala Duy Đức. Tất cả quyền được bảo lưu.</p>
       </div>
     </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span class="toast-icon" aria-hidden="true">✓</span>
-    <span class="toast-message" id="toastMessage"></span>
+    <span id="toastMessage"></span>
   </div>
 
   <div class="fab" role="group" aria-label="Liên hệ nhanh">

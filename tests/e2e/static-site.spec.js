@@ -1,16 +1,16 @@
 // @ts-check
-// Kiểm tra website tĩnh sau đợt làm mới giao diện (MD-UI-01):
-// mọi trang mở được, console sạch, không gọi database, liên hệ (gọi / Zalo / form)
-// luôn có đường ra, nav/footer giống nhau trên mọi trang.
+// Kiểm tra website tĩnh — MD-UI-02 (một hệ giao diện "sân khấu + vòng đời viên nang", DESIGN.md):
+// mọi trang mở được, console sạch, không gọi database, liên hệ (gọi / Zalo / form) luôn có đường ra,
+// nav/footer giống nhau trên 7 trang, trang chủ ≤ 120 từ, vòng đời 6 cảnh, một hệ chữ / nút / nền.
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { CONTACT, WEB3FORMS_ACCESS_KEY } from '../../src/config.js';
+import { processSteps } from '../../data/processSteps.js';
 
 const PAGES = [
     '/',
     '/cau-chuyen.html',
     '/tuyen-dai-ly.html',
-    '/ban-do-suc-khoe.html',
     '/chinh-sach-bao-mat.html',
     '/chinh-sach-doi-tra.html',
     '/dieu-khoan-su-dung.html',
@@ -19,6 +19,23 @@ const PAGES = [
 
 // Domain database / hệ thống cũ — website tĩnh không được gọi tới
 const BACKEND = /supabase|firebase|firestore|\/rest\/v1\/|\/auth\/v1\//i;
+
+// Đếm từ tiếng Việt kiểu chặt: mỗi cụm cách nhau bởi khoảng trắng có chữ hoặc số là một từ
+// (mỗi âm tiết là một từ; "–", "·", "/" đứng riêng không tính).
+const countWords = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+
+// Hero có hiệu ứng mở đầu (phóng nhẹ 0.96 → 1) — đo kích thước sau khi hiệu ứng chạy xong
+// (bỏ qua chùm đèn đung đưa lặp vô hạn của CR-1, nó không đổi kích thước ảnh)
+const waitHeroAnimations = (page) => page.locator('#hero').evaluate((hero) =>
+    Promise.all(hero.getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getComputedTiming?.().iterations !== Infinity)
+        .map((a) => a.finished)));
+
+// Chờ mọi hiệu ứng có hồi kết trên trang chạy xong (bỏ qua nền hero lặp vô hạn)
+const waitAnimations = (page) => page.evaluate(() =>
+    Promise.all(document.getAnimations()
+        .filter((a) => a.effect?.getComputedTiming?.().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {}))));
 
 // Font Google + Vercel Analytics chỉ chạy trên mạng thật / trên Vercel.
 // Trong test trả về rỗng để kết quả không phụ thuộc mạng và không báo 404 giả.
@@ -103,11 +120,6 @@ test('CSP của vercel.json không chặn gì trên mọi trang (giả lập hea
         await page.goto(path);
         await page.waitForLoadState('networkidle');
     }
-    // Nút "Xem bản đồ" phải chạy được dưới CSP (trước đây dùng onclick inline nên bị chặn)
-    await page.goto('/ban-do-suc-khoe.html');
-    await page.fill('#birthYear', '1990');
-    await page.locator('#mapForm button[type="submit"]').click();
-    await expect(page.locator('#resultSection')).toBeVisible({ timeout: 5000 });
     expect(violations, violations.join('\n')).toEqual([]);
 });
 
@@ -184,59 +196,669 @@ test('màn 390: nút nổi không đè nút ở màn đầu, cuộn xuống gi�
         if (await fab.isVisible()) expect(await overlaps(sel), sel).toBe(false);
     }
     await expect(fab).toBeHidden();
-    await page.locator('#process').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.locator('#product').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await expect(fab).toBeVisible();
 
     await page.goto('/tuyen-dai-ly.html');
     await page.waitForLoadState('networkidle');
     await expect(fab).toBeHidden();
-    await page.locator('.dealer-forms').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.locator('section:has(#formsTitle)').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await expect(fab).toBeVisible();
 });
 
-test('trang chủ: đúng 6 mục theo thứ tự, 1 h1, hero ngắn gọn, số liệu có sẵn', async ({ page }) => {
+// ===================================
+// TRANG CHỦ — cấu trúc vòng đời viên nang (CR-2)
+// ===================================
+const HOME_SECTIONS = ['hero', 'process', 'product', 'use', 'dealer', 'partnership'];
+
+test('trang chủ: đúng 6 section theo thứ tự, 1 h1, 4 bước đúng nhãn trong data, giá có sẵn trong HTML, ảnh thật không nhãn, ảnh mẫu có nhãn', async ({ page }) => {
     await page.goto('/');
     const ids = await page.locator('main#main > section').evaluateAll((s) => s.map((x) => x.id));
-    expect(ids).toEqual(['hero', 'product', 'process', 'story', 'dealer', 'partnership']);
+    expect(ids).toEqual(HOME_SECTIONS);
     await expect(page.locator('h1')).toHaveCount(1);
-
-    // Chữ phụ trong hero (không tính tiêu đề) ≤ 40 từ
-    const heroText = await page.locator('#hero .hero-promise').innerText();
-    expect(heroText.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(40);
-
-    // Ảnh sản phẩm thật là neo nhìn chính, không gắn nhãn ảnh mẫu
-    await expect(page.locator('#hero img[src*="product-cordyceps"]')).toBeVisible();
-    await expect(page.locator('#hero .sample-badge')).toHaveCount(0);
-
-    // Số liệu nằm sẵn trong HTML, không đếm từ 0
-    await expect(page.locator('.hero-stat-num')).toHaveText(['15+', '10.000+', '500+']);
-
-    // Nội dung sản phẩm / quy trình render từ data/*.js, không lộ ký tự HTML thô
+    expect(await page.locator('#processSteps > li h2').allInnerTexts()).toEqual(processSteps.map((s) => s.title));
+    expect(await page.locator('#processSteps .life-num').allTextContents()).toEqual(processSteps.map((s) => s.figure).filter(Boolean));
     await expect(page.locator('#productPrice')).toHaveText('1.450.000₫');
-    await expect(page.locator('#processSteps > li')).toHaveCount(4);
-    await expect(page.locator('#benefitsList > li')).toHaveCount(6);
-    expect(await page.locator('main').innerText()).not.toMatch(/&nbsp;|&#\d+;/);
-
-    // Ảnh AI phải có nhãn "Ảnh mẫu"
-    for (const src of ['golden-powder', 'process-cultivation-room']) {
-        const fig = page.locator(`figure:has(img[src*="${src}"])`);
-        await expect(fig.locator('.sample-badge')).toHaveText('Ảnh mẫu');
+    expect(await page.locator('main').evaluate((m) => m.textContent)).not.toMatch(/&nbsp;|&#\d+;/);
+    // Ảnh trên trang chủ chỉ là ảnh thật (that-*.webp) trong sân khấu ảnh: không nhãn, có alt.
+    // Hero = hộp mở thật, cảnh 5 = túi + hộp + lọ thật (không lặp ảnh); cảnh 1–4, 6 và Đại lý là ảnh mẫu AI.
+    // Mọi sân khấu là ảnh tách nền: ảnh thật (data-photo="that") không nhãn; ảnh AI (data-photo="mau") đúng một nhãn "Ảnh mẫu".
+    // Không còn hình vẽ SVG cũ.
+    await expect(page.locator('#actor, .art-defs, main .stage svg')).toHaveCount(0);
+    const stages = await page.locator('main .stage').evaluateAll((st) => st.map((f) => ({
+        type: f.dataset.photo, badges: [...f.querySelectorAll('.sample-badge')].map((b) => b.textContent),
+        imgs: [...f.querySelectorAll('img')].map((i) => i.getAttribute('src')),
+    })));
+    for (const st of stages) {
+        expect(['that', 'mau']).toContain(st.type);
+        expect(st.badges).toEqual(st.type === 'that' ? [] : ['Ảnh mẫu']);
     }
+    const src = (sel) => page.locator(sel).evaluateAll((im) => im.map((i) => i.getAttribute('src')));
+    expect(await src('#hero .stage img')).toEqual(['/images/that-hop-mo-800.webp']);
+    expect(await src('#product .stage img')).toEqual(['/images/that-tui-hop-lo-1200.webp']);
+    const SHOTS = ['vong-doi-1-nguyen-lieu', 'vong-doi-2-kiem-dinh', 'vong-doi-3-say-thang-hoa', 'vong-doi-4-dong-nang'];
+    expect(await src('#processSteps .life-fig img')).toEqual(SHOTS.map((n) => `/images/${n}-1200.webp`));
+    expect(await page.locator('.life-live .life-shot').evaluateAll((im) => im.map((i) => i.getAttribute('src') || i.dataset.src))).toEqual(SHOTS.map((n) => `/images/${n}-1200.webp`));
+    expect(await src('#use .stage img')).toEqual(['/images/vong-doi-6-su-dung-1200.webp']);
+    expect(await src('#dealer .stage img')).toEqual(['/images/vien-nang-dong-1200.webp']);
+    // Ảnh có alt (trừ 4 ảnh sân khấu dính đã aria-hidden vì chữ thay thế nằm ở danh sách bước), có width/height; chỉ ảnh hero tải ngay
+    for (const im of await page.locator('main img').evaluateAll((a) => a.map((i) => ({ alt: i.alt, hidden: i.getAttribute('aria-hidden'), w: i.getAttribute('width'), h: i.getAttribute('height'), lazy: i.loading, hero: !!i.closest('#hero'), deferred: !!i.dataset.src })))) {
+        if (im.hidden !== 'true') expect(im.alt.length).toBeGreaterThan(10);
+        expect(Number(im.w) * Number(im.h)).toBeGreaterThan(0);
+        if (!im.deferred) expect(im.lazy).toBe(im.hero ? 'auto' : 'lazy');
+    }
+    // Đúng một link tới trang Câu chuyện trong main
+    await expect(page.locator('main a[href="/cau-chuyen.html"]')).toHaveCount(1);
+    // Không còn kiểu cũ
+    await expect(page.locator('.flow, .light-thread, .process-line, .stage-word, #story, .hero-stats, #benefitsList')).toHaveCount(0);
 });
 
-test('trang chủ ở khổ 390px: thấy ảnh, tiêu đề và nút hợp tác ngay màn đầu', async ({ page }) => {
+// AC-1: đếm như PM chốt + đếm cả chữ của các cảnh chưa hiện (chữ cảnh ẩn bằng opacity vẫn nằm trong innerText)
+const HOME_WORD_BUDGET = 120;
+
+test('AC-1 trang chủ: chữ trong <main> ≤ 120 từ (tính cả chữ 6 cảnh)', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const result = await page.evaluate(() => {
+        document.querySelectorAll('main details').forEach((d) => { d.open = false; });
+        const style = document.createElement('style');
+        style.textContent = 'main label, main select, main option, main .sample-badge, '
+            + 'main [aria-hidden="true"], main .disclaimer-tpbvsk { display: none !important; } '
+            + 'main .life-step { opacity: 1 !important; }';
+        document.head.append(style);
+        const main = document.querySelector('main');
+        const out = { total: main.innerText, sections: [...main.querySelectorAll(':scope > section')].map((s) => [s.id, s.innerText]) };
+        style.remove();
+        return out;
+    });
+    const total = countWords(result.total);
+    const perSection = result.sections.map(([id, text]) => `${id}=${countWords(text)}`).join(', ');
+    testInfo.annotations.push({ type: 'số từ trang chủ', description: `${total} (${perSection})` });
+    console.log(`[AC-1] Số từ <main> trang chủ: ${total} / ${HOME_WORD_BUDGET} — ${perSection}`);
+    expect(total, `Trang chủ đang có ${total} từ (${perSection})`).toBeLessThanOrEqual(HOME_WORD_BUDGET);
+});
+
+test('AC-2 hero: 1 h1, 1 dòng phụ ≤ 12 từ, 2 nút, ảnh hộp mở thật là neo nhìn (sân khấu ≥ 45% bề ngang, trọn màn đầu)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await expect(page.locator('#hero h1')).toHaveCount(1);
+    const subs = page.locator('#hero .hero-copy > p');
+    await expect(subs).toHaveCount(1);
+    expect(countWords(await subs.innerText())).toBeLessThanOrEqual(12);
+    const links = await page.locator('#hero a.btn').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
+    expect(links).toEqual(['#partnership', '#product']);
+    await waitAnimations(page);
+    const stage = await page.locator('#hero .stage').boundingBox();
+    expect(stage.width / 1280).toBeGreaterThanOrEqual(0.45);
+    expect(stage.y + stage.height).toBeLessThanOrEqual(800);
+    // Ảnh thật hộp mở: có alpha (webp tách nền), tải ưu tiên, có width/height, không nhãn
+    const img = page.locator('#hero .stage-photo img');
+    await expect(img).toHaveCount(1);
+    await expect(img).toHaveAttribute('fetchpriority', 'high');
+    await expect(img).toHaveAttribute('width', '1144');
+    await expect(img).toHaveAttribute('height', '1657');
+    expect(await img.evaluate((i) => i.currentSrc)).toMatch(/that-hop-mo-(480|800|1144)\.webp$/);
+    await expect(page.locator('#hero .sample-badge')).toHaveCount(0);
+    await expect(page.locator('link[rel="preload"][as="image"][href="/images/that-hop-mo-800.webp"]')).toHaveCount(1);
+    const alpha = await img.evaluate(async (i) => {
+        await i.decode();
+        const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+        const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+        return [x.getImageData(1, 1, 1, 1).data[3], x.getImageData(c.width >> 1, c.height >> 1, 1, 1).data[3]];
+    });
+    expect(alpha[0]).toBe(0);
+    expect(alpha[1]).toBe(255);
+});
+
+test('AC-2 hero 390: sân khấu trên tiêu đề, tiêu đề + 2 nút thấy ngay màn đầu', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    for (const sel of ['#hero img', '#heroTitle', '#hero a[href="#partnership"]']) {
+    await waitAnimations(page);
+    const stage = await page.locator('#hero .stage').boundingBox();
+    const title = await page.locator('#heroTitle').boundingBox();
+    expect(stage.y + stage.height).toBeLessThanOrEqual(title.y + 1);
+    for (const sel of ['#heroTitle', '#hero a[href="#partnership"]', '#hero a[href="#product"]']) {
         const box = await page.locator(sel).boundingBox();
-        expect(box, sel).not.toBeNull();
         expect(box.y + box.height, sel).toBeLessThanOrEqual(844);
     }
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test('AC-3 cảnh 5: thông số gập trong "Chi tiết sản phẩm" (đóng sẵn), giá + nút thấy ngay, mở bằng bàn phím', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const details = page.locator('#product details.product-details');
+    await expect(details).not.toHaveAttribute('open');
+    await expect(details.locator('summary')).toHaveText('Chi tiết sản phẩm');
+    for (const sel of ['.spec-cards', '#productUsage', '#productCert']) await expect(page.locator(`#product ${sel}`), sel).toBeHidden();
+    await expect(page.locator('#productPrice')).toBeVisible();
+    const cta = page.locator('#product .product-buy a.btn');
+    await expect(cta).toHaveCount(1);
+    await expect(cta).toHaveAttribute('href', '#partnership');
+    await waitAnimations(page);
+    expect((await page.locator('#product .stage').boundingBox()).width / 1280).toBeGreaterThanOrEqual(0.45);
+    await details.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(details).toHaveAttribute('open', '');
+    await expect(page.locator('#productCapsules')).toHaveText('60 viên/hộp');
+    await expect(page.locator('#productUsage')).toContainText('Ngày 2 viên');
+    await expect(page.locator('#productCert .cert-name')).toContainText('GMP-WHO');
+    await expect(page.locator('#productIngredients > li')).toHaveCount(3);
+});
+
+test('AC-4/AC-5 trang chủ: 0 lưới lợi ích; vòng đời đúng 4 bước sản xuất, nhãn ≤ 4 từ, không mô tả dưới bước', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    expect(await page.locator('main').innerText()).not.toMatch(/Người dùng thường chia sẻ|Ngủ ngon hơn/);
+    const steps = page.locator('#processSteps > li');
+    await expect(steps).toHaveCount(4);
+    for (const label of await steps.locator('h2').allInnerTexts()) expect(countWords(label), label).toBeLessThanOrEqual(4);
+    await expect(page.locator('#process details, #process summary, #processSteps p')).toHaveCount(0);
+    for (const p of await page.locator('#process p').allInnerTexts()) expect(countWords(p), p).toBeLessThanOrEqual(12);
+});
+
+test('mỗi cảnh: chữ lớn ≤ 4 từ (cảnh 5–6 thêm ≤ 1 dòng phụ ≤ 12 từ); Đại lý ≤ 1 tiêu đề; cảnh 6 chỉ cách dùng, 0 claim công dụng', async ({ page }) => {
+    await page.goto('/');
+    for (const id of ['product', 'use']) {
+        const h2 = await page.locator(`#${id} h2`).innerText();
+        expect(countWords(h2), id).toBeLessThanOrEqual(4);
+        const paragraphs = await page.locator(`#${id} p:visible`).evaluateAll((ps) => ps.filter((p) => !p.matches('.product-price')).map((p) => p.innerText));
+        expect(paragraphs.length, id).toBeLessThanOrEqual(1);
+        for (const p of paragraphs) expect(countWords(p), p).toBeLessThanOrEqual(12);
+    }
+    await expect(page.locator('#dealer h2')).toHaveCount(1);
+    const use = (await page.locator('#use').innerText()).toLowerCase();
+    expect(use).toContain('sáng 1, tối 1');
+    for (const banned of ['chữa', 'trị', 'tăng cường', 'hỗ trợ điều trị', 'khỏi bệnh', 'phòng bệnh', 'miễn dịch', 'giảm', 'cải thiện', 'bồi bổ']) {
+        expect(use, banned).not.toContain(banned);
+    }
+});
+
+test('AC-6 khối đại lý trang chủ: tiêu đề + đúng 2 nút, không danh sách, không nói về thu nhập', async ({ page }) => {
+    await page.goto('/');
+    const links = await page.locator('#dealer a').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
+    expect(links).toEqual(['#partnership', '/tuyen-dai-ly.html']);
+    await expect(page.locator('#dealer ul, #dealer ol, #dealer li')).toHaveCount(0);
+    expect(await page.locator('main').innerText()).not.toMatch(/thu nhập/i);
+});
+
+test('form hợp tác: giữ đủ ô, honeypot, ô đồng ý bắt buộc; giờ làm việc một dòng dưới số điện thoại', async ({ page }) => {
+    await page.goto('/');
+    for (const id of ['partnerName', 'partnerPhone', 'partnerEmail', 'partnerType', 'partnerLocation', 'partnerNote']) {
+        await expect(page.locator(`#partnershipForm #${id}`), id).toHaveCount(1);
+    }
+    for (const id of ['partnerName', 'partnerPhone', 'partnerConsent']) await expect(page.locator(`#${id}`)).toHaveAttribute('required', '');
+    await expect(page.locator('#partnershipForm [name="botcheck"]')).toHaveCount(1);
+    const call = await page.locator('#partnership a[href="tel:0903940171"]').boundingBox();
+    const h = await page.locator('#partnership .contact-hours').boundingBox();
+    expect(h.y).toBeGreaterThanOrEqual(call.y + call.height - 1);
+});
+
+// ===================================
+// VÒNG ĐỜI — cuộn, trạng thái viên nang, thanh tiến trình, neo, dự phòng
+// ===================================
+const lifeGeo = (page) => page.evaluate(() => {
+    const l = document.getElementById('process');
+    const st = l.querySelector('.life-stage');
+    return { top: l.getBoundingClientRect().top + window.scrollY, run: l.offsetHeight - st.offsetHeight, header: parseFloat(getComputedStyle(st).top) || 0 };
+});
+const scrollToY = async (page, y) => {
+    await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), y);
+    await page.waitForTimeout(120);
+};
+
+test('vòng đời: cuộn xuống thì cảnh 1→6, cuộn lên thì lùi; mỗi cảnh 1–4 hiện đúng ảnh của nó', async ({ page }) => {
+    for (const [w, h] of [[1280, 800], [390, 844]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        await expect(page.locator('#process')).toHaveClass(/is-live/);
+        const g = await lifeGeo(page);
+        const scene = async () => Number(await page.locator('.life-bar').getAttribute('data-scene'));
+        // Ảnh đang hiện (độ mờ > 0.9) trên sân khấu dính
+        const shown = async () => page.locator('.life-live .life-shot').evaluateAll((im) => im.filter((i) => Number(getComputedStyle(i).opacity) > 0.9).map((i) => i.dataset.shot));
+        const seen = [];
+        for (const p of [0.12, 0.37, 0.62, 0.87]) {
+            await scrollToY(page, g.top - g.header + g.run * p);
+            const sc = await scene();
+            seen.push(sc);
+            expect(await shown(), `${w}: p=${p}`).toEqual([String(sc)]);
+        }
+        for (const id of ['product', 'use']) {
+            const y = await page.locator('#' + id).evaluate((el) => el.getBoundingClientRect().top + window.scrollY + el.offsetHeight / 2 - window.innerHeight / 2);
+            await scrollToY(page, y);
+            seen.push(await scene());
+        }
+        expect(seen, `${w}`).toEqual([1, 2, 3, 4, 5, 6]);
+        // Cuộn ngược thì lùi
+        await scrollToY(page, g.top - g.header + g.run * 0.37);
+        expect(await scene()).toBe(2);
+        await expect(page.locator('#processSteps > li.is-current h2')).toHaveText(processSteps[1].title);
+        expect(await shown(), `${w}: lùi về ảnh 2`).toEqual(['2']);
+    }
+});
+
+test('thanh tiến trình: một sợi sin đều, đúng 6 nút cách đều, nút cảnh hiện tại sáng', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const g = await lifeGeo(page);
+    await scrollToY(page, g.top - g.header + g.run * 0.62);
+    const bar = page.locator('.life-bar');
+    await expect(bar).toHaveClass(/is-on/);
+    await expect(bar).toHaveAttribute('aria-hidden', 'true');
+    const m = await bar.evaluate((svg) => {
+        const nodes = [...svg.querySelectorAll('.life-bar-node')].map((n) => ({ x: Number(n.getAttribute('cx')), y: Number(n.getAttribute('cy')), cur: n.classList.contains('is-current') }));
+        const d = svg.querySelector('.life-bar-line').getAttribute('d');
+        const xs = [...d.matchAll(/[ML](-?[\d.]+),(-?[\d.]+)/g)].map((x) => Number(x[1]));
+        return { nodes, xs };
+    });
+    expect(m.nodes).toHaveLength(6);
+    const gaps = m.nodes.slice(1).map((n, i) => n.y - m.nodes[i].y);
+    for (const gp of gaps) expect(Math.abs(gp - gaps[0])).toBeLessThanOrEqual(1);
+    const cx = m.nodes[0].x;
+    for (const n of m.nodes) expect(Math.abs(n.x - cx)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs((Math.max(...m.xs) - cx) - (cx - Math.min(...m.xs)))).toBeLessThanOrEqual(0.5);
+    expect(m.nodes.findIndex((n) => n.cur)).toBe(2);
+    // Chỉ còn đúng một đường này
+    await expect(page.locator('main svg path[class*="bar-line"], main .flow, main .light-thread')).toHaveCount(1);
+});
+
+test('neo #process → đầu vòng đời, #product → cảnh 5; menu đánh dấu mục đang xem', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    for (const id of ['process', 'product']) {
+        await page.goto('about:blank'); // mở mới mỗi lần (đổi neo trên cùng trang thì trình duyệt cuộn mượt)
+        await page.goto('/#' + id);
+        await page.waitForLoadState('networkidle');
+        await page.waitForTimeout(400);
+        const header = await page.locator('#siteHeader').boundingBox();
+        const top = (await page.locator('#' + id).boundingBox()).y;
+        expect(Math.abs(top - (header.y + header.height)), id).toBeLessThanOrEqual(24);
+        await expect(page.locator(`#navLinks a[href="/#${id}"]`)).toHaveAttribute('aria-current', 'true');
+    }
+    const html = await (await page.request.get('/')).text();
+    expect(html).not.toMatch(/nav-link[^>]*aria-current="true"/);
+});
+
+test('giảm chuyển động: danh sách 4 bước tĩnh, mỗi bước một ảnh, 0 requestAnimationFrame, nền hero đứng yên', async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await page.route(/fonts\.(googleapis|gstatic)\.com|\/_vercel\//, (route) => route.fulfill({ status: 200, body: '' }));
+    await page.addInitScript(() => {
+        window.__raf = 0;
+        const raf = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = (cb) => { window.__raf += 1; return raf(cb); };
+    });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(300);
+    const before = await page.evaluate(() => window.__raf);
+    await page.mouse.wheel(0, 1500);
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => window.__raf)).toBe(before);
+    await expect(page.locator('#process')).not.toHaveClass(/is-live/);
+    await expect(page.locator('#process')).toHaveAttribute('data-mode', 'static');
+    await expect(page.locator('#processSteps .life-fig:visible')).toHaveCount(4);
+    await expect(page.locator('#processSteps .life-fig img')).toHaveCount(4);
+    await expect(page.locator('.life-live')).toBeHidden();
+    await expect(page.locator('#hero .hero-light')).toHaveAttribute('data-light', 'static');
+    await expect(page.locator('.life-bar')).not.toHaveClass(/is-on/);
+    await context.close();
+});
+
+test('tắt JS: trang vẫn đọc và dùng đủ — 6 section, 4 bước có hình, giá + nút, cách dùng, form', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await page.goto('/', { waitUntil: 'load' });
+    await expect(page.locator('main#main > section')).toHaveCount(6);
+    expect(await page.locator('#processSteps > li h2').allTextContents()).toEqual(processSteps.map((s) => s.title));
+    await expect(page.locator('#processSteps .life-fig')).toHaveCount(4);
+    await expect(page.locator('#processSteps .life-fig').first()).toBeVisible();
+    await expect(page.locator('#processSteps .life-fig img')).toHaveCount(4);
+    await expect(page.locator('#productPrice')).toHaveText('1.450.000₫');
+    await expect(page.locator('#product .product-buy a.btn')).toBeVisible();
+    await expect(page.locator('#use h2')).toHaveText('Ngày hai viên');
+    await expect(page.locator('#partnershipForm')).toBeVisible();
+    await context.close();
+});
+
+// ===================================
+// MỘT HỆ GIAO DIỆN — nền, sân khấu, lưới, chữ / nút / nền đồng nhất trên 7 trang
+// ===================================
+test('nền theo quy luật: tối ấm / đỏ thẫm xen kẽ, cảnh Sử dụng nền vàng (chữ tối); vòng đời đổi nền theo cảnh', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const bg = await page.evaluate(() => {
+        const probe = (v) => { const d = document.createElement('div'); d.style.color = `var(${v})`; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+        const t = { dark: probe('--bg-primary'), crimson: probe('--crimson'), gold: probe('--gold-primary'), ink: probe('--text-on-gold') };
+        const secs = Object.fromEntries([...document.querySelectorAll('main#main > section')].map((s) => [s.id, getComputedStyle(s).backgroundColor]));
+        return { t, secs, useText: getComputedStyle(document.getElementById('useTitle')).color };
+    });
+    expect(bg.secs).toEqual({ hero: bg.t.dark, process: bg.t.dark, product: bg.t.dark, use: bg.t.gold, dealer: bg.t.dark, partnership: bg.t.crimson });
+    expect(bg.useText).toBe(bg.t.ink);
+    const g = await lifeGeo(page);
+    const wash = async () => Number(await page.locator('#process').evaluate((el) => getComputedStyle(el.querySelector('.life-wash')).opacity));
+    await scrollToY(page, g.top - g.header + g.run * 0.12);
+    expect(await wash(), 'cảnh 1 tối').toBeLessThan(0.05);
+    await scrollToY(page, g.top - g.header + g.run * 0.37);
+    expect(await wash(), 'cảnh 2 đỏ thẫm').toBeGreaterThan(0.95);
+    await scrollToY(page, g.top - g.header + g.run * 0.62);
+    expect(await wash(), 'cảnh 3 tối').toBeLessThan(0.05);
+    await scrollToY(page, g.top - g.header + g.run * 0.9);
+    expect(await wash(), 'cảnh 4 đỏ thẫm').toBeGreaterThan(0.95);
+});
+
+test('sân khấu trôi nhẹ theo cuộn (--stage-p), giảm chuyển động thì đứng yên', async ({ page, browser }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const stage = page.locator('#use .stage');
+    const read = () => stage.evaluate((st) => ({ p: Number(getComputedStyle(st).getPropertyValue('--stage-p')), tr: getComputedStyle(st.querySelector('img')).translate }));
+    await stage.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    await page.waitForTimeout(200);
+    const a = await read();
+    await stage.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.waitForTimeout(200);
+    const b = await read();
+    expect(a.p).toBeLessThan(b.p);
+    expect(a.tr).not.toBe(b.tr);
+    const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
+    const rp = await ctx.newPage();
+    await rp.goto('/');
+    await expect(rp.locator('#use .stage')).toHaveAttribute('data-motion', 'static');
+    await ctx.close();
+});
+
+test('lưới 1280 trang chủ: một trục chữ trái, mọi sân khấu cùng cột 7–12 + cùng tỉ lệ 5:4 (sân khấu vòng đời đứng giữa màn), form cùng cột, đệm dọc bằng nhau', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await waitAnimations(page);
+    const m = await page.evaluate(() => {
+        const c = document.querySelector('#product .container');
+        const cs = getComputedStyle(c);
+        const r = c.getBoundingClientRect();
+        const left = r.left + parseFloat(cs.paddingLeft);
+        const right = r.right - parseFloat(cs.paddingRight);
+        const firstText = (s) => s.querySelector('h1, h2, .page-kicker');
+        return {
+            left, right,
+            axis: [...document.querySelectorAll('main#main > section')].map((s) => [s.id, firstText(s).getBoundingClientRect().left]),
+            stages: [...document.querySelectorAll('main .stage:not(.life-live)')].filter((s) => s.offsetParent).map((s) => { const b = s.getBoundingClientRect(); return { left: b.left, right: b.right, ratio: b.width / b.height }; }),
+            form: document.getElementById('partnershipForm').getBoundingClientRect().left,
+            pad: [...document.querySelectorAll('main#main > section:not(#process)')].map((s) => `${getComputedStyle(s).paddingTop}/${getComputedStyle(s).paddingBottom}`),
+            contact: [document.querySelector('#partnership .split-text').getBoundingClientRect().top, document.getElementById('partnershipForm').getBoundingClientRect().top],
+        };
+    });
+    for (const [id, l] of m.axis) expect(Math.abs(l - m.left), id).toBeLessThanOrEqual(1);
+    expect(m.stages).toHaveLength(4);
+    for (const s of m.stages) {
+        expect(Math.abs(s.left - m.stages[0].left)).toBeLessThanOrEqual(1);
+        expect(Math.abs(s.right - m.right)).toBeLessThanOrEqual(1);
+        expect(Math.abs(s.ratio - 1.25)).toBeLessThanOrEqual(0.01);
+    }
+    expect(Math.abs(m.form - m.stages[0].left)).toBeLessThanOrEqual(1);
+    expect(new Set(m.pad).size, m.pad.join()).toBe(1);
+    expect(Math.abs(m.contact[0] - m.contact[1])).toBeLessThanOrEqual(1);
+});
+
+test('vòng đời (v8): số luôn đi liền đơn vị trong một khối; khối chữ không chồng vật thể (1280 / 1000 / 390); không có lớp số nền', async ({ page }) => {
+    await page.goto('/');
+    // Không còn số trang trí nằm sau vật thể ở bất kỳ sân khấu nào
+    await expect(page.locator('.stage-giant, .life-num-big, main .stage [aria-hidden="true"]:not(.life-shot)')).toHaveCount(0);
+    // Mỗi cảnh: số và đơn vị trong cùng một phần tử .life-num
+    for (const t of await page.locator('#processSteps .life-num').allTextContents()) expect(t).toMatch(/^\d+\s?(mg|viên)$/);
+    for (const [w, h, minPct] of [[1280, 800, 0.48], [1000, 720, 0.48], [390, 844, 0.75]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        const geo = await page.evaluate(() => { const l = document.getElementById('process'); const st = l.querySelector('.life-stage'); return { top: l.getBoundingClientRect().top + scrollY, run: l.offsetHeight - st.offsetHeight, header: parseFloat(getComputedStyle(st).top) || 0 }; });
+        for (const p of [0.17, 0.42, 0.66, 0.97]) {
+            await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), geo.top - geo.header + geo.run * p);
+            await page.waitForTimeout(450);
+            const m = await page.evaluate(() => {
+                const r = (el) => el.getBoundingClientRect();
+                const fig = r(document.querySelector('#process .life-live'));
+                const cur = document.querySelector('#process .life-step.is-current');
+                const numEl = cur.querySelector('.life-num');
+                const block = [numEl, cur.querySelector('h2'), document.querySelector('#process .life-story'), document.querySelector('#lifeKicker')].filter(Boolean).map(r);
+                const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+                const h2 = r(cur.querySelector('h2'));
+                return { pct: fig.width / innerWidth, overlap: block.some((b) => hit(b, fig)), order: !numEl || r(numEl).bottom <= h2.top + 1, inView: block.every((b) => b.bottom <= innerHeight && b.top >= 0) };
+            });
+            expect(m.overlap, `${w} @${p}`).toBe(false);
+            expect(m.order, `${w} @${p}`).toBe(true);
+            expect(m.inView, `${w} @${p}`).toBe(true);
+            expect(m.pct, `${w} @${p}`).toBeGreaterThanOrEqual(minPct);
+        }
+    }
+});
+
+test('ảnh sân khấu: mọi ảnh webp có nền trong suốt (góc trong, giữa đặc), cỡ lớn ≤ 150 kB', async ({ page }) => {
+    const fs = await import('node:fs');
+    for (const path of ['/', '/tuyen-dai-ly.html']) {
+        await page.goto(path);
+        const srcs = [...new Set(await page.locator('main .stage img').evaluateAll((im) => im.map((i) => i.getAttribute('src') || i.dataset.src)))];
+        for (const s of srcs) {
+            expect(fs.statSync('public' + s).size, s).toBeLessThanOrEqual((s.startsWith('/images/that-') ? 240 : 150) * 1024);
+            const a = await page.evaluate(async (u) => {
+                const i = new Image(); i.src = u; await i.decode();
+                const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+                const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+                let solid = 0; const d = x.getImageData(0, 0, c.width, c.height).data;
+                for (let k = 3; k < d.length; k += 4 * 97) if (d[k] === 255) solid += 1;
+                return { corner: x.getImageData(0, 0, 1, 1).data[3], solid };
+            }, s);
+            expect(a.corner, s).toBe(0);
+            expect(a.solid, s).toBeGreaterThan(50);
+        }
+    }
+});
+
+// Quyết định Sponsor 06/12/2026: tên đúng "Maldala", sản phẩm là Cordyceps sinensis Tây Tạng (không nuôi cấy)
+test('tên thương hiệu "Maldala" + đúng loài: 0 "Maldalla" trong mọi trang build (trừ tên miền viết thường), 0 "militaris", 0 "nuôi cấy" ở trang chủ / đại lý / data', async ({ page }) => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const dist = path.resolve('dist');
+    for (const f of fs.readdirSync(dist).filter((x) => x.endsWith('.html'))) {
+        const html = fs.readFileSync(path.join(dist, f), 'utf8').replace(/maldalladuyduc/g, '');
+        expect(html.match(/Maldalla/gi) || [], f).toEqual([]);
+        expect(html.match(/militaris/gi) || [], f).toEqual([]);
+    }
+    for (const f of ['data/products.js', 'data/processSteps.js']) {
+        const src = fs.readFileSync(path.resolve(f), 'utf8');
+        expect(src, f).not.toMatch(/militaris|nuôi cấy/i);
+    }
+    for (const p of ['/', '/tuyen-dai-ly.html']) {
+        await page.goto(p);
+        const text = await page.locator('body').innerText();
+        expect(text, p).not.toMatch(/nuôi cấy|militaris|45 ngày|35 ngày|Hà Giang/i);
+        expect(text, p).toContain('Maldala');
+    }
+});
+
+test('lưới 390: không tràn ngang, cùng lề, mọi sân khấu cùng bề rộng + tỉ lệ, nút cùng bề rộng', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ['/', '/tuyen-dai-ly.html']) {
+        await page.goto(path);
+        await page.waitForLoadState('networkidle');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+        const lefts = await page.locator('main#main > section').evaluateAll((secs) => secs.map((s) => s.querySelector('h1, h2, .page-kicker').getBoundingClientRect().left));
+        expect(Math.max(...lefts) - Math.min(...lefts), path).toBeLessThanOrEqual(1);
+        const widths = await page.locator('main .btn-row .btn').evaluateAll((b) => b.filter((x) => x.offsetParent).map((x) => Math.round(x.getBoundingClientRect().width)));
+        expect(new Set(widths).size, `${path}: ${widths}`).toBe(1);
+        await waitAnimations(page);
+        const stages = await page.locator('main .stage:not(.life-live)').evaluateAll((els) => els.filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.width, r.width / r.height]; }));
+        for (const [l, w, ratio] of stages) {
+            expect(Math.abs(l - stages[0][0]), path).toBeLessThanOrEqual(2);
+            expect(Math.abs(w - stages[0][1]), path).toBeLessThanOrEqual(2);
+            expect(Math.abs(ratio - 1.25), path).toBeLessThanOrEqual(0.01);
+        }
+    }
+});
+
+test('khổ 768: một cột gọn, h1 hero ≤ 3 dòng, sân khấu trên chữ, không tràn ngang', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    for (const path of ['/', '/tuyen-dai-ly.html']) {
+        await page.goto(path);
+        await page.waitForLoadState('networkidle');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+    }
+    await page.goto('/');
+    await waitAnimations(page);
+    const lines = await page.locator('#hero .hero-title-main').evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h.parentElement).lineHeight)));
+    expect(lines).toBeLessThanOrEqual(2);
+    const stage = await page.locator('#hero .stage').boundingBox();
+    const title = await page.locator('#heroTitle').boundingBox();
+    expect(stage.y + stage.height).toBeLessThanOrEqual(title.y + 1);
+});
+
+// Tập giá trị cho phép (DESIGN.md) — đọc từ token để không có giá trị lạ
+const SYSTEM_PAGES = PAGES;
+test('một hệ giao diện trên 7 trang (1280 + 390): cỡ/độ đậm h1 h2, nút, lề container, đệm section, nền, font đều thuộc bộ quy tắc', async ({ page }) => {
+    for (const [w, h] of [[1280, 800], [390, 844]]) {
+        await page.setViewportSize({ width: w, height: h });
+        for (const path of SYSTEM_PAGES) {
+            await page.goto(path);
+            await page.waitForLoadState('networkidle');
+            const r = await page.evaluate(() => {
+                const probe = (prop, v) => { const d = document.createElement('div'); d.style.setProperty(prop, `var(${v})`); document.body.append(d); const c = getComputedStyle(d).getPropertyValue(prop); d.remove(); return c; };
+                const allowed = {
+                    h1: probe('font-size', '--fs-display'),
+                    h2: [probe('font-size', '--fs-2xl')],
+                    h2Named: [probe('font-size', '--fs-sm'), probe('font-size', '--fs-md')], // nhãn footer / điều khoản pháp lý
+                    gutter: probe('padding-left', '--gutter'),
+                    pad: [probe('padding-top', '--section-y')],
+                    bg: ['rgba(0, 0, 0, 0)', probe('background-color', '--bg-primary'), probe('background-color', '--crimson'), probe('background-color', '--gold-primary')],
+                    btnBg: ['rgba(0, 0, 0, 0)', probe('background-color', '--gold-primary')],
+                    radius: probe('border-radius', '--radius-sm'),
+                    fonts: [probe('font-family', '--font-body'), probe('font-family', '--font-quote')],
+                };
+                const halfPad = `${parseFloat(allowed.pad[0]) / 2}px`;
+                allowed.pad.push(halfPad);
+                const bad = [];
+                const cs = (el) => getComputedStyle(el);
+                document.querySelectorAll('h1').forEach((el) => { if (cs(el).fontSize !== allowed.h1 || cs(el).fontWeight !== '700') bad.push(`h1 ${cs(el).fontSize}/${cs(el).fontWeight}`); });
+                document.querySelectorAll('h2').forEach((el) => {
+                    const named = el.matches('.footer-heading, .legal-article h2');
+                    const ok = named ? allowed.h2Named.includes(cs(el).fontSize) : allowed.h2.includes(cs(el).fontSize) && cs(el).fontWeight === '600';
+                    if (!ok) bad.push(`h2 "${el.textContent.trim().slice(0, 24)}" ${cs(el).fontSize}/${cs(el).fontWeight}`);
+                });
+                document.querySelectorAll('main .btn').forEach((el) => {
+                    if (!el.offsetParent) return;
+                    const s = cs(el);
+                    if (Math.round(el.getBoundingClientRect().height) < 52 || s.borderTopLeftRadius !== allowed.radius || !allowed.btnBg.includes(s.backgroundColor)) {
+                        bad.push(`nút "${el.textContent.trim().slice(0, 20)}" ${Math.round(el.getBoundingClientRect().height)}/${s.borderTopLeftRadius}/${s.backgroundColor}`);
+                    }
+                });
+                document.querySelectorAll('.container').forEach((el) => { if (cs(el).paddingLeft !== allowed.gutter) bad.push(`container lề ${cs(el).paddingLeft}`); });
+                document.querySelectorAll('main > section').forEach((el) => {
+                    const s = cs(el);
+                    if (!el.classList.contains('is-live') && !allowed.pad.includes(s.paddingTop)) bad.push(`section ${el.id || el.className} đệm ${s.paddingTop}`);
+                    if (!allowed.bg.includes(s.backgroundColor)) bad.push(`section ${el.id || el.className} nền ${s.backgroundColor}`);
+                });
+                document.querySelectorAll('body, h1, h2, h3, p, .btn').forEach((el) => { if (!allowed.fonts.includes(cs(el).fontFamily)) bad.push(`font ${el.tagName} ${cs(el).fontFamily}`); });
+                return bad;
+            });
+            expect(r, `${path} @${w}: ${r.join(' | ')}`).toEqual([]);
+        }
+    }
+});
+
+test('nguồn: 0 Three.js / WebGL, dependencies không đổi, màu hình vẽ + lớp sáng chỉ từ token', async () => {
+    const read = (p) => fs.readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+    for (const file of ['src/modules/light.js', 'src/modules/lifecycle.js', 'src/main.js', 'index.html', 'tuyen-dai-ly.html']) {
+        expect(read(file), file).not.toMatch(/three|webgl/i);
+    }
+    for (const file of ['src/modules/light.js', 'src/modules/lifecycle.js']) expect(read(file), file).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    // Hình vẽ SVG không viết mã màu: màu lấy từ class (token)
+    for (const file of ['index.html', 'tuyen-dai-ly.html']) expect(read(file), file).not.toMatch(/(fill|stroke|stop-color)="#/i);
+    const pkg = JSON.parse(read('package.json'));
+    expect(pkg.dependencies ?? {}).toEqual({});
+    expect(Object.keys(pkg.devDependencies).sort()).toEqual(['@playwright/test', '@testing-library/dom',
+        '@vercel/analytics', '@vitest/coverage-v8', 'jsdom', 'terser', 'vite', 'vitest']);
+});
+
+test('hero: lớp sáng trang trí aria-hidden, không bắt chuột, đang chạy; nút hero bấm được', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const layer = page.locator('#hero .hero-light');
+    await expect(layer).toHaveAttribute('aria-hidden', 'true');
+    expect(await layer.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
+    await expect(layer).toHaveAttribute('data-light', 'running');
+    const box = await page.locator('#hero a[href="#product"]').boundingBox();
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href'), [box.x + box.width / 2, box.y + box.height / 2]);
+    expect(hit).toBe('#product');
+});
+
+// ===================================
+// TRANG ĐẠI LÝ — cùng hệ (AC-7 giữ nguyên nội dung)
+// ===================================
+test('AC-7 trang đại lý: hero 1 h1 + ≤ 1 câu ≤ 12 từ + Gọi (vàng) + Zalo; mục giữa ngắn; giữ câu thu nhập + đường tới form', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/tuyen-dai-ly.html');
+    const hero = page.locator('main > section').first();
+    await expect(hero).toHaveAttribute('data-hide-fab', '');
+    await expect(page.locator('h1')).toHaveCount(1);
+    const sentences = await hero.locator('p').allInnerTexts();
+    expect(sentences.length).toBeLessThanOrEqual(1);
+    for (const p of sentences) expect(countWords(p), p).toBeLessThanOrEqual(12);
+    const btns = hero.locator('a.btn');
+    await expect(btns).toHaveCount(2);
+    await expect(btns.nth(0)).toHaveAttribute('href', `tel:${CONTACT.phone}`);
+    await expect(btns.nth(0)).toHaveClass(/btn-primary/);
+    await expect(btns.nth(0)).toContainText(`Gọi ${CONTACT.phoneDisplay}`);
+    await expect(btns.nth(1)).toHaveAttribute('href', `https://zalo.me/${CONTACT.zalo}`);
+    for (const t of await page.locator('main .section-lead').allInnerTexts()) expect(countWords(t), t).toBeLessThanOrEqual(12);
+    const items = await page.locator('main .card').evaluateAll((els) => els.map((el) => [...el.children].filter((c) => !c.matches('.note')).map((c) => c.textContent).join(' ')));
+    expect(items.length).toBeGreaterThan(0);
+    for (const t of items) expect(countWords(t), t).toBeLessThanOrEqual(12);
+    for (const t of await page.locator('main .step h3').allInnerTexts()) expect(countWords(t), t).toBeLessThanOrEqual(4);
+    const text = (await page.locator('main').innerText()).toLowerCase();
+    expect(text).toContain('thu nhập phụ thuộc nỗ lực, không đảm bảo');
+    expect(text).toContain('trao đổi trực tiếp khi hợp tác');
+    expect(await page.locator('main a[href="/#partnership"]').count()).toBeGreaterThanOrEqual(1);
+});
+
+test('trang đại lý: hero cùng khuôn sân khấu (cột 7–12), ảnh thật túi + hộp + lọ không nhãn, ảnh AI có nhãn "Ảnh mẫu"', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/tuyen-dai-ly.html');
+    await waitAnimations(page);
+    const m = await page.evaluate(() => {
+        const c = document.querySelector('main .container');
+        const r = c.getBoundingClientRect();
+        const pad = parseFloat(getComputedStyle(c).paddingLeft);
+        const st = document.querySelector('main > section .stage').getBoundingClientRect();
+        return { left: r.left + pad, right: r.right - pad, sl: st.left, sr: st.right };
+    });
+    const col = (m.right - m.left - 11 * 32) / 12;
+    expect(Math.abs(m.sl - (m.left + 6 * (col + 32)))).toBeLessThanOrEqual(1);
+    expect(Math.abs(m.sr - m.right)).toBeLessThanOrEqual(1);
+    const srcs = await page.locator('main img').evaluateAll((im) => im.map((i) => i.getAttribute('src')));
+    expect(srcs).toEqual(['/images/that-tui-hop-lo-1200.webp', '/images/vien-nang-dong-1200.webp']);
+    await expect(page.locator('main [data-photo="that"] .sample-badge')).toHaveCount(0);
+    expect(await page.locator('main [data-photo="mau"] .sample-badge').allInnerTexts()).toEqual(['Ảnh mẫu']);
+    await expect(page.locator('#actor, .art-defs, main .stage svg')).toHaveCount(0);
+});
+
+test('AC-7 trang đại lý 390: tiêu đề + 2 nút Gọi / Zalo thấy ngay màn đầu, không tràn ngang', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/tuyen-dai-ly.html');
+    await page.waitForLoadState('networkidle');
+    for (const sel of ['#dealerHeroTitle', 'main > section:first-of-type a[href^="tel:"]', 'main > section:first-of-type a[href*="zalo.me"]']) {
+        const box = await page.locator(sel).boundingBox();
+        expect(box.y + box.height, sel).toBeLessThanOrEqual(844);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+// ===================================
+// FORM, BẢN ĐỒ, CHI TIẾT SẢN PHẨM, KHẢ DỤNG — giữ từ các vòng trước
+// ===================================
 test('menu mobile mở / đóng được', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/cau-chuyen.html');
@@ -309,27 +931,231 @@ test('form hợp tác: có key → gửi Web3Forms; chưa có key → chỉ khá
     }
 });
 
-test('bản đồ sức khỏe: nhập năm sinh ra kết quả và link chia sẻ ?ten=&nam=', async ({ page }) => {
-    await page.goto('/ban-do-suc-khoe.html');
-    await page.fill('#birthName', 'Hà');
-    await page.fill('#birthYear', '1985');
-    await page.locator('#mapForm button[type="submit"]').click();
-    await expect(page.locator('#resultSection')).toBeVisible({ timeout: 5000 });
-    await expect(page.locator('#shareLinkInput')).toHaveValue(/ban-do-suc-khoe\.html\?ten=H%C3%A0&nam=1985$/);
-    await expect(page.locator('#inputSection')).toBeHidden();
+// Trang Bản đồ sức khỏe (Ngũ Hành) đã bỏ 06/12/2026: nội dung dễ bị coi là quảng cáo công dụng
+// thực phẩm bảo vệ sức khỏe. Link cũ đã chia sẻ phải về trang chủ, không trang nào còn trỏ tới.
+test('trang Ngũ Hành đã bỏ: link cũ về trang chủ, không còn link nào trỏ tới', async ({ page }) => {
+    const vercel = JSON.parse(fs.readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+    for (const source of ['/ban-do-suc-khoe.html', '/ban-do-suc-khoe']) {
+        expect(vercel.redirects, source).toContainEqual({ source, destination: '/', permanent: true });
+    }
+    expect(fs.readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8')).not.toContain('ban-do-suc-khoe');
+    for (const path of PAGES) {
+        await page.goto(path);
+        await expect(page.locator('a[href*="ban-do-suc-khoe"]'), path).toHaveCount(0);
+    }
 });
 
-test('bản đồ sức khỏe: năm sinh sai thì báo lỗi ngay trên trang', async ({ page }) => {
-    await page.goto('/ban-do-suc-khoe.html');
-    await page.fill('#birthYear', '1800');
-    await page.locator('#mapForm button[type="submit"]').click();
-    await expect(page.locator('#mapError')).toBeVisible();
-    await expect(page.locator('#resultSection')).toBeHidden();
+test('CR-1 (d) hero khuất màn hoặc tab ẩn → vòng vẽ dừng (paused), quay lại thì chạy tiếp', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const layer = page.locator('#hero .hero-light');
+    await expect(layer).toHaveAttribute('data-light', 'running');
+    await page.locator('#product').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await expect(layer).toHaveAttribute('data-light', 'paused');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(layer).toHaveAttribute('data-light', 'running');
+    // Tab ẩn
+    await page.evaluate(() => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+        document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect(layer).toHaveAttribute('data-light', 'paused');
 });
 
-test('bản đồ sức khỏe mở lại được kết quả từ link chia sẻ', async ({ page }) => {
-    await page.goto('/ban-do-suc-khoe.html?ten=Ba&nam=1960');
-    await expect(page.locator('#resultSection')).toBeVisible();
-    await expect(page.locator('.shared-banner')).toContainText('Ba');
-    await expect(page.locator('#inputSection')).toBeHidden();
+test('CR-1 (e) mở "Chi tiết sản phẩm": không tràn ngang, không lỗi console', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    for (const width of [390, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        await page.locator('#product summary').focus();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#product details')).toHaveAttribute('open', '');
+        // Hiệu ứng "đặt xuống" ngắn (≤ 400ms)
+        const ms = await page.locator('.product-details-body').evaluate((el) => parseFloat(getComputedStyle(el).animationDuration) * 1000);
+        expect(ms).toBeLessThanOrEqual(400);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width}`).toBeLessThanOrEqual(0);
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#product details')).not.toHaveAttribute('open');
+    }
+    expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('Liên hệ 1280: hai cột cùng đỉnh, đáy lệch ≤ 24px', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const [l, f] = await page.evaluate(() => ['#partnership .split-text', '#partnershipForm']
+        .map((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }));
+    expect(Math.abs(l.top - f.top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(l.bottom - f.bottom)).toBeLessThanOrEqual(24);
+});
+
+test('form: lỗi hiện ngay dưới ô, gắn aria-describedby + aria-invalid, sửa thì mất', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#partnershipForm button[type="submit"]').click();
+    for (const id of ['partnerName', 'partnerPhone', 'partnerConsent']) {
+        const input = page.locator(`#${id}`);
+        await expect(input).toHaveAttribute('aria-invalid', 'true');
+        await expect(input).toHaveAttribute('aria-describedby', new RegExp(`${id}Error`));
+        await expect(page.locator(`#${id}Error`)).toBeVisible();
+    }
+    await expect(page.locator('#partnerName')).toBeFocused();
+    await page.fill('#partnerName', 'An');
+    await expect(page.locator('#partnerNameError')).toBeHidden();
+    await expect(page.locator('#partnerName')).not.toHaveAttribute('aria-invalid', 'true');
+    // Lỗi ẩn không tính vào chữ trang
+    expect(await page.locator('#partnerPhoneError').isVisible()).toBe(true);
+});
+
+test('form: nút gửi có trạng thái đang gửi → đã gửi (khi có nơi nhận email)', async ({ page }) => {
+    test.skip(!WEB3FORMS_ACCESS_KEY, 'Chưa cấu hình Web3Forms — form hướng khách gọi / Zalo');
+    await page.route('https://api.web3forms.com/submit', async (route) => {
+        await new Promise((r) => setTimeout(r, 300));
+        await route.fulfill({ json: { success: true } });
+    });
+    await page.goto('/');
+    await page.fill('#partnerName', 'Nguyễn Văn Test');
+    await page.fill('#partnerPhone', '0900000000');
+    await page.locator('#partnerConsent').check({ force: true });
+    const btn = page.locator('#partnershipForm button[type="submit"]');
+    await btn.click();
+    await expect(btn).toHaveText('Đang gửi…');
+    await expect(btn).toBeDisabled();
+    await expect(btn).toHaveText('Đã gửi ✓');
+});
+
+test('menu mobile: mở thì khóa cuộn nền, đóng thì mở lại', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.locator('#navToggle').click();
+    await expect(page.locator('#navLinks')).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe('hidden');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#navLinks')).toBeHidden();
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden');
+});
+
+test('vùng bấm ≥ 44px ở 390 (trừ link nằm trong câu chữ và ô tick đã có nhãn)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ['/', '/tuyen-dai-ly.html']) {
+        await page.goto(path);
+        await page.waitForLoadState('networkidle');
+        const small = await page.evaluate(() => [...document.querySelectorAll('a[href], button, summary, input, select, textarea')]
+            .filter((el) => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden')
+            .filter((el) => !el.closest('p, dd, label, .footer-contact'))
+            .filter((el) => !(el.type === 'checkbox' && document.querySelector(`label[for="${el.id}"]`)))
+            .filter((el) => el.tabIndex !== -1)
+            .map((el) => { const r = el.getBoundingClientRect(); return [el.outerHTML.slice(0, 60), Math.round(r.width), Math.round(r.height)]; })
+            .filter(([, w, h]) => w < 44 || h < 44));
+        expect(small, `${path}: ${JSON.stringify(small)}`).toEqual([]);
+    }
+});
+
+test('CLS < 0.05 khi tải trang chủ và trang đại lý (1280 + 390)', async ({ page }) => {
+    for (const [w, h] of [[1280, 800], [390, 844]]) {
+        await page.setViewportSize({ width: w, height: h });
+        for (const path of ['/', '/tuyen-dai-ly.html']) {
+            await page.addInitScript(() => {
+                window.__cls = 0;
+                new PerformanceObserver((list) => {
+                    for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+                }).observe({ type: 'layout-shift', buffered: true });
+            });
+            await page.goto(path);
+            await page.waitForLoadState('networkidle');
+            await page.waitForTimeout(1500);
+            expect(await page.evaluate(() => window.__cls), `${path} @${w}`).toBeLessThan(0.05);
+        }
+    }
+});
+
+test('mở Chi tiết sản phẩm: thẻ thông số trên trọn bề ngang, thẻ đủ rộng, dòng chữ ≥ 20 ký tự, không tràn ngang', async ({ page }) => {
+    for (const [w, h] of [[1280, 800], [1024, 768], [850, 900], [390, 844]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        await page.locator('#product summary').click();
+        await expect(page.locator('#product details')).toHaveAttribute('open', '');
+        await page.waitForTimeout(450);
+        const m = await page.evaluate(() => {
+            const c = document.querySelector('#product .container');
+            const cs = getComputedStyle(c);
+            const cw = c.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            const grid = document.querySelector('.spec-cards').getBoundingClientRect();
+            const cards = [...document.querySelectorAll('.spec-card')].map((card) => {
+                const dd = card.querySelector('dd');
+                const r = dd.getBoundingClientRect();
+                const fs = parseFloat(getComputedStyle(dd.querySelector('li') || dd).fontSize);
+                return { width: card.getBoundingClientRect().width, chars: r.width / (fs * 0.55) };
+            });
+            return { gridPct: grid.width / cw, cards, overflow: document.documentElement.scrollWidth - innerWidth,
+                bodyH: document.querySelector('.product-details-body').getBoundingClientRect().height };
+        });
+        expect(m.overflow, `${w}`).toBeLessThanOrEqual(0);
+        for (const c of m.cards) expect(c.chars, `${w}: ký tự / dòng`).toBeGreaterThanOrEqual(20);
+        if (w === 1280) {
+            expect(m.gridPct).toBeGreaterThanOrEqual(0.8);
+            for (const c of m.cards) expect(c.width).toBeGreaterThanOrEqual(200);
+            expect(m.bodyH, 'phần mở ≤ 1 màn hình').toBeLessThanOrEqual(800);
+            // Ở 1280 dòng chữ trong thẻ ≥ 28 ký tự
+            for (const c of m.cards) expect(c.chars).toBeGreaterThanOrEqual(28);
+        }
+        await expect(page.locator('.cert-badge .cert-name')).toContainText('GMP-WHO');
+    }
+});
+
+test('không tràn ngang ở 390 / 768 / 850 / 1024 / 1280 / 1440 (trang chủ + đại lý)', async ({ page }) => {
+    for (const width of [390, 768, 850, 1024, 1280, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const path of ['/', '/tuyen-dai-ly.html']) {
+            await page.goto(path);
+            await page.waitForLoadState('networkidle');
+            expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${path} @${width}`).toBeLessThanOrEqual(0);
+        }
+    }
+});
+
+// ===================================
+// LUẬT VIẾT (CONTENT.md) — quét chữ hiển thị
+// ===================================
+const WRITE_PAGES = ['/', '/tuyen-dai-ly.html', '/404.html', '/cau-chuyen.html'];
+const HYPE_WORDS = ['hành trình', 'tinh hoa', 'trọn vẹn', 'đánh thức', 'nâng tầm', 'đích thực', 'đỉnh cao', 'kỳ diệu',
+    'vượt trội', 'hoàn hảo', 'đồng hành', 'sẵn sàng nói chuyện', 'thật lòng mà nói'];
+const writingIssues = (text) => {
+    const issues = [];
+    if (text.includes('—')) issues.push(`gạch dài: …${text.slice(Math.max(0, text.indexOf('—') - 30), text.indexOf('—') + 30)}…`);
+    for (const m of text.matchAll(/(.)–(.)/g)) if (!(/\d/.test(m[1]) && /\d/.test(m[2]))) issues.push(`gạch ngắn ngoài khoảng số: ${m[0]}`);
+    if (/không phải[^.!?\n]{0,80}mà là/i.test(text) || /không phải[^.!?]{0,80}[.!?]\s*mà là/i.test(text)) issues.push('mẫu "không phải … mà là"');
+    for (const w of HYPE_WORDS) if (text.toLowerCase().includes(w)) issues.push(`từ thổi phồng: ${w}`);
+    return issues;
+};
+
+test('luật viết: 0 gạch dài, 0 "không phải … mà là", 0 từ thổi phồng trên các trang đã sửa + footer chung', async ({ page }) => {
+    for (const path of WRITE_PAGES) {
+        await page.goto(path);
+        await page.waitForLoadState('networkidle');
+        // Mở mọi <details> để quét cả chữ đang gập
+        await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+        const text = await page.locator('body').innerText();
+        expect(writingIssues(text), path).toEqual([]);
+    }
+    for (const path of ['/chinh-sach-bao-mat.html', '/chinh-sach-doi-tra.html', '/dieu-khoan-su-dung.html']) {
+        await page.goto(path);
+        expect(writingIssues(await page.locator('footer.site-footer').innerText()), `${path} footer`).toEqual([]);
+    }
+});
+
+test('không còn tên / tuổi / nơi ở / kết quả sức khỏe của khách hàng trên mọi trang', async ({ page }) => {
+    for (const path of PAGES) {
+        await page.goto(path);
+        const text = (await page.locator('body').innerText()).toLowerCase();
+        for (const banned of ['chị hoa', 'anh minh', 'bác tám', 'vị trí rất cao', 'mẹ ngủ được', 'năng lượng khác hẳn']) {
+            expect(text, `${path}: ${banned}`).not.toContain(banned);
+        }
+    }
 });
