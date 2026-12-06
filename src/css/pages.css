@@ -88,7 +88,6 @@
 }
 
 .chapter em {
-  font-family: var(--font-quote);
   font-style: italic;
   color: var(--text-primary);
 }
@@ -132,10 +131,42 @@
   color: var(--text-muted);
 }
 
-/* Hộp mở là ảnh đứng: khung 5:4 chung, ảnh tràn cao hơn một chút cho hộp đủ to */
-.story-figure-tall > img {
-  inset: 3% 4% 6%;
-  height: 91%;
+/* Ảnh chụp có nền (lọ trong hộp): khung ảnh thường, giữa cột, không sân khấu */
+.story-photo {
+  width: min(100%, 22.5rem);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+}
+
+.story-photo img {
+  width: 100%;
+  aspect-ratio: 534 / 520;
+  object-fit: cover;
+}
+
+.story-figure--photo figcaption {
+  text-align: center;
+}
+
+/* Mở đầu: ảnh hộp mở là ảnh đứng → cho ảnh cao hơn khung 5:4 một chút, tràn nhẹ lên trên (như hero trang chủ) */
+.story-hero .stage {
+  overflow: visible;
+}
+
+.story-hero .stage-photo > img {
+  inset: -8% 0 4%;
+  width: 100%;
+  height: 104%;
+}
+
+/* Màn hẹp: ảnh hộp mở là ảnh đứng nên khung vuông cho hộp đủ to; chương I bắt đầu dưới màn đầu,
+   nút nổi Gọi / Zalo có chỗ hiện ở mở đầu trang (390×844, 414×896) */
+@media (max-width: 959px) {
+  .story-hero .stage {
+    aspect-ratio: 1;
+  }
 }
 
 @media (min-width: 768px) {
@@ -149,6 +180,10 @@
 
   .story-figure figcaption {
     padding-inline: var(--space-7);
+  }
+
+  .story-figure--photo {
+    margin-inline: 0;
   }
 
   .story-quote {

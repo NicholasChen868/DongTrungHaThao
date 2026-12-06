@@ -258,6 +258,15 @@
   padding-block: 0;
 }
 
+/* Có JS và không giảm chuyển động: giữ sẵn chiều cao chế độ cuộn ngay từ lúc tải (trước khi lifecycle.js thêm
+   .is-live), để ảnh lazy của cảnh 5, 6 và mục Đại lý không bị trình duyệt coi là "gần màn đầu" rồi tải sớm. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .lifecycle:not([data-mode="static"]) {
+    height: 400svh;
+    padding-block: 0;
+  }
+}
+
 .lifecycle.is-live .life-stage {
   position: sticky;
   top: var(--header-h);
@@ -700,9 +709,10 @@
   z-index: -1;
   justify-self: center;
   align-self: center;
-  height: calc(var(--seal) * 0.86);
+  height: 7.5rem; /* 120px: cỡ tối thiểu của watermark (DESIGN.md mục 12) */
   translate: 14% 16%;
-  clip-path: circle(42% at 36% 34%);
+  /* Cắt đúng trong vòng con dấu: tâm vòng = tâm khối trừ phần dịch, bán kính ≈ bán kính trong của vòng */
+  clip-path: circle(46% at 36% 34%);
 }
 
 /* --- Các mục: chia bằng đường kẻ mảnh, không hộp rời --- */

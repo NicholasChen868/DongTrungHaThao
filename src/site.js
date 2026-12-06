@@ -106,14 +106,65 @@ function initReadingProgress() {
     window.addEventListener('scroll', update, { passive: true });
 }
 
-// Màn hẹp (< 960px): ẩn cụm nút nổi khi khách đang xem mục Liên hệ, chân trang, hoặc vùng có
-// data-hide-fab (khối mở đầu đã có nút gọi / Zalo / hợp tác, ô nhập liệu) — để nút không đè lên
-// nút và chữ. Cuộn qua các vùng đó thì nút hiện lại. Màn rộng: CSS ẩn hẳn nút nổi.
+// Màn hẹp (< 960px): ẩn cụm nút nổi khi
+//  (1) khách đang xem mục Liên hệ, chân trang hoặc vùng có data-hide-fab (khối mở đầu đã có nút gọi / Zalo /
+//      hợp tác, tờ Chi tiết sản phẩm đang mở), hoặc
+//  (2) một dòng chữ trong vùng có data-fab-avoid (chương Câu chuyện, thẻ trang Đại lý, cảnh Sử dụng) thật sự đi qua
+//      góc dưới-phải nơi đặt nút (so từng dòng chữ bằng Range.getClientRects với khung nút).
+// Ở chỗ trống (mở đầu trang, khoảng giữa các đoạn) nút hiện lại. Màn rộng: CSS ẩn hẳn nút nổi.
+const FAB_GAP = 8; // px — khoảng hở quanh nút khi so với chữ
+const FAB_TEXT = 'p, li, h1, h2, h3, blockquote, figcaption, dt, dd, summary';
+
+// Khung nút ở vị trí đứng yên (bỏ qua hiệu ứng trượt khi ẩn): tính từ right / bottom trong CSS
+export function fabRect(fab) {
+    const cs = getComputedStyle(fab);
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const right = vw - (parseFloat(cs.right) || 0);
+    const bottom = vh - (parseFloat(cs.bottom) || 0);
+    return { left: right - fab.offsetWidth, top: bottom - fab.offsetHeight, right, bottom };
+}
+
+// Có dòng chữ nào (trong các khối cho trước) chạm khung r không
+export function textHits(blocks, r, gap = FAB_GAP) {
+    const range = document.createRange();
+    for (const el of blocks) {
+        const b = el.getBoundingClientRect();
+        if (b.bottom < r.top - gap || b.top > r.bottom + gap || b.right < r.left - gap || b.left > r.right + gap) continue;
+        range.selectNodeContents(el);
+        for (const line of range.getClientRects()) {
+            if (line.width && line.right > r.left - gap && line.left < r.right + gap && line.bottom > r.top - gap && line.top < r.bottom + gap) return true;
+        }
+    }
+    return false;
+}
+
 function initFabAutoHide() {
     const fab = document.querySelector('.fab');
     if (!fab || !('IntersectionObserver' in window)) return;
     const targets = document.querySelectorAll('#partnership, .site-footer, [data-hide-fab]');
+    const blocks = [...document.querySelectorAll('[data-fab-avoid]')].flatMap((root) => [...root.querySelectorAll(FAB_TEXT)]);
+    const narrow = window.matchMedia?.('(max-width: 959px)');
     const visible = new Set();
+    let covered = false;
+    let pending = false;
+
+    const apply = () => fab.classList.toggle('is-hidden', visible.size > 0 || covered);
+    const check = () => {
+        pending = false;
+        covered = blocks.length > 0 && (!narrow || narrow.matches) && textHits(blocks, fabRect(fab));
+        apply();
+    };
+    const schedule = () => {
+        if (pending) return;
+        // Màn rộng: nút nổi đã ẩn bằng CSS → không tính gì, không xin khung hình
+        if (narrow && !narrow.matches) {
+            if (covered) { covered = false; apply(); }
+            return;
+        }
+        pending = true;
+        requestAnimationFrame(check);
+    };
 
     // Kiểm ngay lúc tải để nút không lóe lên rồi mới ẩn
     const vh = window.innerHeight || document.documentElement.clientHeight;
@@ -121,16 +172,21 @@ function initFabAutoHide() {
         const r = t.getBoundingClientRect();
         if (r.top < vh && r.bottom > 0) visible.add(t);
     });
-    fab.classList.toggle('is-hidden', visible.size > 0);
+    covered = blocks.length > 0 && (!narrow || narrow.matches) && textHits(blocks, fabRect(fab));
+    apply();
 
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) visible.add(entry.target);
             else visible.delete(entry.target);
         });
-        fab.classList.toggle('is-hidden', visible.size > 0);
+        apply();
     });
     targets.forEach((t) => observer.observe(t));
+    if (blocks.length) {
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule, { passive: true });
+    }
 }
 
 // Sân khấu chuyển động theo cuộn: ảnh tách nền trượt + xoay rất nhẹ, chữ lớn phía sau trôi ngược chiều

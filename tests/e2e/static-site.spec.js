@@ -202,8 +202,10 @@ test('màn 390: nút nổi không đè nút ở màn đầu, cuộn xuống gi�
     await page.goto('/tuyen-dai-ly.html');
     await page.waitForLoadState('networkidle');
     await expect(fab).toBeHidden();
-    await page.locator('section:has(#formsTitle)').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-    await expect(fab).toBeVisible();
+    // Giữa trang: nút ẩn khi dòng chữ thẻ đi qua chỗ đặt nút (N-5), hiện lại ở khoảng trống giữa các thẻ
+    const scan = await fabScan(page, 'section:has(#formsTitle)', 'section:has(#formsTitle)');
+    expect(scan.shown, 'nút hiện lại ở giữa trang').toBeGreaterThan(0);
+    expect(scan.bad).toEqual([]);
 });
 
 // ===================================
@@ -1504,4 +1506,92 @@ test('Câu chuyện: giảm chuyển động thì tiêu đề chương + trích 
     expect(Number(await p2.locator('#chuong-5 .chapter-head').evaluate((el) => getComputedStyle(el).opacity))).toBe(1);
     await expect(p2.locator('#storyToc a[href="#chuong-3"]')).toHaveCount(1);
     await noJs.close();
+});
+
+// ===================================
+// MD-UI-03 vòng 3 — nút nổi chỉ ẩn khi chữ thật sự đi qua chỗ đặt nút (N-3, N-5)
+// ===================================
+// Cuộn từng nấc 60px qua vùng [from, to] (px tính từ đầu trang); ở mỗi nấc nếu nút đang hiện thì khung nút
+// không được chạm dòng chữ nào trong các vùng data-fab-avoid. Trả về số nấc nút hiện + các nấc vi phạm.
+const fabScan = (page, fromSel, toSel) => page.evaluate(async ([fromSel, toSel]) => {
+    const abs = (sel, edge) => { const r = document.querySelector(sel).getBoundingClientRect(); return (edge === 'top' ? r.top : r.bottom) + window.scrollY; };
+    const from = fromSel ? Math.max(0, abs(fromSel, 'top') - window.innerHeight) : 0;
+    const to = toSel ? abs(toSel, 'bottom') : document.documentElement.scrollHeight - window.innerHeight;
+    const fab = document.querySelector('.fab');
+    const blocks = [...document.querySelectorAll('[data-fab-avoid]')].flatMap((r) => [...r.querySelectorAll('p, li, h1, h2, h3, blockquote, figcaption, dt, dd, summary')]);
+    const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+    let shown = 0;
+    const bad = [];
+    for (let y = from; y <= to; y += 60) {
+        window.scrollTo({ top: y, behavior: 'instant' });
+        await frame();
+        await new Promise((res) => setTimeout(res, 30));
+        if (fab.classList.contains('is-hidden')) continue;
+        shown += 1;
+        const cs = getComputedStyle(fab);
+        const vw = document.documentElement.clientWidth;
+        const right = vw - parseFloat(cs.right);
+        const bottom = window.innerHeight - parseFloat(cs.bottom);
+        const f = { left: right - fab.offsetWidth, top: bottom - fab.offsetHeight, right, bottom };
+        const range = document.createRange();
+        for (const el of blocks) {
+            range.selectNodeContents(el);
+            const hit = [...range.getClientRects()].find((l) => l.width && l.right > f.left && l.left < f.right && l.bottom > f.top && l.top < f.bottom);
+            if (hit) { bad.push(`${Math.round(y)}: ${el.textContent.trim().slice(0, 40)}`); break; }
+        }
+    }
+    return { shown, bad };
+}, [fromSel, toSel]);
+
+for (const [w, h] of [[390, 844], [414, 896]]) {
+    test(`nút nổi ${w}: trang Câu chuyện hiện nút ở mở đầu, không chạm chữ chương ở mọi nấc cuộn 60px`, async ({ page }) => {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/cau-chuyen.html');
+        await page.waitForLoadState('networkidle');
+        await expect(page.locator('.fab')).toBeVisible();
+        await expect(page.locator('.fab')).not.toHaveClass(/is-hidden/);
+        const r = await fabScan(page, null, '.story-chapters');
+        expect(r.bad, r.bad.join('\n')).toEqual([]);
+        expect(r.shown, 'nút có hiện ở các khoảng trống giữa chữ').toBeGreaterThan(3);
+    });
+}
+
+test('nút nổi 390: trang Đại lý (thẻ, các bước) và cảnh Sử dụng trang chủ không bị nút che ở mọi nấc cuộn 60px', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/tuyen-dai-ly.html');
+    await page.waitForLoadState('networkidle');
+    const a = await fabScan(page, 'section:has(#whoTitle)', 'section:has(#stepsTitle)');
+    expect(a.bad, a.bad.join('\n')).toEqual([]);
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const b = await fabScan(page, '#use', '#use');
+    expect(b.bad, b.bad.join('\n')).toEqual([]);
+});
+
+test('vòng 3: Lora chỉ ở câu trích Câu chuyện + tên sản phẩm; sprite mỗi trang chỉ có symbol được dùng; hero Câu chuyện là ảnh hộp mở, không dùng ảnh túi + hộp', async ({ page }) => {
+    await page.goto('/cau-chuyen.html');
+    const lora = await page.evaluate(() => [...document.querySelectorAll('main *')]
+        .filter((el) => /Lora/.test(getComputedStyle(el).fontFamily) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+        .map((el) => (el.closest('.story-quote') ? 'trích dẫn' : `${el.tagName}.${el.className}`)));
+    expect([...new Set(lora)]).toEqual(['trích dẫn']);
+    await expect(page.locator('.story-hero img')).toHaveAttribute('src', /that-hop-mo-/);
+    expect(await page.locator('main img').evaluateAll((im) => im.filter((i) => /that-tui-hop-lo/.test(i.getAttribute('src') || '')).length)).toBe(0);
+    for (const path of ['/', '/tuyen-dai-ly.html']) {
+        await page.goto(path);
+        const r = await page.evaluate(() => {
+            const used = new Set([...document.querySelectorAll('use')].map((u) => u.getAttribute('href').slice(1)));
+            return [...document.querySelectorAll('symbol')].map((s) => s.id).filter((id) => !used.has(id));
+        });
+        expect(r, `${path}: symbol thừa`).toEqual([]);
+    }
+    // Lora trên trang chủ chỉ ở tên sản phẩm của tờ Chi tiết
+    await page.goto('/');
+    await page.locator('#product summary').click();
+    const homeLora = await page.evaluate(() => [...document.querySelectorAll('main *')]
+        .filter((el) => /Lora/.test(getComputedStyle(el).fontFamily) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+        .map((el) => (el.closest('#productName') ? 'tên sản phẩm' : `${el.tagName}.${el.className}`)));
+    expect([...new Set(homeLora)]).toEqual(['tên sản phẩm']);
+    // Watermark con dấu GMP ≥ 120px (đo sau hiệu ứng "đặt xuống")
+    await page.waitForTimeout(500);
+    expect((await page.locator('.wm--seal').boundingBox()).height).toBeGreaterThanOrEqual(119.5);
 });

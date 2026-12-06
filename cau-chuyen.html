@@ -19,9 +19,9 @@
   <meta property="og:locale" content="vi_VN" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="image" href="/images/that-tui-hop-lo-1200.webp" type="image/webp" fetchpriority="high"
-    imagesrcset="/images/that-tui-hop-lo-640.webp 640w, /images/that-tui-hop-lo-1200.webp 1200w, /images/that-tui-hop-lo-1800.webp 1800w"
-    imagesizes="(min-width: 1280px) 600px, (min-width: 960px) 46vw, 90vw" />
+  <link rel="preload" as="image" href="/images/that-hop-mo-800.webp" type="image/webp" fetchpriority="high"
+    imagesrcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
+    imagesizes="(min-width: 960px) 360px, 62vw" />
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;1,400;1,500&display=swap" />
   <link rel="stylesheet" href="/src/style.css" />
@@ -58,7 +58,7 @@
 
   <main id="main" tabindex="-1" class="story-page">
 
-    <!-- MỞ ĐẦU — hero rút gọn cùng khuôn trang đại lý: chữ trái, ảnh thật phải (không nhãn) -->
+    <!-- MỞ ĐẦU — hero rút gọn cùng khuôn trang đại lý: chữ trái, ảnh thật hộp mở bên phải (không nhãn) -->
     <section class="hero scene-dark story-hero" aria-labelledby="storyTitle">
       <div class="container split">
         <div class="split-text">
@@ -68,11 +68,11 @@
         </div>
         <div class="hero-media split-side">
           <figure class="stage stage-photo" data-photo="that">
-            <img src="/images/that-tui-hop-lo-1200.webp"
-              srcset="/images/that-tui-hop-lo-640.webp 640w, /images/that-tui-hop-lo-1200.webp 1200w, /images/that-tui-hop-lo-1800.webp 1800w"
-              sizes="(min-width: 1280px) 600px, (min-width: 960px) 46vw, 90vw" width="1200" height="788"
+            <img src="/images/that-hop-mo-800.webp"
+              srcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
+              sizes="(min-width: 960px) 360px, 62vw" width="1144" height="1657"
               fetchpriority="high" decoding="async"
-              alt="Túi giấy, hộp và lọ Đông Trùng Hạ Thảo Maldala" />
+              alt="Hộp Đông Trùng Hạ Thảo Maldala mở nắp, nắp ghi Cordyceps Sinensis, lọ thủy tinh mờ đặt trên lụa vàng" />
           </figure>
         </div>
       </div>
@@ -91,8 +91,9 @@
         </ol>
       </nav>
 
-      <!-- data-hide-fab: màn hẹp ẩn nút nổi khi đang đọc chương để nút không che chữ; nút hiện lại ở mở đầu, liên hệ ở cuối trang -->
-      <div class="story-chapters" data-hide-fab>
+      <!-- data-fab-avoid: màn hẹp chỉ ẩn nút nổi khi một dòng chữ chương đi qua góc dưới-phải nơi đặt nút (site.js);
+           ở mở đầu trang và các khoảng không có chữ thì nút hiện -->
+      <div class="story-chapters" data-fab-avoid>
 
         <section class="chapter" id="chuong-1" aria-labelledby="chuong-1-title">
           <header class="chapter-head reveal">
@@ -137,7 +138,7 @@
           </p>
           <p>
             Có những chuyến lên Hà Giang giữa mùa mưa, đường sạt lở, xe không vào được. Tôi đi bộ đoạn cuối, ba lô
-            trên vai, đất đỏ bám đế giày nặng thêm cả ký. Nhiều tháng tôi trả lương người giao hàng trước rồi mới tới
+            trên vai, đất đỏ bám đế giày nặng thêm cả ký. Có những tháng tôi trả lương người giao hàng trước rồi mới tới
             phần mình. Có giai đoạn cả công ty chỉ còn hai người, tôi và một người giao hàng: một giám đốc, một shipper,
             và hai người vẫn làm tiếp.
           </p>
@@ -222,14 +223,13 @@
             nhỏ và không nói gì. Lớn lên, họ làm trang web này. Lần đầu xem, tôi hiểu những gì mình làm suốt mười lăm
             năm đã có người trong nhà nhìn thấy.
           </p>
-          <figure class="story-figure">
-            <div class="stage stage-photo story-figure-tall" data-photo="that">
-              <img src="/images/that-hop-mo-800.webp"
-                srcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
-                sizes="(min-width: 960px) 360px, 70vw" width="1144" height="1657" loading="lazy" decoding="async"
-                alt="Hộp Đông Trùng Hạ Thảo Maldala mở nắp, nắp ghi Cordyceps Sinensis, lọ thủy tinh mờ đặt trên lụa vàng" />
+          <figure class="story-figure story-figure--photo">
+            <div class="story-photo" data-photo="that">
+              <img src="/images/that-lo-534.webp" srcset="/images/that-lo-320.webp 320w, /images/that-lo-534.webp 534w"
+                sizes="(min-width: 768px) 360px, 84vw" width="534" height="520" loading="lazy" decoding="async"
+                alt="Lọ Đông Trùng Hạ Thảo Maldala nắp vàng đặt trong hộp lót lụa vàng" />
             </div>
-            <figcaption>Hộp Maldala mở nắp, lọ thủy tinh đặt trên lụa vàng.</figcaption>
+            <figcaption>Lọ Maldala trong hộp lót lụa vàng.</figcaption>
           </figure>
           <p>
             Tôi chưa bao giờ nhờ ai viết đánh giá hay trả tiền cho một lời khen. Mười lăm năm làm Maldala, tôi chưa
