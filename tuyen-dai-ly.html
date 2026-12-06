@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;1,400;1,500&display=swap" />
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;1,400;1,500&display=swap" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 
@@ -51,8 +51,10 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- HERO — chữ trái, sân khấu phải (ảnh thật túi + hộp + lọ). Màn hẹp: sân khấu sau chữ để nút Gọi / Zalo thấy ngay -->
+    <!-- HERO — cùng hệ banner (nền tĩnh, khung chỉ vàng kép, ảnh đứng trên đáy khung): chữ trái, ảnh thật túi + hộp + lọ phải.
+         Màn hẹp: sân khấu sau chữ để nút Gọi / Zalo thấy ngay -->
     <section class="hero scene-dark" aria-labelledby="dealerHeroTitle" data-hide-fab>
+      <div class="hero-bg" aria-hidden="true"><svg class="hero-pattern" viewBox="0 0 600 600" focusable="false"><path d="M300 580C198 515 73 503 -11 441M300 580C199 484 63 435 -20 348M300 580C227 472 111 402 53 305M300 580C241 442 133 334 88 213M300 580C274 442 193 322 177 201M300 580C301 421 245 267 253 130M300 580C333 438 308 290 343 169M300 580C365 440 374 281 435 163M300 580C383 473 415 336 492 247M300 580C409 486 476 352 574 276M300 580C411 521 488 416 587 371M300 580C429 542 535 451 648 425M120 580A180 180 0 0 1 480 580M60 580A240 240 0 0 1 540 580" /></svg></div>
       <div class="container split">
         <div class="split-text">
           <h1 id="dealerHeroTitle">Tìm đối tác<span class="page-title-line">đi cùng Maldala</span></h1>
@@ -76,7 +78,7 @@
           </div>
         </div>
         <div class="hero-media split-side">
-          <figure class="stage stage-photo" data-photo="that">
+          <figure class="stage stage-photo hero-stage hero-stage--wide" data-photo="that">
             <img src="/images/that-tui-hop-lo-1200.webp"
               srcset="/images/that-tui-hop-lo-640.webp 640w, /images/that-tui-hop-lo-1200.webp 1200w, /images/that-tui-hop-lo-1800.webp 1800w"
               sizes="(min-width: 1280px) 600px, (min-width: 960px) 46vw, 90vw" width="1200" height="788" decoding="async"

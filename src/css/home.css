@@ -14,83 +14,15 @@
   z-index: 2;
 }
 
-/* ---------- HERO: dải lụa (canvas, light.js) + chùm đèn chiếu xuống viên nang ---------- */
-.hero-light {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.hero-light-canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 1.4s var(--ease-out);
-}
-
-.hero-light.is-ready .hero-light-canvas {
-  opacity: 1;
-}
-
+/* ---------- HERO trang chủ (nền, khung, bệ, dấu niêm: layout.css) ---------- */
 .hero-media {
-  position: relative;
   animation: hero-in 0.9s var(--ease-out) both;
-}
-
-/* Chùm đèn: đung đưa rất chậm khi nền hero chạy (nền hero là chỗ duy nhất có vòng lặp) */
-.hero-media::after {
-  content: "";
-  position: absolute;
-  z-index: 3;
-  left: -15%;
-  right: -15%;
-  top: -60%;
-  bottom: 12%;
-  background:
-    conic-gradient(from 180deg at 50% 0%,
-      color-mix(in srgb, var(--gold-light) 38%, transparent) 0deg,
-      transparent 7deg,
-      transparent 353deg,
-      color-mix(in srgb, var(--gold-light) 38%, transparent) 360deg),
-    conic-gradient(from 180deg at 50% 0%,
-      color-mix(in srgb, var(--gold-light) 30%, transparent) 0deg,
-      color-mix(in srgb, var(--gold-primary) 16%, transparent) 12deg,
-      transparent 23deg,
-      transparent 337deg,
-      color-mix(in srgb, var(--gold-primary) 16%, transparent) 348deg,
-      color-mix(in srgb, var(--gold-light) 30%, transparent) 360deg);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 60%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 60%, transparent 100%);
-  mix-blend-mode: screen;
-  pointer-events: none;
-  transform-origin: 50% 0;
-  animation: beam-sway 14s ease-in-out infinite alternate;
-  animation-play-state: paused;
-}
-
-.hero[data-light="running"] .hero-media::after {
-  animation-play-state: running;
-}
-
-@keyframes beam-sway {
-  from {
-    transform: rotate(-4deg);
-  }
-
-  to {
-    transform: rotate(4deg);
-  }
 }
 
 @keyframes hero-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
 
   to {
@@ -99,42 +31,22 @@
   }
 }
 
-/* Chữ và viên nang khớp vào nhau: viên nang phình sang trái, nằm sau dòng cuối của h1 */
 .hero-copy {
   position: relative;
   z-index: 4;
 }
 
+/* h1: tên sản phẩm lớn (Lora 600), dòng chặt; tên thương hiệu dòng dưới, Lora 500 nhỏ hơn */
 .hero h1 {
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  line-height: 1;
 }
 
 .hero .hero-title-brand {
   margin-top: var(--space-4);
   font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
   line-height: 1.3;
   letter-spacing: 0;
-}
-
-/* Ảnh hộp mở thật ở hero: to, tràn nhẹ lên trên khung (khung giữ cột 7–12), chùm đèn rọi xuống nắp hộp */
-#hero .stage {
-  overflow: visible;
-}
-
-/* Bóng tiếp xúc dưới đáy hộp: phần tử riêng (mặt sân khấu), không đặt filter lên ảnh để mép luôn sắc */
-#hero .stage::after {
-  left: 18%;
-  right: 18%;
-  bottom: 2%;
-  height: 9%;
-  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--bg-primary) 92%, transparent), transparent 72%);
-}
-
-#hero .stage-photo > img {
-  inset: -14% 0 4%;
-  width: 100%;
-  height: 110%;
 }
 
 @media (min-width: 960px) {
@@ -236,10 +148,6 @@
   order: -1;
 }
 
-/* Ảnh bước tĩnh hoãn tải: chưa gắn src thì không hiện (tắt JS → ảnh trong <noscript> thay chỗ) */
-.life-fig img[data-src] {
-  display: none;
-}
 
 @media (min-width: 720px) {
   .lifecycle:not(.is-live) .life-steps {
@@ -258,12 +166,28 @@
   padding-block: 0;
 }
 
-/* Có JS và không giảm chuyển động: giữ sẵn chiều cao chế độ cuộn ngay từ lúc tải (trước khi lifecycle.js thêm
-   .is-live), để ảnh lazy của cảnh 5, 6 và mục Đại lý không bị trình duyệt coi là "gần màn đầu" rồi tải sớm. */
+/* Có JS và không giảm chuyển động: trong lúc lifecycle.js chưa chọn chế độ (chưa có data-mode), vòng đời còn ở dạng
+   danh sách ngắn nên ảnh lazy bên dưới bị trình duyệt coi là "gần màn đầu" rồi tải sớm. Tạm chưa vẽ các ảnh đó
+   (khung sân khấu giữ nguyên kích thước, không xô chữ). JS chạy → có data-mode → ảnh hiện như thường.
+   JS không chạy được → sau 2,5 giây ảnh tự hiện (danh sách bước tĩnh đủ 4 ảnh, không khoảng trống). */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .lifecycle:not([data-mode="static"]) {
-    height: 400svh;
-    padding-block: 0;
+  .home-main:has(> .lifecycle:not([data-mode])) :is(.life-fig, #product .stage, #use .stage, #dealer .stage) {
+    --js-wait: 1;
+    animation: js-wait-end 0s 2.5s forwards;
+  }
+}
+
+/* Biến chờ hết hạn sau 2,5 giây (khung vẫn hiển thị nên hiệu ứng luôn chạy, kể cả khi JS hỏng) */
+@keyframes js-wait-end {
+  to {
+    --js-wait: 0;
+  }
+}
+
+/* Trình duyệt không hỗ trợ truy vấn kiểu này thì bỏ qua cả khối: ảnh hiện ngay như bình thường (an toàn) */
+@container style(--js-wait: 1) {
+  .stage > img {
+    display: none;
   }
 }
 

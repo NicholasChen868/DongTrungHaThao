@@ -128,18 +128,22 @@
   text-underline-offset: 0.45em;
 }
 
+/* Nút "Liên hệ hợp tác" trên menu: viền vàng (nút phụ). Mỗi màn chỉ có một nút vàng đặc là nút chính của mục
+   đang xem, nên menu không tranh với nút chính của hero (một quy tắc cho cả 7 trang). */
 .nav-links .nav-cta {
   justify-content: center;
   margin-top: var(--space-3);
-  color: var(--text-on-gold);
-  background: var(--gold-primary);
+  color: var(--gold-light);
+  background: transparent;
+  border: 1px solid var(--border-gold);
   font-weight: var(--fw-semibold);
 }
 
 .nav-links .nav-cta:hover,
 .nav-links .nav-cta[aria-current="true"] {
-  color: var(--text-on-gold);
-  background: var(--gold-light);
+  color: var(--text-primary);
+  background: var(--gold-soft);
+  border-color: var(--gold-primary);
 }
 
 .nav-links .nav-cta[aria-current="true"] {
@@ -459,14 +463,47 @@
 }
 
 /* ===================================
-   HERO — chữ trái (h1, một dòng phụ, ≤ 2 nút), sân khấu phải
-   HERO RÚT GỌN (trang phụ) — nhãn nhỏ + h1 + một câu (+ nút), không sân khấu
+   HERO — chữ trái (h1, ≤ 2 nút, một dòng thông tin), sân khấu phải
+   HERO RÚT GỌN (trang phụ) — nhãn nhỏ + h1 + một câu (+ nút); trang Đại lý / Câu chuyện có thêm sân khấu
+   Nền hero (một hệ cho cả 3 trang có hero ảnh): tĩnh, không vòng lặp — ánh sáng dịu từ trên-trái, quầng đỏ thẫm
+   (màu thân hộp) sau sân khấu, viền tối các góc, một lớp hoa văn chìm (quạt đông trùng cách điệu như họa tiết
+   trên nắp hộp) ở độ mờ 4%. Sân khấu hero: khung chỉ vàng kép (cùng họ tờ Chi tiết), hộp đứng trên đường đáy
+   khung, bóng tiếp xúc đậm sát đáy + bóng xa mềm.
    =================================== */
 .hero,
 .page-hero {
   position: relative;
   overflow: hidden;
   padding-block: var(--section-y);
+}
+
+.hero > .container {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 55% at 12% 0%, color-mix(in srgb, var(--gold-light) 7%, transparent), transparent 62%),
+    radial-gradient(42% 58% at 74% 58%, color-mix(in srgb, var(--crimson) 46%, transparent), transparent 72%),
+    radial-gradient(130% 100% at 50% 40%, transparent 58%, color-mix(in srgb, var(--bg-primary) 88%, transparent) 100%);
+}
+
+.hero-pattern {
+  position: absolute;
+  right: -4%;
+  bottom: -6%;
+  width: min(62%, 54rem);
+  height: auto;
+  aspect-ratio: 1;
+  fill: none;
+  stroke: color-mix(in srgb, var(--gold-light) 4%, transparent);
+  stroke-width: 1.2;
+  stroke-linecap: round;
 }
 
 .hero-title-main {
@@ -489,6 +526,25 @@
   color: var(--text-secondary);
 }
 
+/* Dòng thông tin chắc chắn dưới nút: chỉ chữ đã có trên bao bì / site; dấu chấm giữa chỉ dùng ở dòng này */
+.hero-facts {
+  display: flex;
+  max-width: max-content;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-gold);
+}
+
+.hero-facts-dot {
+  color: var(--gold-primary);
+}
+
 .page-hero .container > * + * {
   margin-top: var(--space-4);
 }
@@ -506,6 +562,109 @@
 .page-title-line {
   display: block;
   color: var(--gold-primary);
+}
+
+/* --- Sân khấu hero: khung chỉ vàng kép + hộp đứng trên đường đáy khung --- */
+.hero-media {
+  position: relative;
+}
+
+/* Một cột (< 960px): chừa sẵn chỗ phía trên cho phần nắp hộp nhô khỏi sân khấu (14% chiều cao khung 5:4
+   = 11,2% bề ngang), để ảnh không bao giờ đè lên chữ đứng trước nó */
+@media (max-width: 959px) {
+  .hero-media {
+    padding-top: 12%;
+  }
+}
+
+.stage.hero-stage {
+  overflow: visible;
+}
+
+/* Khung chỉ vàng kép (viền ngoài + đường trong lệch 7px), bao phần dưới sân khấu; nắp hộp nhô lên khỏi khung */
+.stage.hero-stage::before {
+  inset: 16% 5% 8%;
+  z-index: 0;
+  background: color-mix(in srgb, var(--crimson) 14%, transparent);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  outline: 1px solid color-mix(in srgb, var(--gold-primary) 26%, transparent);
+  outline-offset: -7px;
+  filter: none;
+}
+
+/* Bóng tiếp xúc đậm sát đáy hộp + bóng xa mềm (hai lớp chuyển màu, không filter lên ảnh) */
+.stage.hero-stage::after {
+  left: 16%;
+  right: 16%;
+  bottom: 6%;
+  height: 7%;
+  z-index: 1;
+  background:
+    radial-gradient(48% 34% at 50% 58%, color-mix(in srgb, var(--bg-primary) 92%, transparent), transparent 100%),
+    radial-gradient(50% 50% at 50% 60%, color-mix(in srgb, var(--bg-primary) 55%, transparent), transparent 100%);
+  border: 0;
+  filter: none;
+}
+
+/* Hộp đứng đúng trên đường đáy trong của khung, cao hơn khung để nắp nhô lên */
+.hero-stage.stage-photo > img {
+  inset: -14% 6% 8.6%;
+  z-index: 2;
+  width: 88%;
+  height: 105.4%;
+  object-position: 50% 100%;
+}
+
+/* Ảnh ngang (túi + hộp + lọ, trang Đại lý): hẹp hơn để hai mép ảnh nằm trong khung */
+.hero-stage--wide.stage-photo > img {
+  inset: 4% 12% 8.6%;
+  width: 76%;
+  height: 87.4%;
+}
+
+/* Dấu niêm "Hơn 15 năm · Một sản phẩm" — cùng họ con dấu GMP của tờ Chi tiết, đè góc dưới-trái khung */
+.hero-seal {
+  --seal: 8rem;
+  position: absolute;
+  left: 0;
+  bottom: 2%;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: var(--seal);
+  aspect-ratio: 1;
+  padding: var(--space-3);
+  text-align: center;
+  background: color-mix(in srgb, var(--bg-primary) 82%, var(--crimson));
+  border: 3px double var(--gold-primary);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-md);
+}
+
+.hero-seal-big {
+  font-family: var(--font-quote);
+  font-size: calc(var(--seal) * 0.235); /* theo cỡ dấu để "15 năm" luôn nằm trong vòng */
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--gold-light);
+}
+
+.hero-seal-small {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 599px) {
+  .hero-seal {
+    --seal: 7.25rem;
+  }
 }
 
 /* ===================================
@@ -550,8 +709,7 @@
 /* Ảnh trên sân khấu (.stage-photo): ảnh tách nền đặt trọn khung, bóng đổ mềm (ảnh đã mất bóng khi tách nền),
    nghiêng theo con trỏ (site.js, chỉ máy có chuột, ±4°). data-photo="that": ảnh thật, không nhãn;
    data-photo="mau": ảnh AI, một nhãn "Ảnh mẫu" ở góc phải dưới. */
-.stage-photo > img,
-.stage-photo > noscript > img {
+.stage-photo > img {
   position: absolute;
   inset: 4% 4% 10%;
   z-index: 1;

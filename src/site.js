@@ -113,7 +113,8 @@ function initReadingProgress() {
 //      góc dưới-phải nơi đặt nút (so từng dòng chữ bằng Range.getClientRects với khung nút).
 // Ở chỗ trống (mở đầu trang, khoảng giữa các đoạn) nút hiện lại. Màn rộng: CSS ẩn hẳn nút nổi.
 const FAB_GAP = 8; // px — khoảng hở quanh nút khi so với chữ
-const FAB_TEXT = 'p, li, h1, h2, h3, blockquote, figcaption, dt, dd, summary';
+const REVEAL_LIFT = 18; // px — quãng trượt của hiệu ứng hiện chữ (base.css .reveal)
+const FAB_TEXT = 'p, li, h1, h2, h3, blockquote, figcaption, dt, dd, summary, a.btn';
 
 // Khung nút ở vị trí đứng yên (bỏ qua hiệu ứng trượt khi ẩn): tính từ right / bottom trong CSS
 export function fabRect(fab) {
@@ -129,11 +130,18 @@ export function fabRect(fab) {
 export function textHits(blocks, r, gap = FAB_GAP) {
     const range = document.createRange();
     for (const el of blocks) {
+        // Chữ đang hiện dần (trượt lên tối đa REVEAL_LIFT px): tính cả vị trí cuối của nó
+        const lift = el.closest('.reveal') ? REVEAL_LIFT : 0;
         const b = el.getBoundingClientRect();
-        if (b.bottom < r.top - gap || b.top > r.bottom + gap || b.right < r.left - gap || b.left > r.right + gap) continue;
-        range.selectNodeContents(el);
-        for (const line of range.getClientRects()) {
-            if (line.width && line.right > r.left - gap && line.left < r.right + gap && line.bottom > r.top - gap && line.top < r.bottom + gap) return true;
+        if (b.bottom < r.top - gap || b.top - lift > r.bottom + gap || b.right < r.left - gap || b.left > r.right + gap) continue;
+        // Chỉ so dòng CHỮ (từng nút chữ), bỏ qua icon / watermark SVG nằm trong khối
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.textContent.trim() || node.parentElement.closest('svg')) continue;
+            range.selectNodeContents(node);
+            for (const line of range.getClientRects()) {
+                if (line.width && line.right > r.left - gap && line.left < r.right + gap && line.bottom > r.top - gap && line.top - lift < r.bottom + gap) return true;
+            }
         }
     }
     return false;

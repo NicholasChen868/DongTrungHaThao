@@ -21,9 +21,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="/images/that-hop-mo-800.webp" type="image/webp" fetchpriority="high"
     imagesrcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
-    imagesizes="(min-width: 960px) 360px, 62vw" />
+    imagesizes="(min-width: 1280px) 350px, (min-width: 960px) 28vw, 52vw" />
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;1,400;1,500&display=swap" />
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;1,400;1,500&display=swap" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 
@@ -58,19 +58,19 @@
 
   <main id="main" tabindex="-1" class="story-page">
 
-    <!-- MỞ ĐẦU — hero rút gọn cùng khuôn trang đại lý: chữ trái, ảnh thật hộp mở bên phải (không nhãn) -->
+    <!-- MỞ ĐẦU — hero rút gọn cùng hệ banner (nền tĩnh, khung chỉ vàng kép, hộp đứng trên đáy khung); ảnh thật hộp mở, không nhãn -->
     <section class="hero scene-dark story-hero" aria-labelledby="storyTitle">
+      <div class="hero-bg" aria-hidden="true"><svg class="hero-pattern" viewBox="0 0 600 600" focusable="false"><path d="M300 580C198 515 73 503 -11 441M300 580C199 484 63 435 -20 348M300 580C227 472 111 402 53 305M300 580C241 442 133 334 88 213M300 580C274 442 193 322 177 201M300 580C301 421 245 267 253 130M300 580C333 438 308 290 343 169M300 580C365 440 374 281 435 163M300 580C383 473 415 336 492 247M300 580C409 486 476 352 574 276M300 580C411 521 488 416 587 371M300 580C429 542 535 451 648 425M120 580A180 180 0 0 1 480 580M60 580A240 240 0 0 1 540 580" /></svg></div>
       <div class="container split">
         <div class="split-text">
-          <p class="page-kicker">Câu chuyện người sáng lập</p>
-          <h1 id="storyTitle">Mười lăm năm<span class="page-title-line">làm một sản phẩm</span></h1>
-          <p class="hero-lead">Tôi là người làm ra Maldala.</p>
+          <p class="page-kicker">Đọc khoảng 3 phút</p>
+          <h1 id="storyTitle">Mười lăm năm làm một sản phẩm</h1>
         </div>
         <div class="hero-media split-side">
-          <figure class="stage stage-photo" data-photo="that">
+          <figure class="stage stage-photo hero-stage" data-photo="that">
             <img src="/images/that-hop-mo-800.webp"
               srcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
-              sizes="(min-width: 960px) 360px, 62vw" width="1144" height="1657"
+              sizes="(min-width: 1280px) 350px, (min-width: 960px) 28vw, 52vw" width="1144" height="1657"
               fetchpriority="high" decoding="async"
               alt="Hộp Đông Trùng Hạ Thảo Maldala mở nắp, nắp ghi Cordyceps Sinensis, lọ thủy tinh mờ đặt trên lụa vàng" />
           </figure>
@@ -78,179 +78,51 @@
       </div>
     </section>
 
-    <!-- THÂN BÀI — mục lục (desktop: dính bên trái; mobile: một hàng cuộn ngang dính dưới menu) + 5 chương -->
-    <div class="container story-body">
-      <nav class="story-toc" id="storyToc" aria-label="Mục lục câu chuyện">
-        <p class="story-toc-label">Mục lục</p>
-        <ol class="story-toc-list">
-          <li><a class="story-toc-link" href="#chuong-1"><span class="story-toc-num">I</span>Vì sao tôi làm</a></li>
-          <li><a class="story-toc-link" href="#chuong-2"><span class="story-toc-num">II</span>Mấy năm đầu</a></li>
-          <li><a class="story-toc-link" href="#chuong-3"><span class="story-toc-num">III</span>Cách làm</a></li>
-          <li><a class="story-toc-link" href="#chuong-4"><span class="story-toc-num">IV</span>Hứa và không hứa</a></li>
-          <li><a class="story-toc-link" href="#chuong-5"><span class="story-toc-num">V</span>Gia đình và người đi cùng</a></li>
-        </ol>
-      </nav>
+    <!-- ===== CHỮ BÀI (bản tâm sự Sponsor duyệt). Sửa chữ ở đây: mỗi đoạn một <p>, giữ nguyên thứ tự.
+         Ảnh lọ đặt sau đoạn Tây Tạng / Hà Giang; câu trích nguyên tắc (Lora, một lần) ở giữa bài. ===== -->
+    <article class="story-article" aria-labelledby="storyTitle" data-fab-avoid>
+      <div class="container story-col">
+        <p class="story-hello">Chào bạn, tôi là người làm ra Maldala.</p>
 
-      <!-- data-fab-avoid: màn hẹp chỉ ẩn nút nổi khi một dòng chữ chương đi qua góc dưới-phải nơi đặt nút (site.js);
-           ở mở đầu trang và các khoảng không có chữ thì nút hiện -->
-      <div class="story-chapters" data-fab-avoid>
+        <p>Trước khi làm đông trùng hạ thảo, tôi làm đủ nghề, quản lý có, kinh doanh có. Có việc thắng, có việc thua. Người ta bảo tôi thiếu kiên nhẫn, tôi cũng không cãi. Lúc ấy tôi chỉ muốn tìm một việc mà mình dồn hết sức vào được, không phải băn khoăn nó có tốt cho người dùng hay không.</p>
 
-        <section class="chapter" id="chuong-1" aria-labelledby="chuong-1-title">
-          <header class="chapter-head reveal">
-            <p class="chapter-number">Chương I</p>
-            <h2 id="chuong-1-title">Vì sao tôi làm Đông Trùng Hạ Thảo</h2>
-          </header>
-          <p>
-            Trước Đông Trùng Hạ Thảo, tôi đã làm nhiều nghề, từ quản lý đến kinh doanh đủ các lĩnh vực. Có ngành
-            thắng, có ngành thua, có ngành vừa bắt đầu đã biết mình không hợp. Người thì bảo tôi thiếu kiên nhẫn, người
-            bảo tôi tham vọng hão. Tôi không giải thích. Nhìn lại, những năm ấy tôi đang tìm một việc mà khi dồn hết sức
-            vào, tôi không phải băn khoăn nó có tốt cho người dùng hay không.
-          </p>
-          <p>
-            Tôi biết đến Đông Trùng Hạ Thảo qua những người ở vùng cao, nơi chẳng ai nói chuyện quảng cáo hay tiếp thị.
-            Họ không biết cordycepin là gì. Họ chỉ biết thứ này cha ông đã dùng, con cháu bây giờ vẫn dùng.
-          </p>
-          <p>
-            Khi bắt đầu tìm hiểu, tôi thấy thị trường rất lộn xộn. Nhiều sản phẩm được bán kèm những lời hứa lớn mà
-            người mua không có cách nào kiểm chứng. Bột gạo, bột bắp, phẩm màu được đóng vào hộp đẹp. Người mua không
-            phân biệt được nên nghi ngờ tất cả, kể cả hàng thật. Tôi có thể bỏ qua, hoặc tự làm từ đầu, và tôi chọn tự
-            làm.
-          </p>
-        </section>
+        <p>Tôi biết đến đông trùng qua mấy người ở vùng cao. Họ không biết cordycepin là gì, chỉ biết ông bà dùng thì con cháu dùng. Lúc tìm hiểu, tôi thấy thị trường lộn xộn lắm: bột gạo, bột bắp, phẩm màu cũng đóng hộp đẹp đẽ đem bán. Người mua không phân biệt được nên nghi luôn cả hàng thật. Tôi nghĩ hoặc là thôi, hoặc là tự làm. Tôi chọn tự làm.</p>
 
-        <section class="chapter" id="chuong-2" aria-labelledby="chuong-2-title">
-          <header class="chapter-head reveal">
-            <p class="chapter-number">Chương II</p>
-            <h2 id="chuong-2-title">Mấy năm đầu gần như không có doanh thu</h2>
-          </header>
-          <p>
-            Công việc của tôi nằm ở ba nơi cách nhau hàng nghìn cây số: vùng nguyên liệu ở Tây Tạng, Hà Giang, và văn
-            phòng ở Sài Gòn, nơi tôi điều hành và gặp đối tác. Những năm đầu, phần lớn quãng đường ấy tôi đi một mình.
-          </p>
-          <p>
-            Tiền khởi nghiệp tôi không có sẵn. Tôi dồn tiền nhà, vay thêm của vợ, xoay thêm bên ngoài. Vợ tôi không nói
-            nhiều, chỉ đưa tiền rồi lo việc nhà, việc con để tôi yên tâm đi. Có những khoản tôi biết bà ấy phải nhịn thứ
-            gì đó mới có. Bà ấy không nói ra, tôi cũng không hỏi.
-          </p>
-          <p>
-            Hàng làm ra mà gần như không bán được, vì chưa ai biết Maldala là gì. Tôi không có tiền chạy quảng cáo,
-            không có người làm marketing, chỉ có sản phẩm và đôi chân của mình.
-          </p>
-          <p>
-            Có những chuyến lên Hà Giang giữa mùa mưa, đường sạt lở, xe không vào được. Tôi đi bộ đoạn cuối, ba lô
-            trên vai, đất đỏ bám đế giày nặng thêm cả ký. Có những tháng tôi trả lương người giao hàng trước rồi mới tới
-            phần mình. Có giai đoạn cả công ty chỉ còn hai người, tôi và một người giao hàng: một giám đốc, một shipper,
-            và hai người vẫn làm tiếp.
-          </p>
-          <p>
-            Những tối mệt nhất, tôi ngồi một mình trong phòng trọ ở Hà Giang, mưa gõ đều trên mái tôn, bóng đèn tuýp
-            chập chờn, trên bàn là gói mì với nửa bát nước sôi. Tôi tự hỏi mình đang làm gì, và ai sẽ tin mình. Nhưng
-            cứ nghĩ đến hàng giả bày ngoài tiệm, đến người ta bỏ tiền triệu mua thứ không ra gì mà không biết, tôi lại
-            đứng dậy làm tiếp.
-          </p>
-        </section>
+        <p>Mấy năm đầu khó lắm. Vốn không có, tôi dồn tiền nhà, vay thêm của vợ, xoay thêm bên ngoài. Vợ tôi đưa tiền mà chẳng nói gì, rồi lo hết việc nhà, việc con cho tôi yên tâm đi. Có những khoản tôi biết bà ấy phải nhịn thứ gì đó mới có. Bà ấy không nói, tôi cũng không hỏi.</p>
 
-        <section class="chapter" id="chuong-3" aria-labelledby="chuong-3-title">
-          <header class="chapter-head reveal">
-            <p class="chapter-number">Chương III</p>
-            <h2 id="chuong-3-title">Cách làm, và vì sao chỉ có một sản phẩm</h2>
-          </header>
-          <p>
-            Maldala làm từ Đông Trùng Hạ Thảo Tây Tạng (Cordyceps sinensis); trên hộp in nguồn gốc Tây Tạng. Nguyên
-            liệu được sấy thăng hoa, tức là sấy ở nhiệt độ thấp trong chân không cho nước chuyển thẳng thành hơi, khác
-            với sấy bằng nhiệt thông thường. Sau đó nghiền mịn và đóng thành viên nang 500mg. Chúng tôi không pha bột
-            phụ, không trộn tá dược (chất phụ gia dùng trong bào chế) và không dùng chất bảo quản.
-          </p>
-          <figure class="story-figure story-figure--pair">
-            <div class="story-figure-row">
-              <div class="stage stage-photo" data-photo="mau">
-                <img src="/images/vong-doi-1-nguyen-lieu-1200.webp"
-                  srcset="/images/vong-doi-1-nguyen-lieu-640.webp 640w, /images/vong-doi-1-nguyen-lieu-1200.webp 1200w"
-                  sizes="(min-width: 960px) 380px, 46vw" width="1200" height="949" loading="lazy" decoding="async"
-                  alt="Đông Trùng Hạ Thảo nguyên con xếp thành đống" />
-                <span class="sample-badge">Ảnh mẫu</span>
-              </div>
-              <div class="stage stage-photo" data-photo="mau">
-                <img src="/images/vong-doi-4-dong-nang-1200.webp"
-                  srcset="/images/vong-doi-4-dong-nang-640.webp 220w, /images/vong-doi-4-dong-nang-1200.webp 413w"
-                  sizes="(min-width: 960px) 160px, 20vw" width="413" height="1200" loading="lazy" decoding="async"
-                  alt="Viên nang màu đồng mở nắp, bên trong đầy bột" />
-                <span class="sample-badge">Ảnh mẫu</span>
-              </div>
-            </div>
-            <figcaption>Đông Trùng Hạ Thảo nguyên con và viên nang (ảnh minh họa).</figcaption>
-          </figure>
-          <p>
-            Có người hỏi sao tôi không làm thêm trà đông trùng, mật ong đông trùng hay các combo cho phong phú. Tôi hỏi
-            lại: <em>nuôi một đứa con cho đàng hoàng, hay sinh thêm mười đứa mà đứa nào cũng thiếu thốn?</em> Mười lăm
-            năm nay tôi chỉ làm một sản phẩm, và tôi sẽ giữ như vậy.
-          </p>
-        </section>
+        <p>Tôi đi lại giữa Tây Tạng, Hà Giang và Sài Gòn, mấy năm đầu gần như đi một mình. Có chuyến lên Hà Giang đúng mùa mưa, đường sạt, xe không vào được, tôi đeo ba lô đi bộ đoạn cuối, đất đỏ bám đế giày nặng thêm cả ký.</p>
 
-        <section class="chapter" id="chuong-4" aria-labelledby="chuong-4-title">
-          <header class="chapter-head reveal">
-            <p class="chapter-number">Chương IV</p>
-            <h2 id="chuong-4-title">Điều tôi hứa và điều tôi không hứa</h2>
-          </header>
-          <p>
-            Đông Trùng Hạ Thảo Maldala Duy Đức là <strong>thực phẩm bảo vệ sức khỏe</strong>, theo phân loại của pháp
-            luật Việt Nam. Sản phẩm không phải là thuốc và không thay thế thuốc chữa bệnh. Tôi không hứa chữa khỏi bệnh
-            nào, và không hứa điều gì mình không nắm chắc.
-          </p>
-          <p>
-            Còn với từng mẻ hàng, tôi giữ một nguyên tắc:
-          </p>
-          <blockquote class="story-quote reveal">
-            <p>
-              “Mỗi viên nang tôi làm ra, tôi đều tự hỏi: mình có dám cho bố mẹ mình uống không? Nếu do dự dù chỉ một
-              giây, tôi bỏ cả mẻ. Mười lăm năm, nguyên tắc ấy chưa một lần thay đổi.”
-            </p>
-          </blockquote>
-          <p>
-            Bố mẹ tôi tuổi đã cao, ngày nào tôi cũng cho ông bà dùng. Bạn bè lớn tuổi, rồi bố mẹ của bạn bè, tôi gửi
-            tặng. Con trai tôi làm công việc cường độ cao, cũng dùng mỗi ngày. Tôi tin sản phẩm nên muốn người nhà mình
-            dùng trước. Điều làm tôi yên tâm nhất là khách dùng rồi quay lại mua, và mua cho cả người thân của họ.
-          </p>
-        </section>
+        <figure class="story-photo-fig">
+          <div class="story-photo" data-photo="that">
+            <img src="/images/that-lo-534.webp" srcset="/images/that-lo-320.webp 320w, /images/that-lo-534.webp 534w"
+              sizes="(min-width: 768px) 360px, 84vw" width="534" height="520" loading="lazy" decoding="async"
+              alt="Lọ Đông Trùng Hạ Thảo Maldala nắp vàng đặt trong hộp lót lụa vàng" />
+          </div>
+          <figcaption>Lọ Maldala trong hộp lót lụa vàng.</figcaption>
+        </figure>
 
-        <section class="chapter" id="chuong-5" aria-labelledby="chuong-5-title">
-          <header class="chapter-head reveal">
-            <p class="chapter-number">Chương V</p>
-            <h2 id="chuong-5-title">Gia đình và những người đi cùng</h2>
-          </header>
-          <p>
-            Hồi tôi vất vả, vắng nhà, theo đuổi một thứ nhiều người không hiểu, những người trẻ trong gia đình tôi còn
-            nhỏ và không nói gì. Lớn lên, họ làm trang web này. Lần đầu xem, tôi hiểu những gì mình làm suốt mười lăm
-            năm đã có người trong nhà nhìn thấy.
-          </p>
-          <figure class="story-figure story-figure--photo">
-            <div class="story-photo" data-photo="that">
-              <img src="/images/that-lo-534.webp" srcset="/images/that-lo-320.webp 320w, /images/that-lo-534.webp 534w"
-                sizes="(min-width: 768px) 360px, 84vw" width="534" height="520" loading="lazy" decoding="async"
-                alt="Lọ Đông Trùng Hạ Thảo Maldala nắp vàng đặt trong hộp lót lụa vàng" />
-            </div>
-            <figcaption>Lọ Maldala trong hộp lót lụa vàng.</figcaption>
-          </figure>
-          <p>
-            Tôi chưa bao giờ nhờ ai viết đánh giá hay trả tiền cho một lời khen. Mười lăm năm làm Maldala, tôi chưa
-            quảng cáo rầm rộ, chưa thuê người nổi tiếng, chưa chạy chiến dịch truyền thông hàng tỷ đồng. Tôi làm ra sản
-            phẩm rồi để người dùng tự kể cho người thân nghe. Bán như vậy rất chậm, nhưng bền. Phần lớn số hộp bán ra là
-            nhờ ai đó nói với người thân bốn chữ: <em>thử đi, tôi tin.</em> Những người ấy không nhận lương của tôi,
-            cũng không ai bảo họ phải nói. Họ nói vì đã dùng và tin.
-          </p>
-          <p>
-            Một người thì không đi xa được, một gia đình cũng có giới hạn, nên bây giờ tôi muốn mở rộng cách làm ấy. Tôi
-            tìm người tin sản phẩm thật, không cần bán giỏi: người đã đọc đến đây và hiểu vì sao tôi làm một sản phẩm
-            suốt mười lăm năm, người cũng có bố mẹ đang già đi, có người thân cần chăm lo.
-          </p>
-          <p>
-            Nếu bạn đang dùng Maldala, cảm ơn bạn. Bạn có thể liên hệ đại lý gần nhất, hoặc gọi thẳng cho tôi để được
-            giới thiệu. Nếu bạn muốn cùng xây một kênh phân phối lâu dài, số điện thoại và Zalo ở ngay bên dưới.
-          </p>
-        </section>
+        <p>Hàng làm ra gần như không bán được, vì chưa ai biết Maldala là gì. Có tháng tôi trả lương người giao hàng trước rồi mới tới phần mình. Có lúc cả công ty chỉ còn hai người: một giám đốc, một shipper.</p>
 
+        <p>Có tối ngồi trong phòng trọ ở Hà Giang, mưa gõ trên mái tôn, trên bàn là gói mì với nửa bát nước sôi, tôi tự hỏi mình đang làm gì, ai sẽ tin mình. Nhưng nghĩ đến hàng giả bày ngoài tiệm, đến người ta bỏ tiền triệu mua phải thứ không ra gì, tôi lại đứng dậy làm tiếp.</p>
+
+        <blockquote class="story-quote">
+          <p>"Mỗi viên nang tôi làm ra, tôi đều tự hỏi: mình có dám cho bố mẹ mình uống không? Nếu do dự dù chỉ một giây, tôi bỏ cả mẻ."</p>
+        </blockquote>
+
+        <p>Bố mẹ tôi tuổi đã cao, ngày nào tôi cũng cho ông bà dùng. Con trai tôi cũng dùng mỗi ngày. Bạn bè lớn tuổi, tôi gửi tặng. Tôi tin nó thì người nhà mình phải dùng trước.</p>
+
+        <p>Có người hỏi sao không làm thêm trà, mật ong đông trùng cho phong phú. Tôi hỏi lại: nuôi một đứa con cho đàng hoàng, hay sinh mười đứa mà đứa nào cũng thiếu thốn? Nên mười lăm năm nay tôi chỉ làm một thứ.</p>
+
+        <p>Tôi cũng nói thẳng: đây là thực phẩm bảo vệ sức khỏe, không phải thuốc, không thay thế thuốc chữa bệnh. Tôi không hứa chữa bệnh, và không hứa điều gì mình không chắc.</p>
+
+        <p>Tôi chưa bao giờ nhờ ai viết đánh giá, cũng chưa thuê người nổi tiếng. Phần lớn số hộp bán ra là nhờ ai đó nói với người nhà bốn chữ: thử đi, tôi tin. Bán vậy chậm, nhưng bền.</p>
+
+        <p>Trang web bạn đang xem là do con cháu trong nhà làm. Hồi tôi đi suốt, chúng còn nhỏ, chẳng nói gì. Lớn lên chúng làm cái này. Lần đầu xem, tôi hiểu những gì mình làm bao năm, trong nhà có người nhìn thấy.</p>
+
+        <p>Giờ tôi muốn tìm thêm người đi cùng: người đã dùng và tin sản phẩm, không cần bán giỏi. Nếu bạn là người như vậy, hoặc chỉ muốn hỏi thêm về sản phẩm, cứ gọi hay nhắn Zalo cho tôi.</p>
       </div>
-    </div>
+    </article>
+    <!-- ===== HẾT CHỮ BÀI ===== -->
 
     <!-- KẾT TRANG — cùng khối liên hệ với trang đại lý: form hợp tác ở trang chủ / Gọi / Zalo -->
     <section class="section scene-crimson story-cta" aria-labelledby="storyCtaTitle" data-hide-fab>
@@ -334,7 +206,6 @@
   </div>
 
   <script type="module" src="/src/site.js"></script>
-  <script type="module" src="/src/modules/story-toc.js"></script>
 </body>
 
 </html>

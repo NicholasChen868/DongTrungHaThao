@@ -61,7 +61,7 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 - [x] Chữ "con nhộng" / "ký sinh trên nhộng côn trùng" / "cao nhất" (sót từ loài militaris) đã bỏ khỏi mọi trang, meta, JSON-LD (MD-UI-03). Câu mẹo "Bẻ viên ra… dấu hiệu của hàng nguyên chất" đã bỏ (không có căn cứ).
 - [ ] Vỏ nang: web ghi "vỏ nang thực vật HPMC (không gelatin động vật)" — viên thật màu đồng nâu ánh kim, cần xác nhận chất liệu vỏ.
 - [ ] Ảnh `og-share.png` đang ghi sai tên thương hiệu (chưa sửa vòng này).
-- [ ] Trang Câu chuyện vẫn ghi "không pha bột phụ, không trộn tá dược, không dùng chất bảo quản" (lời Bố trong truyện gốc) — đối chiếu với bản tự công bố khi có.
+- [ ] Trang Câu chuyện (vòng 4) là bản tâm sự ~640 chữ PM viết từ truyện gốc, **Sponsor đang duyệt**; chữ nằm giữa hai dấu "CHỮ BÀI" trong `cau-chuyen.html`. Mô tả sản phẩm trang chủ vẫn ghi "không có bột phụ, tá dược hay chất bảo quản" — đối chiếu với bản tự công bố khi có.
 - [ ] **Sponsor duyệt phần SEO đã sửa trong MD-UI-03** (commit 2): `<title>`, meta description, og/twitter, JSON-LD của 7 trang, `manifest.json` — bỏ gạch dài, Viết Hoa Từng Chữ, "nguyên chất", "uy tín", "con nhộng", slug "maldalladuyduc" ở og:title / og:site_name / JSON-LD; gỡ `aggregateRating` 4.8/150 (Sponsor duyệt gỡ 06/12/2026). Giữ "maldalladuyduc" trong meta keywords (CLAUDE.md).
 - [ ] **Giấy tờ cần Bố đưa:** bản tự công bố sản phẩm (đối chiếu dòng Thành phần "100% bột … nguyên con", "Nguyên chất, không chất bảo quản…", vỏ nang HPMC); giấy chứng nhận GMP-WHO (web vẫn hiện, CLAUDE.md yêu cầu luôn hiện); xác nhận Bố là "nhà sản xuất" (đang ghi ở `<title>`, meta và 2 trang chính sách) hay chỉ phân phối.
 - [ ] Ảnh túi + hộp + lọ có chữ in trên hộp "… tăng cường sinh lực" (QC ghi nhận) — chờ Sponsor quyết đổi / cắt ảnh.
@@ -128,6 +128,14 @@ Theo bộ quy tắc UX của UI UX Pro Max (github.com/nextlevelbuilder/ui-ux-pr
 - Nhãn "Ảnh mẫu" ở ảnh quy trình nằm đúng góc ảnh
 
 ---
+
+## MD-UI-03 vòng 4 — 06/12/2026 (chờ QC)
+
+- Banner (hero) làm lại: nền tĩnh (ánh sáng dịu, quầng đỏ thẫm, hoa văn chìm), hộp đứng trên đáy khung chỉ vàng kép,
+  dấu niêm "Hơn 15 năm · Một sản phẩm", dòng "GMP-WHO · Nguồn gốc Tây Tạng · 60 viên × 500mg"; h1 mọi trang đổi sang Lora.
+  Gỡ hẳn dải lụa (canvas, `light.js`) và chùm đèn nón. Hero trang Đại lý + Câu chuyện cùng hệ. Nút menu "Liên hệ hợp tác" thành nút viền.
+- Trang Câu chuyện thành bài đọc ngắn kiểu tâm sự (bỏ 5 chương, mục lục, `story-toc.js`).
+- Vòng đời: ảnh bước tĩnh có `src` thật (JS hỏng vẫn hiện), bỏ giữ chỗ 400svh lúc tải.
 
 ## Đợt làm mới giao diện MD-UI-01 — 06/12/2026 (chờ QC độc lập)
 

@@ -4,7 +4,6 @@
 // ===================================
 import './site.js';
 import { renderProduct } from './modules/render-sections.js';
-import { initHeroLight } from './modules/light.js';
 import { initLifecycle } from './modules/lifecycle.js';
 import { product } from '../data/products.js';
 import { CONTACT, WEB3FORMS_ACCESS_KEY } from './config.js';
@@ -38,14 +37,12 @@ try {
 }
 
 // ===================================
-// NỀN HERO + VÒNG ĐỜI VIÊN NANG (lỗi thì bỏ qua — trang vẫn đọc được dạng danh sách tĩnh)
+// VÒNG ĐỜI VIÊN NANG (lỗi thì bỏ qua — trang vẫn đọc được dạng danh sách tĩnh)
 // ===================================
-for (const init of [initHeroLight, initLifecycle]) {
-  try {
-    init();
-  } catch (err) {
-    console.warn('Lỗi lớp ánh sáng trang trí:', err);
-  }
+try {
+  initLifecycle();
+} catch (err) {
+  console.warn('Lỗi vòng đời viên nang:', err);
 }
 
 // ===================================

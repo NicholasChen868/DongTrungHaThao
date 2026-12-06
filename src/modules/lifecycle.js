@@ -53,11 +53,6 @@ export function shotNeeded(i, t, scrolled) {
     return i === 1 || (scrolled && t >= i - 2);
 }
 
-// Danh sách bước tĩnh (giảm chuyển động / vòng đời chưa chạy): gắn ảnh của từng bước
-function loadStaticFigs(life) {
-    life?.querySelectorAll('.life-fig img[data-src]').forEach(loadDeferred);
-}
-
 export function initLifecycle() {
     const life = document.getElementById('process');
     const product = document.getElementById('product');
@@ -65,15 +60,11 @@ export function initLifecycle() {
     const shots = [...(life?.querySelectorAll('.life-live .life-shot') || [])];
     const steps = [...(life?.querySelectorAll('.life-step') || [])];
     const bar = document.querySelector('.life-bar');
-    if (!life || !product || !use || shots.length !== 4 || steps.length !== 4) {
-        loadStaticFigs(life);
-        return;
-    }
+    if (!life || !product || !use || shots.length !== 4 || steps.length !== 4) return;
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduce) {
         life.dataset.mode = 'static';
-        loadStaticFigs(life);
         return;
     }
     life.classList.add('is-live');

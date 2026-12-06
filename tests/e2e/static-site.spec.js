@@ -508,7 +508,6 @@ test('giảm chuyển động: danh sách 4 bước tĩnh, mỗi bước một �
     // Danh sách tĩnh hiện → ảnh từng bước đã được gắn src
     expect(await page.locator('#processSteps .life-fig img').evaluateAll((im) => im.filter((i) => i.getAttribute('src')).length)).toBe(4);
     await expect(page.locator('.life-live')).toBeHidden();
-    await expect(page.locator('#hero .hero-light')).toHaveAttribute('data-light', 'static');
     await expect(page.locator('.life-bar')).not.toHaveClass(/is-on/);
     await context.close();
 });
@@ -521,9 +520,9 @@ test('tắt JS: trang vẫn đọc và dùng đủ — 6 section, 4 bước có 
     expect(await page.locator('#processSteps > li h2').allTextContents()).toEqual(processSteps.map((s) => s.title));
     await expect(page.locator('#processSteps .life-fig')).toHaveCount(4);
     await expect(page.locator('#processSteps .life-fig').first()).toBeVisible();
-    // Tắt JS: ảnh trong <noscript> thay cho ảnh hoãn tải
-    await expect(page.locator('#processSteps .life-fig noscript img')).toHaveCount(4);
+    // Tắt JS: ảnh bước tĩnh có src thật + lazy, hiện đủ 4
     await expect(page.locator('#processSteps .life-fig img:visible')).toHaveCount(4);
+    await expect(page.locator('#processSteps .life-fig noscript')).toHaveCount(0);
     await expect(page.locator('#productPrice')).toHaveText('1.450.000₫');
     await expect(page.locator('#product .product-buy a.btn')).toBeVisible();
     await expect(page.locator('#use h2')).toHaveText('Ngày hai viên');
@@ -758,7 +757,8 @@ test('một hệ giao diện trên 7 trang (1280 + 390): cỡ/độ đậm h1 h2
                 allowed.pad.push(halfPad);
                 const bad = [];
                 const cs = (el) => getComputedStyle(el);
-                document.querySelectorAll('h1').forEach((el) => { if (cs(el).fontSize !== allowed.h1 || cs(el).fontWeight !== '700') bad.push(`h1 ${cs(el).fontSize}/${cs(el).fontWeight}`); });
+                // h1: Lora 600 trên mọi trang (vòng 4, chất "nhà làm lâu năm"), cỡ --fs-display
+                document.querySelectorAll('h1').forEach((el) => { if (cs(el).fontSize !== allowed.h1 || cs(el).fontWeight !== '600' || !/Lora/.test(cs(el).fontFamily)) bad.push(`h1 ${cs(el).fontSize}/${cs(el).fontWeight}/${cs(el).fontFamily}`); });
                 document.querySelectorAll('h2').forEach((el) => {
                     const named = el.matches('.footer-heading, .legal-article h2');
                     const ok = named ? allowed.h2Named.includes(cs(el).fontSize) : allowed.h2.includes(cs(el).fontSize) && cs(el).fontWeight === '600';
@@ -787,29 +787,108 @@ test('một hệ giao diện trên 7 trang (1280 + 390): cỡ/độ đậm h1 h2
 
 test('nguồn: 0 Three.js / WebGL, dependencies không đổi, màu hình vẽ + lớp sáng chỉ từ token', async () => {
     const read = (p) => fs.readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
-    for (const file of ['src/modules/light.js', 'src/modules/lifecycle.js', 'src/main.js', 'index.html', 'tuyen-dai-ly.html']) {
+    for (const file of ['src/modules/lifecycle.js', 'src/main.js', 'index.html', 'tuyen-dai-ly.html', 'cau-chuyen.html']) {
         expect(read(file), file).not.toMatch(/three|webgl/i);
     }
-    for (const file of ['src/modules/light.js', 'src/modules/lifecycle.js']) expect(read(file), file).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    for (const file of ['src/modules/lifecycle.js', 'src/site.js']) expect(read(file), file).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    // Nền dải lụa (canvas) + chùm đèn nón đã gỡ hẳn
+    expect(fs.existsSync(new URL('../../src/modules/light.js', import.meta.url))).toBe(false);
+    for (const file of ['index.html', 'tuyen-dai-ly.html', 'cau-chuyen.html', 'src/css/home.css', 'src/css/layout.css']) expect(read(file), file).not.toMatch(/hero-light|<canvas|beam-sway|conic-gradient/);
     // Hình vẽ SVG không viết mã màu: màu lấy từ class (token)
-    for (const file of ['index.html', 'tuyen-dai-ly.html']) expect(read(file), file).not.toMatch(/(fill|stroke|stop-color)="#/i);
+    for (const file of ['index.html', 'tuyen-dai-ly.html', 'cau-chuyen.html']) expect(read(file), file).not.toMatch(/(fill|stroke|stop-color)="#/i);
     const pkg = JSON.parse(read('package.json'));
     expect(pkg.dependencies ?? {}).toEqual({});
     expect(Object.keys(pkg.devDependencies).sort()).toEqual(['@playwright/test', '@testing-library/dom',
         '@vercel/analytics', '@vitest/coverage-v8', 'jsdom', 'terser', 'vite', 'vitest']);
 });
 
-test('hero: lớp sáng trang trí aria-hidden, không bắt chuột, đang chạy; nút hero bấm được', async ({ page }) => {
+test('hero (vòng 4): nền tĩnh aria-hidden không bắt chuột, 0 canvas / 0 vòng lặp, khung chỉ vàng kép, dấu niêm "Hơn 15 năm · Một sản phẩm", dòng thông tin, h1 Lora; nút bấm được', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    const layer = page.locator('#hero .hero-light');
-    await expect(layer).toHaveAttribute('aria-hidden', 'true');
-    expect(await layer.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
-    await expect(layer).toHaveAttribute('data-light', 'running');
-    const box = await page.locator('#hero a[href="#product"]').boundingBox();
-    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href'), [box.x + box.width / 2, box.y + box.height / 2]);
-    expect(hit).toBe('#product');
+    const bg = page.locator('#hero .hero-bg');
+    await expect(bg).toHaveAttribute('aria-hidden', 'true');
+    expect(await bg.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
+    await expect(page.locator('canvas, .hero-light')).toHaveCount(0);
+    // Không có hiệu ứng lặp vô hạn nào trên trang
+    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getComputedTiming?.().iterations === Infinity).length)).toBe(0);
+    // Khung chỉ vàng kép bao sân khấu (viền + đường trong)
+    const frame = await page.locator('#hero .hero-stage').evaluate((el) => { const c = getComputedStyle(el, '::before'); return { border: c.borderTopStyle, outline: c.outlineStyle, offset: c.outlineOffset }; });
+    expect(frame).toEqual({ border: 'solid', outline: 'solid', offset: '-7px' });
+    await expect(page.locator('#hero .hero-seal')).toHaveText(/Hơn\s+15 năm\s+Một sản phẩm/);
+    expect(await page.locator('#hero .hero-seal').evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('double');
+    await expect(page.locator('#hero .hero-facts')).toHaveText(/GMP-WHO\s*·\s*Nguồn gốc Tây Tạng\s*·\s*60 viên × 500mg/);
+    expect(await page.locator('#heroTitle').evaluate((h) => getComputedStyle(h).fontFamily)).toMatch(/Lora/);
+    // Menu: nút "Liên hệ hợp tác" là nút viền (không tranh nút vàng của hero)
+    expect(await page.locator('#navLinks .nav-cta').evaluate((a) => getComputedStyle(a).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+    for (const href of ['#product', '#partnership']) {
+        const box = await page.locator(`#hero a[href="${href}"]`).boundingBox();
+        const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href'), [box.x + box.width / 2, box.y + box.height / 2]);
+        expect(hit).toBe(href);
+    }
+    // Ảnh hộp nằm trọn trong vùng nhìn thấy của hero (không bị cắt)
+    const clip = await page.locator('#hero .hero-stage img').evaluate((img) => {
+        const r = img.getBoundingClientRect(); const h = img.closest('section').getBoundingClientRect();
+        const visH = Math.min(r.height, r.width * img.naturalHeight / img.naturalWidth);
+        return { top: r.bottom - visH, heroTop: h.top };
+    });
+    expect(clip.top).toBeGreaterThanOrEqual(clip.heroTop);
+});
+
+for (const path of ['/', '/tuyen-dai-ly.html', '/cau-chuyen.html']) {
+    test(`hero ${path}: ở 390 / 600 / 768 / 834 / 959 / 1280 chữ hero không giao phần ảnh nhìn thấy (C-2), không tràn ngang`, async ({ page }) => {
+        for (const w of [390, 600, 768, 834, 959, 1280]) {
+            await page.setViewportSize({ width: w, height: 900 });
+            await page.goto(path);
+            await page.waitForLoadState('networkidle');
+            await waitAnimations(page);
+            const r = await page.evaluate(() => {
+                const hero = document.querySelector('main > section.hero');
+                const img = hero.querySelector('.stage img');
+                const b = img.getBoundingClientRect();
+                const ratio = img.naturalHeight / img.naturalWidth;
+                // object-fit: contain, object-position: giữa ngang, đáy dọc → vùng ảnh nhìn thấy
+                const visH = Math.min(b.height, b.width * ratio);
+                const visW = visH / ratio;
+                const vis = { left: b.left + (b.width - visW) / 2, right: b.left + (b.width + visW) / 2, top: b.bottom - visH, bottom: b.bottom };
+                const seal = hero.querySelector('.hero-seal')?.getBoundingClientRect();
+                const texts = [...hero.querySelectorAll('.split-text > *')].map((el) => el.getBoundingClientRect());
+                const hit = (a, c) => a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1;
+                return { overlap: texts.some((t) => hit(t, vis) || (seal && hit(t, seal))), overflow: document.documentElement.scrollWidth - innerWidth };
+            });
+            expect(r.overlap, `${path} @${w}: chữ hero chạm ảnh`).toBe(false);
+            expect(r.overflow, `${path} @${w}`).toBeLessThanOrEqual(0);
+        }
+    });
+}
+
+test('JS chính bị chặn: vòng đời hiện đủ 4 bước có ảnh, không để khoảng tối trống lớn (N-9)', async ({ browser }) => {
+    for (const [w, h] of [[1280, 800], [390, 844]]) {
+        const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+        const page = await ctx.newPage();
+        await page.route(/fonts\.(googleapis|gstatic)\.com|\/_vercel\//, (route) => route.fulfill({ status: 200, body: '' }));
+        await page.route(/\/assets\/main-[^/]*\.js$|\/src\/main\.js$/, (route) => route.abort());
+        await page.goto('/');
+        await page.waitForLoadState('load');
+        await page.waitForTimeout(3000); // quá 2,5 giây chờ JS → ảnh tự hiện
+        await expect(page.locator('#process')).not.toHaveClass(/is-live/);
+        const imgs = page.locator('#processSteps .life-fig img');
+        await expect(imgs).toHaveCount(4);
+        for (let i = 0; i < 4; i += 1) {
+            await imgs.nth(i).scrollIntoViewIfNeeded();
+            await expect.poll(() => imgs.nth(i).evaluate((im) => im.complete && im.naturalWidth > 0), { timeout: 5000 }).toBe(true);
+            await expect(imgs.nth(i)).toBeVisible();
+        }
+        // Không khoảng trống: chiều cao vòng đời ≈ chiều cao nội dung (+ đệm), dư không quá 0,3 màn
+        const gap = await page.evaluate(() => {
+            const life = document.getElementById('process');
+            const inner = life.querySelector('.life-stage > .container').getBoundingClientRect().height;
+            const pad = parseFloat(getComputedStyle(life).paddingTop) + parseFloat(getComputedStyle(life).paddingBottom);
+            return life.getBoundingClientRect().height - inner - pad;
+        });
+        expect(gap, `${w}: khoảng trống ${Math.round(gap)}px`).toBeLessThanOrEqual(h * 0.3);
+        await ctx.close();
+    }
 });
 
 // ===================================
@@ -960,24 +1039,6 @@ test('trang Ngũ Hành đã bỏ: link cũ về trang chủ, không còn link n�
         await page.goto(path);
         await expect(page.locator('a[href*="ban-do-suc-khoe"]'), path).toHaveCount(0);
     }
-});
-
-test('CR-1 (d) hero khuất màn hoặc tab ẩn → vòng vẽ dừng (paused), quay lại thì chạy tiếp', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
-    const layer = page.locator('#hero .hero-light');
-    await expect(layer).toHaveAttribute('data-light', 'running');
-    await page.locator('#product').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-    await expect(layer).toHaveAttribute('data-light', 'paused');
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await expect(layer).toHaveAttribute('data-light', 'running');
-    // Tab ẩn
-    await page.evaluate(() => {
-        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
-        document.dispatchEvent(new Event('visibilitychange'));
-    });
-    await expect(layer).toHaveAttribute('data-light', 'paused');
 });
 
 test('CR-1 (e) mở "Chi tiết sản phẩm": không tràn ngang, không lỗi console', async ({ page }) => {
@@ -1349,35 +1410,30 @@ test('không còn tên / tuổi / nơi ở / kết quả sức khỏe của khá
 });
 
 // ===================================
-// MD-UI-03 — TRANG CÂU CHUYỆN: chữ chính trực + trang đọc dài (mục lục, khối đọc, ảnh, trích dẫn)
+// MD-UI-03 vòng 4 — TRANG CÂU CHUYỆN: bài đọc ngắn kiểu tâm sự (một cột, không chương / mục lục)
 // ===================================
-test('Câu chuyện: chữ chính trực (0 "100% … nguyên chất", 0 militaris / nuôi cấy, không gán Hà Giang làm khâu nào, 0 "chứ không phải")', async ({ page }) => {
+test('Câu chuyện: chữ chính trực + bố cục bài ngắn (0 "Chương", 0 mục lục, 1 câu trích, "Đọc khoảng 3 phút", câu "không phải thuốc")', async ({ page }) => {
     await page.goto('/cau-chuyen.html');
     const text = await page.locator('main').innerText();
     expect(text).not.toMatch(/100\s*%[^.]*nguyên chất/i);
-    expect(text).not.toMatch(/militaris|nuôi cấy|45 ngày/i);
+    expect(text).not.toMatch(/militaris|nuôi cấy|45 ngày|nhộng/i);
     expect(text).not.toMatch(/Hà Giang, nơi tôi đặt|nhà máy ở Hà Giang/i);
     expect(text).not.toMatch(/chứ không phải|tốt nhất|gần như toàn bộ dưỡng chất/i);
     expect(writingIssues(text)).toEqual([]);
-    // Giữ ý thực phẩm bảo vệ sức khỏe + câu trích nguyên tắc đúng một lần
-    expect(text).toContain('không phải là thuốc và không thay thế thuốc chữa bệnh');
+    expect(text).not.toMatch(/Chương\s+[IVX]+/);
+    await expect(page.locator('main .chapter, #storyToc, .story-toc')).toHaveCount(0);
+    expect(text).toContain('không phải thuốc, không thay thế thuốc chữa bệnh');
+    await expect(page.locator('main blockquote')).toHaveCount(1);
     expect(text.match(/mình có dám cho bố mẹ mình uống không/g) || []).toHaveLength(1);
-});
-
-test('Câu chuyện: đúng 5 chương có số + tiêu đề h2, mục lục đủ 5 chương trỏ đúng id, một khối trích dẫn Lora nghiêng viền vàng', async ({ page }) => {
-    await page.goto('/cau-chuyen.html');
-    const chapters = page.locator('main .chapter');
-    await expect(chapters).toHaveCount(5);
-    const ids = await chapters.evaluateAll((els) => els.map((el) => el.id));
-    for (const ch of await chapters.all()) {
-        await expect(ch.locator('.chapter-head .chapter-number')).toHaveCount(1);
-        await expect(ch.locator('.chapter-head h2')).toHaveCount(1);
-    }
-    const hrefs = await page.locator('#storyToc a').evaluateAll((as) => as.map((a) => a.getAttribute('href').slice(1)));
-    expect(hrefs).toEqual(ids);
-    const quote = page.locator('main blockquote');
-    await expect(quote).toHaveCount(1);
-    const q = await quote.evaluate((el) => {
+    await expect(page.locator('.story-hero .page-kicker')).toHaveText('Đọc khoảng 3 phút');
+    await expect(page.locator('h1')).toHaveText('Mười lăm năm làm một sản phẩm');
+    await expect(page.locator('#readingProgress')).toHaveCount(1);
+    // Đoạn ngắn: mỗi đoạn khoảng ≤ 70 chữ (đoạn dài nhất của bản Sponsor đang duyệt: 74 chữ → ngưỡng 75)
+    const paras = await page.locator('.story-col > p').allInnerTexts();
+    expect(paras.length).toBeGreaterThan(8);
+    for (const p of paras) expect(countWords(p), p.slice(0, 40)).toBeLessThanOrEqual(75);
+    // Câu trích Lora nghiêng, viền trái vàng
+    const q = await page.locator('main blockquote').evaluate((el) => {
         const p = getComputedStyle(el.querySelector('p'));
         const probe = document.createElement('div');
         probe.style.color = 'var(--gold-primary)';
@@ -1391,65 +1447,25 @@ test('Câu chuyện: đúng 5 chương có số + tiêu đề h2, mục lục đ
     expect(q.border).toBe(q.gold);
 });
 
-for (const [w, h] of [[1280, 800], [390, 844]]) {
-    test(`Câu chuyện ${w}: mục lục đánh dấu chương đang đọc khi cuộn (aria-current), bấm mục lục thì tiêu đề chương không bị menu che`, async ({ page }) => {
-        await page.setViewportSize({ width: w, height: h });
-        await page.goto('/cau-chuyen.html');
-        await page.waitForLoadState('networkidle');
-        const toc = page.locator('#storyToc');
-        await expect(toc).toBeVisible();
-        for (const n of [1, 3, 5]) {
-            await page.locator(`#chuong-${n}`).evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 120, behavior: 'instant' }));
-            await expect(page.locator('#storyToc a[aria-current]')).toHaveCount(1);
-            await expect(page.locator('#storyToc a[aria-current]')).toHaveAttribute('href', `#chuong-${n}`);
-        }
-        // Mục lục vẫn thấy được giữa trang (dính)
-        const box = await toc.boundingBox();
-        expect(box.y).toBeGreaterThanOrEqual(0);
-        expect(box.y).toBeLessThan(h / 2);
-        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-        await page.locator('#storyToc a[href="#chuong-4"]').click();
-        await expect(page.locator('#storyToc a[href="#chuong-4"]')).toHaveAttribute('aria-current', 'location');
-        await page.waitForFunction(() => Math.abs(document.getElementById('chuong-4').getBoundingClientRect().top) < 400);
-        await page.waitForTimeout(800);
-        const r = await page.evaluate(() => {
-            const head = document.querySelector('#chuong-4 h2').getBoundingClientRect();
-            const header = document.getElementById('siteHeader').getBoundingClientRect();
-            const toc = document.getElementById('storyToc').getBoundingClientRect();
-            const tocBar = toc.width > window.innerWidth * 0.8 ? toc.bottom : 0; // hàng mục lục ngang (màn hẹp)
-            return { headTop: head.top, cover: Math.max(header.bottom, tocBar) };
-        });
-        expect(r.headTop).toBeGreaterThanOrEqual(r.cover);
-    });
-}
-
-test('Câu chuyện: ảnh AI có đúng một nhãn "Ảnh mẫu", ảnh thật không nhãn; tối đa 3 ảnh trong chương, có chú thích', async ({ page }) => {
+test('Câu chuyện: ảnh đều là ảnh thật không nhãn, không lặp, ảnh trong bài có chú thích; 0 ảnh AI', async ({ page }) => {
     await page.goto('/cau-chuyen.html');
     const photos = await page.locator('main [data-photo]').evaluateAll((els) => els.map((el) => ({
-        kind: el.dataset.photo,
-        badges: el.querySelectorAll('.sample-badge').length,
-        src: el.querySelector('img').getAttribute('src'),
+        kind: el.dataset.photo, badges: el.querySelectorAll('.sample-badge').length, src: el.querySelector('img').getAttribute('src'),
     })));
-    expect(photos.length).toBeGreaterThan(0);
-    for (const p of photos) {
-        if (p.kind === 'mau') expect(p.badges, p.src).toBe(1);
-        else expect(p.badges, p.src).toBe(0);
-        if (/\/that-/.test(p.src)) expect(p.kind, p.src).toBe('that');
-        if (/vong-doi|vien-nang/.test(p.src)) expect(p.kind, p.src).toBe('mau');
-    }
-    expect(new Set(photos.map((p) => p.src)).size).toBe(photos.length); // không lặp ảnh trong trang
-    expect(await page.locator('.story-chapters img').count()).toBeLessThanOrEqual(3);
-    for (const fig of await page.locator('.story-chapters figure').all()) {
-        await expect(fig.locator('figcaption')).toHaveCount(1);
-    }
-    await expect(page.locator('.story-hero [data-photo="that"]')).toHaveCount(1);
+    expect(photos.map((p) => p.kind)).toEqual(['that', 'that']);
+    for (const p of photos) expect(p.badges, p.src).toBe(0);
+    expect(new Set(photos.map((p) => p.src)).size).toBe(photos.length);
+    await expect(page.locator('.story-hero img')).toHaveAttribute('src', /that-hop-mo-/);
+    await expect(page.locator('.story-col img')).toHaveAttribute('src', /that-lo-/);
+    await expect(page.locator('.story-col figure figcaption')).toHaveCount(1);
+    expect(await page.locator('main img').evaluateAll((im) => im.filter((i) => /vong-doi|vien-nang|that-tui-hop-lo/.test(i.getAttribute('src') || '')).length)).toBe(0);
 });
 
-test('Câu chuyện 1280: khối đọc 55–75 ký tự / dòng, chữ thân 18–20px, giãn dòng ~1.75, tương phản ≥ 4.5:1', async ({ page }) => {
+test('Câu chuyện 1280: khối đọc 55–70 ký tự / dòng, chữ thân 19–20px, giãn dòng ~1.75, tương phản ≥ 4.5:1', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/cau-chuyen.html');
     await page.waitForLoadState('networkidle');
-    const m = await page.locator('#chuong-2 > p').first().evaluate((p) => {
+    const m = await page.locator('.story-col > p').nth(1).evaluate((p) => {
         const cs = getComputedStyle(p);
         const ctx = document.createElement('canvas').getContext('2d');
         ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
@@ -1469,8 +1485,8 @@ test('Câu chuyện 1280: khối đọc 55–75 ký tự / dòng, chữ thân 18
         };
     });
     expect(m.chars).toBeGreaterThanOrEqual(55);
-    expect(m.chars).toBeLessThanOrEqual(75);
-    expect(m.size).toBeGreaterThanOrEqual(18);
+    expect(m.chars).toBeLessThanOrEqual(70);
+    expect(m.size).toBeGreaterThanOrEqual(19);
     expect(m.size).toBeLessThanOrEqual(20);
     expect(Math.abs(m.lh - 1.75)).toBeLessThanOrEqual(0.06);
     expect(m.contrast).toBeGreaterThanOrEqual(4.5);
@@ -1489,23 +1505,20 @@ test('Câu chuyện: không tràn ngang ở 390 / 768 / 1280; kết trang là kh
     await expect(cta.locator(`a[href="https://zalo.me/${CONTACT.zalo}"]`)).toHaveCount(1);
 });
 
-test('Câu chuyện: giảm chuyển động thì tiêu đề chương + trích dẫn hiện ngay; tắt JS vẫn đọc được, mục lục vẫn là link', async ({ browser }) => {
+test('Câu chuyện: tắt JS vẫn đọc đủ bài; giảm chuyển động không lỗi', async ({ browser }) => {
+    const noJs = await browser.newContext({ javaScriptEnabled: false });
+    const p2 = await noJs.newPage();
+    await p2.goto('/cau-chuyen.html');
+    expect((await p2.locator('.story-col > p').count())).toBeGreaterThan(8);
+    await expect(p2.locator('main blockquote')).toBeVisible();
+    await noJs.close();
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await ctx.newPage();
     await page.route(/fonts\.(googleapis|gstatic)\.com|\/_vercel\//, (route) => route.fulfill({ status: 200, body: '' }));
     await page.goto('/cau-chuyen.html');
-    await page.locator('#chuong-4').evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'instant' }));
-    for (const sel of ['#chuong-5 .chapter-head', '.story-quote']) {
-        expect(Number(await page.locator(sel).evaluate((el) => getComputedStyle(el).opacity)), sel).toBe(1);
-    }
+    await expect(page.locator('.story-quote')).toBeVisible();
+    expect(Number(await page.locator('.story-quote').evaluate((el) => getComputedStyle(el).opacity))).toBe(1);
     await ctx.close();
-    const noJs = await browser.newContext({ javaScriptEnabled: false });
-    const p2 = await noJs.newPage();
-    await p2.goto('/cau-chuyen.html');
-    await expect(p2.locator('main .chapter')).toHaveCount(5);
-    expect(Number(await p2.locator('#chuong-5 .chapter-head').evaluate((el) => getComputedStyle(el).opacity))).toBe(1);
-    await expect(p2.locator('#storyToc a[href="#chuong-3"]')).toHaveCount(1);
-    await noJs.close();
 });
 
 // ===================================
@@ -1518,7 +1531,7 @@ const fabScan = (page, fromSel, toSel) => page.evaluate(async ([fromSel, toSel])
     const from = fromSel ? Math.max(0, abs(fromSel, 'top') - window.innerHeight) : 0;
     const to = toSel ? abs(toSel, 'bottom') : document.documentElement.scrollHeight - window.innerHeight;
     const fab = document.querySelector('.fab');
-    const blocks = [...document.querySelectorAll('[data-fab-avoid]')].flatMap((r) => [...r.querySelectorAll('p, li, h1, h2, h3, blockquote, figcaption, dt, dd, summary')]);
+    const blocks = [...document.querySelectorAll('[data-fab-avoid]')].flatMap((r) => [...r.querySelectorAll('p, li, h1, h2, h3, blockquote, figcaption, dt, dd, summary, a.btn')]);
     const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
     let shown = 0;
     const bad = [];
@@ -1534,25 +1547,35 @@ const fabScan = (page, fromSel, toSel) => page.evaluate(async ([fromSel, toSel])
         const bottom = window.innerHeight - parseFloat(cs.bottom);
         const f = { left: right - fab.offsetWidth, top: bottom - fab.offsetHeight, right, bottom };
         const range = document.createRange();
-        for (const el of blocks) {
-            range.selectNodeContents(el);
-            const hit = [...range.getClientRects()].find((l) => l.width && l.right > f.left && l.left < f.right && l.bottom > f.top && l.top < f.bottom);
-            if (hit) { bad.push(`${Math.round(y)}: ${el.textContent.trim().slice(0, 40)}`); break; }
+        // So từng nút chữ (bỏ icon / watermark SVG)
+        outer: for (const el of blocks) {
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                if (!node.textContent.trim() || node.parentElement.closest('svg')) continue;
+                range.selectNodeContents(node);
+                const hit = [...range.getClientRects()].find((l) => l.width && l.right > f.left && l.left < f.right && l.bottom > f.top && l.top < f.bottom);
+                if (hit) { bad.push(`${Math.round(y)}: ${node.textContent.trim().slice(0, 40)}`); break outer; }
+            }
         }
     }
     return { shown, bad };
 }, [fromSel, toSel]);
 
 for (const [w, h] of [[390, 844], [414, 896]]) {
-    test(`nút nổi ${w}: trang Câu chuyện hiện nút ở mở đầu, không chạm chữ chương ở mọi nấc cuộn 60px`, async ({ page }) => {
+    test(`nút nổi ${w}: trang Câu chuyện không ẩn cả trang, không chạm chữ bài ở mọi nấc cuộn 60px; trang chủ (cảnh 5, Đại lý) cũng vậy`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: h });
         await page.goto('/cau-chuyen.html');
         await page.waitForLoadState('networkidle');
-        await expect(page.locator('.fab')).toBeVisible();
-        await expect(page.locator('.fab')).not.toHaveClass(/is-hidden/);
-        const r = await fabScan(page, null, '.story-chapters');
+        const r = await fabScan(page, null, '.story-article');
         expect(r.bad, r.bad.join('\n')).toEqual([]);
         expect(r.shown, 'nút có hiện ở các khoảng trống giữa chữ').toBeGreaterThan(3);
+        // N-8: trang chủ — câu dẫn + nút cảnh 5 và khối Đại lý
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        const a = await fabScan(page, '#product', '#product .split-text');
+        expect(a.bad, a.bad.join('\n')).toEqual([]);
+        const b = await fabScan(page, '#dealer', '#dealer');
+        expect(b.bad, b.bad.join('\n')).toEqual([]);
     });
 }
 
@@ -1568,13 +1591,12 @@ test('nút nổi 390: trang Đại lý (thẻ, các bước) và cảnh Sử d�
     expect(b.bad, b.bad.join('\n')).toEqual([]);
 });
 
-test('vòng 3: Lora chỉ ở câu trích Câu chuyện + tên sản phẩm; sprite mỗi trang chỉ có symbol được dùng; hero Câu chuyện là ảnh hộp mở, không dùng ảnh túi + hộp', async ({ page }) => {
-    await page.goto('/cau-chuyen.html');
-    const lora = await page.evaluate(() => [...document.querySelectorAll('main *')]
+test('vòng 3–4: Lora chỉ ở h1, câu trích Câu chuyện, tên sản phẩm, dấu niêm; sprite mỗi trang chỉ có symbol được dùng; không dùng ảnh túi + hộp ở trang Câu chuyện', async ({ page }) => {
+    const loraOf = () => page.evaluate(() => [...document.querySelectorAll('main *')]
         .filter((el) => /Lora/.test(getComputedStyle(el).fontFamily) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
-        .map((el) => (el.closest('.story-quote') ? 'trích dẫn' : `${el.tagName}.${el.className}`)));
-    expect([...new Set(lora)]).toEqual(['trích dẫn']);
-    await expect(page.locator('.story-hero img')).toHaveAttribute('src', /that-hop-mo-/);
+        .map((el) => (el.closest('h1') ? 'h1' : el.closest('.story-quote') ? 'trích dẫn' : el.closest('#productName') ? 'tên sản phẩm' : el.closest('.hero-seal') ? 'dấu niêm' : `${el.tagName}.${el.className}`)));
+    await page.goto('/cau-chuyen.html');
+    expect([...new Set(await loraOf())].sort()).toEqual(['h1', 'trích dẫn']);
     expect(await page.locator('main img').evaluateAll((im) => im.filter((i) => /that-tui-hop-lo/.test(i.getAttribute('src') || '')).length)).toBe(0);
     for (const path of ['/', '/tuyen-dai-ly.html']) {
         await page.goto(path);
@@ -1584,14 +1606,10 @@ test('vòng 3: Lora chỉ ở câu trích Câu chuyện + tên sản phẩm; spr
         });
         expect(r, `${path}: symbol thừa`).toEqual([]);
     }
-    // Lora trên trang chủ chỉ ở tên sản phẩm của tờ Chi tiết
     await page.goto('/');
     await page.locator('#product summary').click();
-    const homeLora = await page.evaluate(() => [...document.querySelectorAll('main *')]
-        .filter((el) => /Lora/.test(getComputedStyle(el).fontFamily) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
-        .map((el) => (el.closest('#productName') ? 'tên sản phẩm' : `${el.tagName}.${el.className}`)));
-    expect([...new Set(homeLora)]).toEqual(['tên sản phẩm']);
-    // Watermark con dấu GMP ≥ 120px (đo sau hiệu ứng "đặt xuống")
     await page.waitForTimeout(500);
+    expect([...new Set(await loraOf())].sort()).toEqual(['dấu niêm', 'h1', 'tên sản phẩm']);
+    // Watermark con dấu GMP ≥ 120px (đo sau hiệu ứng "đặt xuống")
     expect((await page.locator('.wm--seal').boundingBox()).height).toBeGreaterThanOrEqual(119.5);
 });

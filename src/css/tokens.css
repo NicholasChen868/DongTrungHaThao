@@ -36,6 +36,7 @@
   --fs-sm: 0.9375rem;   /* 15px — nhãn, chú thích */
   --fs-base: 1.0625rem; /* 17px — chữ thân, lên 18px từ 768px */
   --fs-md: 1.3125rem;   /* 21px — h3, dòng phụ */
+  --fs-read: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); /* 17 → 20px — chữ thân bài đọc dài (trang Câu chuyện) */
   --fs-xl: clamp(1.75rem, 1.35rem + 1.6vw, 2.25rem); /* giá, câu trích lớn */
   --fs-2xl: clamp(2.125rem, 1.5rem + 2.6vw, 3.25rem); /* h2 */
   --fs-display: clamp(2.75rem, 1.5rem + 5vw, 5.25rem); /* h1 */

@@ -68,9 +68,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="/images/that-hop-mo-800.webp" type="image/webp" fetchpriority="high"
     imagesrcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
-    imagesizes="(min-width: 1280px) 370px, (min-width: 960px) 28vw, 55vw" />
+    imagesizes="(min-width: 1280px) 350px, (min-width: 960px) 28vw, 52vw" />
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;1,400;1,500&display=swap" />
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;1,400;1,500&display=swap" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 
@@ -105,30 +105,30 @@
     <!-- Thanh tiến trình vòng đời: sợi sin đều, 6 nút = 6 cảnh (lifecycle.js dựng) -->
     <svg class="life-bar" aria-hidden="true" focusable="false"></svg>
 
-    <!-- HERO — ảnh thật hộp mở (tách nền) trên dải lụa + chùm đèn rọi xuống -->
+    <!-- HERO — hộp thật đặt trên bàn trưng bày: nền tĩnh (ánh sáng dịu, quầng đỏ thẫm, hoa văn chìm 4%),
+         khung chỉ vàng kép như tờ Chi tiết, dấu niêm "Hơn 15 năm · Một sản phẩm", dòng thông tin dưới nút. Không vòng lặp. -->
     <section class="hero scene-dark" id="hero" aria-labelledby="heroTitle" data-hide-fab>
-      <div class="hero-light" aria-hidden="true" data-light="static">
-        <canvas class="hero-light-canvas"></canvas>
-      </div>
+      <div class="hero-bg" aria-hidden="true"><svg class="hero-pattern" viewBox="0 0 600 600" focusable="false"><path d="M300 580C198 515 73 503 -11 441M300 580C199 484 63 435 -20 348M300 580C227 472 111 402 53 305M300 580C241 442 133 334 88 213M300 580C274 442 193 322 177 201M300 580C301 421 245 267 253 130M300 580C333 438 308 290 343 169M300 580C365 440 374 281 435 163M300 580C383 473 415 336 492 247M300 580C409 486 476 352 574 276M300 580C411 521 488 416 587 371M300 580C429 542 535 451 648 425M120 580A180 180 0 0 1 480 580M60 580A240 240 0 0 1 540 580" /></svg></div>
       <div class="container split">
         <div class="hero-media split-media">
-          <figure class="stage stage-photo" data-photo="that">
+          <figure class="stage stage-photo hero-stage" data-photo="that">
             <img src="/images/that-hop-mo-800.webp"
               srcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
-              sizes="(min-width: 1280px) 370px, (min-width: 960px) 28vw, 55vw" width="1144" height="1657" fetchpriority="high" decoding="async"
+              sizes="(min-width: 1280px) 350px, (min-width: 960px) 28vw, 52vw" width="1144" height="1657" fetchpriority="high" decoding="async"
               alt="Hộp Đông Trùng Hạ Thảo Maldala mở nắp, nắp ghi Cordyceps Sinensis, lọ thủy tinh mờ đặt trên lụa vàng" />
           </figure>
+          <p class="hero-seal"><span class="hero-seal-small">Hơn</span> <span class="hero-seal-big">15 năm</span> <span class="hero-seal-small">Một sản phẩm</span></p>
         </div>
         <div class="hero-copy split-text">
           <h1 id="heroTitle">
             <span class="hero-title-main">Đông Trùng Hạ Thảo</span>
             <span class="hero-title-brand">Maldala <span class="brand-accent">Duy Đức</span></span>
           </h1>
-          <p class="hero-lead">Mười lăm năm chỉ làm một sản phẩm.</p>
           <div class="btn-row">
             <a href="#partnership" class="btn btn-primary">Hợp tác cùng Maldala</a>
             <a href="#product" class="btn btn-secondary">Xem sản phẩm</a>
           </div>
+          <p class="hero-facts">GMP-WHO <span class="hero-facts-dot" aria-hidden="true">·</span> Nguồn gốc Tây Tạng <span class="hero-facts-dot" aria-hidden="true">·</span> 60 viên × 500mg</p>
         </div>
       </div>
     </section>
@@ -149,11 +149,8 @@
               <span class="step-num" aria-hidden="true">1</span>
               <h2>Chọn nguyên liệu</h2>
               <figure class="stage stage-photo life-fig" data-photo="mau">
-                <noscript><img src="/images/vong-doi-1-nguyen-lieu-1200.webp" srcset="/images/vong-doi-1-nguyen-lieu-640.webp 640w, /images/vong-doi-1-nguyen-lieu-1200.webp 1200w"
-                  sizes="(min-width: 960px) 600px, 90vw" width="1200" height="949" loading="lazy" decoding="async"
-                  alt="Đông Trùng Hạ Thảo Tây Tạng nguyên con, thân nâu vàng có đốt, thân nấm sẫm màu" /></noscript>
-                <img data-src="/images/vong-doi-1-nguyen-lieu-1200.webp" data-srcset="/images/vong-doi-1-nguyen-lieu-640.webp 640w, /images/vong-doi-1-nguyen-lieu-1200.webp 1200w"
-                  sizes="(min-width: 960px) 600px, 90vw" width="1200" height="949" loading="lazy" decoding="async"
+                <img src="/images/vong-doi-1-nguyen-lieu-1200.webp" srcset="/images/vong-doi-1-nguyen-lieu-640.webp 640w, /images/vong-doi-1-nguyen-lieu-1200.webp 1200w"
+                  sizes="(min-width: 960px) 720px, 84vw" width="1200" height="949" loading="lazy" decoding="async"
                   alt="Đông Trùng Hạ Thảo Tây Tạng nguyên con, thân nâu vàng có đốt, thân nấm sẫm màu" />
                 <span class="sample-badge">Ảnh mẫu</span>
               </figure>
@@ -162,11 +159,8 @@
               <span class="step-num" aria-hidden="true">2</span>
               <h2>Sơ chế, kiểm định</h2>
               <figure class="stage stage-photo life-fig" data-photo="mau">
-                <noscript><img src="/images/vong-doi-2-kiem-dinh-1200.webp" srcset="/images/vong-doi-2-kiem-dinh-640.webp 640w, /images/vong-doi-2-kiem-dinh-1200.webp 1200w"
-                  sizes="(min-width: 960px) 600px, 90vw" width="1200" height="939" loading="lazy" decoding="async"
-                  alt="Ba con Đông Trùng Hạ Thảo trên đĩa thủy tinh để kiểm định" /></noscript>
-                <img data-src="/images/vong-doi-2-kiem-dinh-1200.webp" data-srcset="/images/vong-doi-2-kiem-dinh-640.webp 640w, /images/vong-doi-2-kiem-dinh-1200.webp 1200w"
-                  sizes="(min-width: 960px) 600px, 90vw" width="1200" height="939" loading="lazy" decoding="async"
+                <img src="/images/vong-doi-2-kiem-dinh-1200.webp" srcset="/images/vong-doi-2-kiem-dinh-640.webp 640w, /images/vong-doi-2-kiem-dinh-1200.webp 1200w"
+                  sizes="(min-width: 960px) 720px, 84vw" width="1200" height="939" loading="lazy" decoding="async"
                   alt="Ba con Đông Trùng Hạ Thảo trên đĩa thủy tinh để kiểm định" />
                 <span class="sample-badge">Ảnh mẫu</span>
               </figure>
@@ -175,11 +169,8 @@
               <span class="step-num" aria-hidden="true">3</span>
               <h2>Sấy thăng hoa</h2>
               <figure class="stage stage-photo life-fig" data-photo="mau">
-                <noscript><img src="/images/vong-doi-3-say-thang-hoa-1200.webp" srcset="/images/vong-doi-3-say-thang-hoa-640.webp 640w, /images/vong-doi-3-say-thang-hoa-1200.webp 1200w"
-                  sizes="(min-width: 960px) 600px, 90vw" width="1200" height="786" loading="lazy" decoding="async"
-                  alt="Bột Đông Trùng Hạ Thảo sau sấy thăng hoa bên hai con nguyên con" /></noscript>
-                <img data-src="/images/vong-doi-3-say-thang-hoa-1200.webp" data-srcset="/images/vong-doi-3-say-thang-hoa-640.webp 640w, /images/vong-doi-3-say-thang-hoa-1200.webp 1200w"
-                  sizes="(min-width: 960px) 600px, 90vw" width="1200" height="786" loading="lazy" decoding="async"
+                <img src="/images/vong-doi-3-say-thang-hoa-1200.webp" srcset="/images/vong-doi-3-say-thang-hoa-640.webp 640w, /images/vong-doi-3-say-thang-hoa-1200.webp 1200w"
+                  sizes="(min-width: 960px) 720px, 84vw" width="1200" height="786" loading="lazy" decoding="async"
                   alt="Bột Đông Trùng Hạ Thảo sau sấy thăng hoa bên hai con nguyên con" />
                 <span class="sample-badge">Ảnh mẫu</span>
               </figure>
@@ -189,11 +180,8 @@
               <span class="life-num">500<span class="life-num-unit">mg</span></span>
               <h2>Đóng viên nang</h2>
               <figure class="stage stage-photo life-fig" data-photo="mau">
-                <noscript><img src="/images/vong-doi-4-dong-nang-1200.webp" srcset="/images/vong-doi-4-dong-nang-640.webp 220w, /images/vong-doi-4-dong-nang-1200.webp 413w"
-                  sizes="(min-width: 960px) 600px, 90vw" width="413" height="1200" loading="lazy" decoding="async"
-                  alt="Viên nang màu đồng mở nắp, thân đầy bột Đông Trùng Hạ Thảo" /></noscript>
-                <img data-src="/images/vong-doi-4-dong-nang-1200.webp" data-srcset="/images/vong-doi-4-dong-nang-640.webp 220w, /images/vong-doi-4-dong-nang-1200.webp 413w"
-                  sizes="(min-width: 960px) 600px, 90vw" width="413" height="1200" loading="lazy" decoding="async"
+                <img src="/images/vong-doi-4-dong-nang-1200.webp" srcset="/images/vong-doi-4-dong-nang-640.webp 220w, /images/vong-doi-4-dong-nang-1200.webp 413w"
+                  sizes="(min-width: 960px) 720px, 84vw" width="413" height="1200" loading="lazy" decoding="async"
                   alt="Viên nang màu đồng mở nắp, thân đầy bột Đông Trùng Hạ Thảo" />
                 <span class="sample-badge">Ảnh mẫu</span>
               </figure>
@@ -203,8 +191,8 @@
           </div>
           <!-- Sân khấu dính: 4 ảnh chồng nhau, lifecycle.js đổi ảnh theo tiến độ cuộn (chữ thay thế nằm ở danh sách bước).
                Ảnh 1 tải sau ảnh hero (lazy + fetchpriority thấp); ảnh 2–4 chỉ tải khi khách đã cuộn và cảnh trước đang hiện
-               (data-src → src). Ảnh của danh sách bước tĩnh (.life-fig) cũng để data-src: chỉ tải khi danh sách tĩnh thật sự hiện
-               (giảm chuyển động); tắt JS thì dùng ảnh trong <noscript>. -->
+               (data-src → src). Ảnh danh sách bước tĩnh (.life-fig) có src thật + lazy (JS lỗi vẫn hiện); cùng sizes với
+               sân khấu nên trình duyệt chọn đúng một file cho mỗi cảnh. -->
           <figure class="stage stage-photo life-live split-media" data-photo="mau">
             <img class="life-shot" src="/images/vong-doi-1-nguyen-lieu-1200.webp" fetchpriority="low" srcset="/images/vong-doi-1-nguyen-lieu-640.webp 640w, /images/vong-doi-1-nguyen-lieu-1200.webp 1200w"
                 sizes="(min-width: 960px) 720px, 84vw" width="1200" height="949" loading="lazy" decoding="async" data-shot="1" aria-hidden="true"
@@ -229,7 +217,7 @@
     <!-- CẢNH 5: THÀNH PHẨM — ảnh thật túi + hộp + lọ; giá + một nút; "Chi tiết sản phẩm" là tờ thông tin gập -->
     <section class="section scene-dark" id="product" aria-labelledby="productTitle">
       <div class="container split">
-        <div class="split-text">
+        <div class="split-text" data-fab-avoid>
           <h2 id="productTitle">Thành phẩm</h2>
           <p class="section-lead">100% Đông Trùng Hạ Thảo Tây Tạng nguyên&nbsp;con, đạt chuẩn&nbsp;GMP-WHO.</p>
           <div class="product-buy">
@@ -319,10 +307,10 @@
     </section>
 
     <!-- ĐẠI LÝ — cảnh sân khấu ngắn: một viên nang (ảnh mẫu) -->
-    <section class="section scene-dark" id="dealer" aria-labelledby="dealerTitle">
+    <section class="section scene-dark" id="dealer" aria-labelledby="dealerTitle" data-fab-avoid>
       <div class="container split">
         <div class="split-text">
-          <h2 id="dealerTitle">Tìm người đã dùng và tin sản phẩm</h2>
+          <h2 id="dealerTitle">Tìm người đã dùng, tin sản phẩm</h2>
           <div class="btn-row">
             <a href="#partnership" class="btn btn-primary">Liên hệ hợp tác</a>
             <a href="/tuyen-dai-ly.html" class="btn btn-secondary">Xem chương trình đại lý</a>
