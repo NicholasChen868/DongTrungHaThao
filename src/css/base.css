@@ -383,4 +383,9 @@ main:focus {
     transform: none;
     clip-path: none;
   }
+
+  /* Watermark của mục có icon: không dịch khi hover */
+  .wm {
+    transform: none !important;
+  }
 }

@@ -33,12 +33,28 @@ function renderCert(text) {
     box.replaceChildren(el('strong', 'cert-name', m[1]), el('span', 'cert-desc', m[2]));
 }
 
+// Số + đơn vị trong cùng một phần tử: số to, đơn vị nhỏ ngay cạnh (DESIGN.md). Chữ đọc liền: "60 viên/hộp".
+function renderFigure(id, num, unit, pre) {
+    const box = document.getElementById(id);
+    if (!box || num == null) return;
+    const parts = [];
+    if (pre) parts.push(el('span', 'spec-figure-pre', pre), document.createTextNode(' '));
+    parts.push(el('span', 'spec-figure-num', num));
+    if (unit) parts.push(...(unit.startsWith('°') ? [] : [document.createTextNode(' ')]), el('span', 'spec-figure-unit', unit));
+    box.replaceChildren(...parts);
+}
+
+const norm = (t) => cleanText(t).replace(/\s+/g, ' ').trim();
+
 export function renderProduct(product) {
     if (!product) return;
-    setText('productName', product.name);
+    // Tên sản phẩm trong HTML có "Duy Đức" tô màu thương hiệu: chỉ ghi đè khi chữ khác data
+    const nameEl = document.getElementById('productName');
+    if (nameEl && product.name && norm(nameEl.textContent) !== norm(product.name)) nameEl.textContent = cleanText(product.name);
     setText('productDesc', product.description);
-    setText('productCapsules', `${product.capsuleCount} ${product.capsuleUnit}`);
+    renderFigure('productCapsules', product.capsuleCount, product.capsuleUnit);
     setText('productUsage', product.usage);
+    renderFigure('productStorageLimit', product.storageLimit && product.storageLimit.replace(/°C$/, ''), '°C', 'dưới');
     setText('productStorage', product.storage);
     setText('productOrigin', product.origin);
     renderCert(product.certification);

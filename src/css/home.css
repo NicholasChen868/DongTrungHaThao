@@ -208,7 +208,7 @@
   margin: 0;
 }
 
-/* Số lớn của cảnh (5 ngày, 35 ngày, 500mg) — vai "số lớn" trong DESIGN.md */
+/* Số lớn của cảnh (hiện chỉ cảnh Đóng viên nang: 500mg) — vai "số lớn" trong DESIGN.md */
 .life-num {
   display: block;
   white-space: nowrap;
@@ -236,6 +236,11 @@
   order: -1;
 }
 
+/* Ảnh bước tĩnh hoãn tải: chưa gắn src thì không hiện (tắt JS → ảnh trong <noscript> thay chỗ) */
+.life-fig img[data-src] {
+  display: none;
+}
+
 @media (min-width: 720px) {
   .lifecycle:not(.is-live) .life-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -246,7 +251,7 @@
 /* ---------- Chế độ cuộn: sân khấu dính ----------
    Vật thể to (~55% bề ngang ở 1280, ~84% ở 390). Khối chữ của cảnh ở vị trí cố định cạnh vật thể
    (từ 960px: bên trái, cùng trục chữ cả trang, vật thể cột 6–12; nhỏ hơn: ngay dưới), không chồng lên vật thể. Thứ tự đọc trong khối:
-   nhãn nhỏ "Quy trình 45 ngày" → số + đơn vị (một khối: "35 ngày", "500mg") → tên cảnh → nút câu chuyện.
+   nhãn nhỏ "Quy trình sản xuất" → số + đơn vị (một khối, hiện chỉ "500mg") → tên cảnh → nút câu chuyện.
    Lớp: nền (wash, glow, hạt sau) → vật thể → hạt trước → chữ. */
 .lifecycle.is-live {
   height: 400svh;
@@ -346,7 +351,7 @@
   }
 }
 
-/* Đơn vị (ngày / mg) nhỏ hơn, dính ngay sau con số trong cùng một khối */
+/* Đơn vị (mg) nhỏ hơn, dính ngay sau con số trong cùng một khối */
 .life-num-unit {
   font-size: 0.5em;
   letter-spacing: 0;
@@ -391,7 +396,7 @@
   mix-blend-mode: overlay;
 }
 
-/* Ba lớp hạt: sau (nhỏ, chậm), giữa (trong #actor), trước (to, mờ, nhanh). Trôi theo cuộn (--life-p) */
+/* Hai lớp hạt: sau (nhỏ, chậm) và trước (to, mờ, nhanh). Trôi theo cuộn (--life-p) */
 .life-dust {
   display: none;
 }
@@ -423,18 +428,12 @@
   fill: var(--gold-light);
 }
 
-.life-dust--front .dust-dot {
-  filter: url(#f-soft);
-}
-
 @media (max-width: 959px) {
-  /* Khối chữ dưới vật thể: chừa lề phải cho cụm nút nổi Gọi / Zalo */
-  .lifecycle.is-live .life-copy {
+  /* Khối chữ dưới vật thể + tiêu đề mục Đại lý: chừa lề phải cho cụm nút nổi Gọi / Zalo.
+     (Tờ "Chi tiết sản phẩm" không cần: khi tờ đang mở trong màn, nút nổi tự ẩn nhờ data-hide-fab.) */
+  .lifecycle.is-live .life-copy,
+  #dealer .split-text > h2 {
     padding-right: 4.5rem;
-  }
-
-  .life-dust--front .dust-dot {
-    filter: none;
   }
 }
 
@@ -525,7 +524,10 @@
   color: var(--text-secondary);
 }
 
-/* "Chi tiết sản phẩm" — <details> gốc, đóng sẵn; một hàng trọn bề ngang dưới sân khấu */
+/* "Chi tiết sản phẩm" — <details> gốc, đóng sẵn; một hàng trọn bề ngang dưới sân khấu.
+   Mở ra là một TỜ THÔNG TIN như tờ đi kèm hộp: một khung viền chỉ vàng kép (gợi nắp hộp), nền đỏ thẫm rất tối
+   (lòng hộp), các mục chia bằng đường kẻ mảnh. Phân cấp: Thành phần (chính, to nhất) → Cách dùng → hàng thông số
+   (Quy cách / Bảo quản / Xuất xứ: số + đơn vị nổi). GMP-WHO là một con dấu tròn cạnh tên sản phẩm. */
 .product-details {
   grid-column: 1 / -1;
 }
@@ -561,8 +563,6 @@
 
 /* Mở ra: đặt xuống như tấm kính (một lần) */
 .product-details-body {
-  display: grid;
-  gap: var(--space-5);
   margin-top: var(--space-4);
 }
 
@@ -583,126 +583,356 @@
   }
 }
 
-.product-details-head {
+/* --- Khung tờ thông tin: chỉ vàng kép, bo ít --- */
+.leaflet {
+  --leaf-pad: var(--space-5);
+  --leaf-rule: color-mix(in srgb, var(--gold-primary) 28%, transparent);
   display: grid;
-  gap: var(--space-3);
-}
-
-/* Huy hiệu GMP-WHO: tên nổi + một dòng giải thích */
-.cert-badge {
-  display: grid;
-  gap: var(--space-1);
-  justify-self: start;
-  padding: var(--space-3) var(--space-4);
-  background: var(--gold-soft);
+  gap: 0;
+  padding: var(--leaf-pad);
+  background: color-mix(in srgb, var(--crimson) 16%, var(--bg-primary));
   border: 1px solid var(--border-gold);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
+  outline: 1px solid var(--leaf-rule);
+  outline-offset: -7px;
 }
 
-.cert-name {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  color: var(--gold-light);
+/* Ảnh thật nhỏ (lọ trong hộp): neo thị giác; màn hẹp ở trên cùng */
+.leaflet-photo {
+  justify-self: start;
+  width: 132px;
+  margin: 0 0 var(--space-5);
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
 }
 
-.cert-desc {
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
+.leaflet-photo img {
+  width: 100%;
+  aspect-ratio: 534 / 520;
+  object-fit: cover;
 }
 
-.spec-cards {
+/* Đầu tờ: tên sản phẩm serif như chữ trên nắp hộp + con dấu GMP */
+.leaflet-head {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  align-items: center;
 }
 
-.spec-card dd {
-  line-height: 1.55;
+.leaflet-name {
+  font-family: var(--font-quote);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-medium);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
 }
 
-.spec-card ul {
-  display: grid;
-  gap: var(--space-2);
-  list-style: none;
-  font-size: var(--fs-sm);
+.leaflet-name-line {
+  display: block;
+  color: var(--gold-light);
 }
 
-.spec-card li {
+/* Con dấu GMP-WHO: vòng tròn viền kép, khiên tích + "Đạt chuẩn GMP-WHO" trong vòng, một dòng giải thích bên cạnh */
+.cert-seal {
+  --seal: 7.25rem;
   position: relative;
-  padding-left: var(--space-4);
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--seal) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-4);
 }
 
-.spec-card li::before {
+.cert-seal::before {
   content: "";
-  position: absolute;
-  left: 0;
-  top: 0.65em;
-  width: 6px;
-  height: 6px;
-  background: var(--gold-primary);
+  grid-column: 1;
+  grid-row: 1;
+  width: var(--seal);
+  aspect-ratio: 1;
+  background: color-mix(in srgb, var(--gold-primary) 8%, transparent);
+  border: 3px double var(--gold-primary);
   border-radius: var(--radius-full);
 }
 
-.product-notes {
-  display: grid;
-  gap: var(--space-4);
+.cert-seal .cert-badge {
+  display: contents;
 }
 
-.product-desc {
+.cert-seal-icon {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  justify-self: center;
+  margin-top: 1.05rem;
+}
+
+.cert-seal .cert-name {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  max-width: 6.6em;
+  margin-top: 1.6rem;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  line-height: 1.25;
+  text-align: center;
+  color: var(--gold-light);
+}
+
+.cert-seal .cert-desc {
+  grid-column: 2;
+  grid-row: 1;
+  max-width: 17rem;
   font-size: var(--fs-sm);
-  line-height: 1.75;
+  line-height: 1.5;
   color: var(--text-secondary);
 }
 
-.product-tip {
-  font-family: var(--font-quote);
-  font-size: var(--fs-md);
-  font-style: italic;
-  line-height: var(--lh-quote);
+/* Watermark trong con dấu: khiên to, cắt trong vòng tròn */
+.wm--seal {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: -1;
+  justify-self: center;
+  align-self: center;
+  height: calc(var(--seal) * 0.86);
+  translate: 14% 16%;
+  clip-path: circle(42% at 36% 34%);
 }
 
-/* Từ 720px: 2 thẻ dài trọn hàng, 3 thẻ ngắn chung một hàng */
-@media (min-width: 720px) {
-  .spec-cards {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+/* --- Các mục: chia bằng đường kẻ mảnh, không hộp rời --- */
+.leaflet-specs {
+  display: grid;
+  margin-top: var(--space-5);
+  border-top: 3px double var(--border-gold);
+}
+
+.leaf-item {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--leaf-rule);
+}
+
+.leaf-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.leaf-item dd {
+  color: var(--text-secondary);
+}
+
+.leaf-item .spec-figure {
+  color: var(--gold-light);
+}
+
+.leaf-list {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.leaf-list li {
+  position: relative;
+  padding-left: var(--space-5);
+  line-height: 1.55;
+}
+
+/* Chấm đầu dòng: hình thoi nhỏ như hoa văn nắp hộp */
+.leaf-list li::before {
+  content: "";
+  position: absolute;
+  left: 0.2em;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--gold-primary);
+  transform: rotate(45deg);
+}
+
+.leaf-list li:first-child {
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.leaf-usage {
+  line-height: 1.6;
+}
+
+/* Hàng thông số: số + đơn vị nổi, một khối */
+.spec-figure {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--gold-light);
+}
+
+.spec-figure-pre,
+.spec-figure-unit {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0;
+  color: var(--text-secondary);
+}
+
+.spec-figure--text {
+  font-size: var(--fs-md);
+  line-height: 1.3;
+}
+
+.leaf-note {
+  margin-top: var(--space-1);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* Watermark theo bố cục từng mục */
+.leaf-item .wm {
+  --wm-size: max(120px, 70%);
+}
+
+.leaf-item .wm--tr {
+  top: 0;
+  bottom: auto;
+  translate: 24% -26%;
+}
+
+.leaf-item--main .wm {
+  --wm-size: max(170px, 92%);
+  translate: 8% 30%;
+}
+
+.leaf-item:hover .wm {
+  transform: translate(-6px, -6px);
+}
+
+.leaflet-desc {
+  padding-top: var(--space-5);
+  max-width: 46rem;
+  font-size: var(--fs-base);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* Màn hẹp (< 600px): mỗi thông số một hàng gọn, nhãn trái, số phải */
+@media (max-width: 599px) {
+  .leaf-item--stat {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--space-4);
+    padding-block: var(--space-4);
   }
 
-  .spec-card {
-    grid-column: span 2;
+  /* Bảo quản: số bên phải nhãn, câu ghi chú trải trọn hàng bên dưới */
+  .leaf-item--stat dd:not(.spec-figure) {
+    display: contents;
   }
 
-  .spec-card--wide {
+  .leaf-item--stat .spec-figure {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .leaf-item--stat .leaf-note {
     grid-column: 1 / -1;
   }
 }
 
+/* Từ 600px: hàng thông số 3 cột */
+@media (min-width: 600px) {
+  .leaflet-specs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .leaf-item--main,
+  .leaf-item--usage {
+    grid-column: 1 / -1;
+  }
+
+  .leaf-item--stat + .leaf-item--stat {
+    padding-left: var(--space-5);
+    border-left: 1px solid var(--leaf-rule);
+  }
+
+  .leaf-item--stat {
+    padding-right: var(--space-4);
+  }
+}
+
+/* Từ 768px: ảnh lọ cạnh tên sản phẩm; bên dưới các mục trải trọn bề ngang tờ */
+@media (min-width: 768px) {
+  .leaflet {
+    --leaf-pad: var(--space-6);
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: var(--space-6);
+  }
+
+  .leaflet-photo {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    width: 100%;
+    margin: 0;
+  }
+
+  .leaflet-head {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .leaflet-specs,
+  .leaflet-desc {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1100px) {
+  .leaflet-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* Từ 960px: Thành phần (7 cột) cạnh Cách dùng (5 cột); hàng thông số 3 cột */
 @media (min-width: 960px) {
-  .product-details-head {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    column-gap: var(--space-5);
-  }
-
-  .spec-cards {
+  .leaflet-specs {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
   }
 
-  .spec-card {
+  .leaf-item--main {
+    grid-column: 1 / span 7;
+    padding-right: var(--space-6);
+  }
+
+  .leaf-item--usage {
+    grid-column: 8 / span 5;
+    padding-left: var(--space-6);
+    border-left: 1px solid var(--leaf-rule);
+  }
+
+  .leaf-item--stat {
     grid-column: span 4;
   }
 
-  .spec-card--wide {
-    grid-column: span 6;
-  }
-
-  .product-notes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
-  }
-
-  .product-tip {
-    grid-column: 1 / -1;
+  .leaf-item--stat:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 

@@ -16,9 +16,9 @@ const createPage = (title, content) => `<!doctype html>
   <meta name="theme-color" content="#080505" />
   <link rel="icon" type="image/png" href="/images/icon-192.png" />
   <link rel="apple-touch-icon" href="/images/icon-192.png" />
-  <title>${title} — Maldala Duy Đức</title>
+  <title>${title} | Maldala Duy Đức</title>
   <meta name="description" content="${title} của Maldala Duy Đức." />
-  <meta property="og:title" content="${title} — Maldala Duy Đức" />
+  <meta property="og:title" content="${title} | Maldala Duy Đức" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="vi_VN" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -58,7 +58,7 @@ const createPage = (title, content) => `<!doctype html>
   <main id="main" tabindex="-1" class="legal">
     <article class="container container-narrow legal-article">
         <h1>${title}</h1>
-        <p class="policy-date">Ngày có hiệu lực: 28/02/2026 — Cập nhật gần nhất: 28/02/2026</p>
+        <p class="policy-date">Ngày có hiệu lực: 28/02/2026 · Cập nhật gần nhất: 28/02/2026</p>
 ${content}
     </article>
   </main>
@@ -137,9 +137,9 @@ const baoMatContent = `
         </ul>
 
         <h2>Điều 2. Dữ liệu cá nhân chúng tôi thu thập</h2>
-        <p><strong>2.1. Dữ liệu cá nhân cơ bản — bạn chủ động cung cấp</strong><br>
+        <p><strong>2.1. Dữ liệu cá nhân cơ bản (bạn chủ động cung cấp)</strong><br>
         Khi bạn gửi biểu mẫu liên hệ hợp tác trên Website: họ và tên, số điện thoại, địa chỉ email (nếu bạn cung cấp), loại hình hợp tác bạn quan tâm, nội dung tin nhắn, khu vực hoạt động (nếu bạn cung cấp).</p>
-        <p><strong>2.2. Dữ liệu kỹ thuật — thu thập tự động</strong><br>
+        <p><strong>2.2. Dữ liệu kỹ thuật (thu thập tự động)</strong><br>
         Địa chỉ IP, loại trình duyệt, hệ điều hành, thiết bị, thời gian truy cập, trang đã xem, thời gian trên trang, nguồn truy cập (referrer), dữ liệu cookie (xem Điều 6).</p>
         <div class="highlight-box">
             <p><strong>2.3. Dữ liệu chúng tôi KHÔNG thu thập</strong><br>
@@ -167,11 +167,11 @@ const baoMatContent = `
         <p>Chúng tôi <strong>KHÔNG</strong> bán, cho thuê, trao đổi dữ liệu cá nhân vì mục đích thương mại.</p>
         <p>Chia sẻ dữ liệu chỉ xảy ra khi:</p>
         <ul>
-            <li>Nhà cung cấp dịch vụ kỹ thuật (hosting, analytics, dịch vụ Web3Forms chuyển nội dung biểu mẫu liên hệ thành email gửi cho chúng tôi) — chỉ xử lý dữ liệu theo chỉ định của chúng tôi, website không tự lưu hồ sơ của bạn;</li>
+            <li>Nhà cung cấp dịch vụ kỹ thuật (hosting, analytics, dịch vụ Web3Forms chuyển nội dung biểu mẫu liên hệ thành email gửi cho chúng tôi): chỉ xử lý dữ liệu theo chỉ định của chúng tôi, website không tự lưu hồ sơ của bạn;</li>
             <li>Cơ quan nhà nước có thẩm quyền yêu cầu theo quy định pháp luật;</li>
             <li>Bạn đồng ý rõ ràng bằng văn bản hoặc hình thức tương đương.</li>
         </ul>
-        <p>Chuyển dữ liệu ra nước ngoài (nếu có — ví dụ: dịch vụ lưu trữ đám mây quốc tế) tuân thủ Điều 25, NĐ 13/2023/NĐ-CP: lập hồ sơ đánh giá tác động, bảo đảm bên nhận có biện pháp bảo vệ tương đương.</p>
+        <p>Chuyển dữ liệu ra nước ngoài (nếu có, ví dụ: dịch vụ lưu trữ đám mây quốc tế) tuân thủ Điều 25, NĐ 13/2023/NĐ-CP: lập hồ sơ đánh giá tác động, bảo đảm bên nhận có biện pháp bảo vệ tương đương.</p>
 
         <h2>Điều 6. Cookie và công nghệ theo dõi</h2>
         <p>Cookie phiên (session): duy trì truy cập, tự xóa khi đóng trình duyệt.<br>
@@ -192,16 +192,16 @@ const baoMatContent = `
         Sự cố vi phạm dữ liệu: thông báo Cục An ninh mạng (Bộ Công an) trong 72 giờ (Điều 23, NĐ 13/2023) và thông báo chủ thể dữ liệu bị ảnh hưởng.</p>
 
         <h2>Điều 10. Bảo vệ dữ liệu trẻ em</h2>
-        <p>Website không hướng đến trẻ em dưới 16 tuổi. Không chủ đích thu thập dữ liệu của trẻ em. Nếu phát hiện — xóa ngay. Trẻ em từ 7 đến dưới 16 tuổi: xử lý dữ liệu phải có đồng ý của cha mẹ hoặc người giám hộ (Điều 20, NĐ 13/2023).</p>
+        <p>Website không hướng đến trẻ em dưới 16 tuổi. Không chủ đích thu thập dữ liệu của trẻ em. Nếu phát hiện thì xóa ngay. Trẻ em từ 7 đến dưới 16 tuổi: xử lý dữ liệu phải có đồng ý của cha mẹ hoặc người giám hộ (Điều 20, NĐ 13/2023).</p>
 
         <h2>Điều 11. Thay đổi chính sách</h2>
         <p>Cập nhật được công bố tại trang này kèm ngày mới. Thay đổi trọng yếu ảnh hưởng đến quyền của bạn: thông báo rõ ràng trên Website trước khi có hiệu lực.</p>
 
         <h2>Điều 12. Liên hệ</h2>
         <p>Bộ phận phụ trách bảo vệ dữ liệu cá nhân:<br>
-        Maldala Duy Đức — Đang cập nhật thông tin đăng ký kinh doanh.<br>
+        Maldala Duy Đức (đang cập nhật thông tin đăng ký kinh doanh).<br>
         Điện thoại / Zalo: 0903.940.171<br>
-        Cơ quan tiếp nhận khiếu nại: Cục An ninh mạng và phòng, chống tội phạm sử dụng công nghệ cao, Bộ Công an — cơ quan chuyên trách bảo vệ dữ liệu cá nhân theo NĐ 13/2023/NĐ-CP.</p>
+        Cơ quan tiếp nhận khiếu nại: Cục An ninh mạng và phòng, chống tội phạm sử dụng công nghệ cao, Bộ Công an, cơ quan chuyên trách bảo vệ dữ liệu cá nhân theo NĐ 13/2023/NĐ-CP.</p>
 `;
 
 const doiTraContent = `
@@ -219,7 +219,7 @@ const doiTraContent = `
 
         <h2>Điều 2. Đổi trả giữa Nhà sản xuất và Đại lý</h2>
         <p><strong>2.1. Phạm vi áp dụng</strong><br>
-        Quan hệ giữa Maldala Duy Đức (bên giao đại lý) và Đại lý (bên đại lý) chịu sự điều chỉnh của hợp đồng đại lý thương mại. Theo Điều 168, Luật Thương mại 2005 — hợp đồng đại lý phải lập bằng văn bản hoặc hình thức có giá trị pháp lý tương đương.</p>
+        Quan hệ giữa Maldala Duy Đức (bên giao đại lý) và Đại lý (bên đại lý) chịu sự điều chỉnh của hợp đồng đại lý thương mại. Theo Điều 168, Luật Thương mại 2005, hợp đồng đại lý phải lập bằng văn bản hoặc hình thức có giá trị pháp lý tương đương.</p>
         <p><strong>2.2. Trường hợp Nhà sản xuất chịu trách nhiệm đổi trả</strong></p>
         <ul>
             <li>Sản phẩm bị hư hỏng do lỗi sản xuất (viên nang vỡ, bột bị ẩm, đổi màu bất thường);</li>
@@ -237,7 +237,7 @@ const doiTraContent = `
         Việc bán hàng đến người tiêu dùng cuối do Đại lý thực hiện. Theo Điều 169, Luật Thương mại 2005, bên đại lý nhân danh chính mình mua bán hàng hóa cho bên giao đại lý. Do đó, Đại lý là bên trực tiếp chịu trách nhiệm với người tiêu dùng về chính sách đổi trả bán lẻ.<br>
         Maldala Duy Đức (nhà sản xuất) cam kết chất lượng sản phẩm đến tay Đại lý. Đại lý cam kết chất lượng đến tay người tiêu dùng.</p>
         <p><strong>3.2. Khuyến nghị chính sách tối thiểu cho Đại lý</strong><br>
-        Thời hạn đổi trả: 7 ngày kể từ ngày người tiêu dùng nhận hàng. Điều kiện: sản phẩm còn nguyên seal, chưa mở nắp, còn nguyên bao bì. Hình thức: đổi sản phẩm hoặc hoàn tiền (tùy chính sách từng Đại lý). Đây là khuyến nghị — chính sách cụ thể do Đại lý tự quyết định và công bố.</p>
+        Thời hạn đổi trả: 7 ngày kể từ ngày người tiêu dùng nhận hàng. Điều kiện: sản phẩm còn nguyên seal, chưa mở nắp, còn nguyên bao bì. Hình thức: đổi sản phẩm hoặc hoàn tiền (tùy chính sách từng Đại lý). Đây là khuyến nghị; chính sách cụ thể do Đại lý tự quyết định và công bố.</p>
         <p><strong>3.3. Sản phẩm lỗi từ nhà sản xuất</strong><br>
         Nếu người tiêu dùng phát hiện lỗi sản xuất: liên hệ Đại lý nơi mua. Đại lý phối hợp Maldala Duy Đức xử lý. Người tiêu dùng cũng có thể liên hệ trực tiếp nhà sản xuất: 0903.940.171.</p>
 
@@ -250,7 +250,7 @@ const doiTraContent = `
         </ul>
 
         <h2>Điều 5. Cam kết chất lượng</h2>
-        <p>Sản phẩm đạt chuẩn GMP-WHO (Good Manufacturing Practice — tiêu chuẩn Tổ chức Y tế Thế giới về quy trình sản xuất). Mỗi mẻ có hồ sơ truy xuất nguồn gốc. Kiểm nghiệm chất lượng trước khi xuất xưởng.</p>
+        <p>Sản phẩm đạt chuẩn GMP-WHO (Good Manufacturing Practice: tiêu chuẩn Tổ chức Y tế Thế giới về quy trình sản xuất). Mỗi mẻ có hồ sơ truy xuất nguồn gốc. Kiểm nghiệm chất lượng trước khi xuất xưởng.</p>
         <div class="highlight-box">
             <p><strong>KHUYẾN CÁO BẮT BUỘC:</strong> "Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh." (Khoản 3, Điều 27, NĐ 15/2018/NĐ-CP)</p>
         </div>
@@ -258,7 +258,7 @@ const doiTraContent = `
         <h2>Điều 6. Giải quyết tranh chấp</h2>
         <p><strong>Giữa Nhà sản xuất và Đại lý:</strong> Theo hợp đồng đại lý và Luật Thương mại 2005. Ưu tiên thương lượng, hòa giải. Không đạt thỏa thuận: trọng tài thương mại hoặc Tòa án nhân dân có thẩm quyền.</p>
         <p><strong>Giữa Đại lý và Người tiêu dùng:</strong> Theo Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15. Người tiêu dùng có quyền khiếu nại đến cơ quan bảo vệ quyền lợi người tiêu dùng cấp tỉnh/thành phố. Maldala Duy Đức hỗ trợ Đại lý giải quyết nếu liên quan đến chất lượng sản phẩm.</p>
-        <p><strong>Vi phạm hành chính:</strong> Các hành vi vi phạm liên quan đến chất lượng hàng hóa, quyền lợi người tiêu dùng có thể bị xử phạt theo NĐ 98/2020/NĐ-CP (sửa đổi bởi NĐ 24/2025). Vi phạm về an toàn thực phẩm bị xử phạt theo NĐ 115/2018/NĐ-CP — mức phạt tối đa đến 7 lần giá trị hàng hóa vi phạm.</p>
+        <p><strong>Vi phạm hành chính:</strong> Các hành vi vi phạm liên quan đến chất lượng hàng hóa, quyền lợi người tiêu dùng có thể bị xử phạt theo NĐ 98/2020/NĐ-CP (sửa đổi bởi NĐ 24/2025). Vi phạm về an toàn thực phẩm bị xử phạt theo NĐ 115/2018/NĐ-CP, mức phạt tối đa đến 7 lần giá trị hàng hóa vi phạm.</p>
 `;
 
 const dieuKhoanContent = `
@@ -266,23 +266,23 @@ const dieuKhoanContent = `
         <p>Điều khoản này điều chỉnh việc truy cập và sử dụng website maldalladuyduc.com do Maldala Duy Đức vận hành (thông tin đăng ký kinh doanh đang cập nhật). Bằng việc truy cập Website, bạn đồng ý tuân thủ các điều khoản dưới đây.</p>
 
         <h2>Điều 1. Tính chất của Website</h2>
-        <p>Website là kênh thông tin chính thức của Maldala Duy Đức — nhà sản xuất và nhà phân phối Đông Trùng Hạ Thảo nguyên chất. Website cung cấp: thông tin sản phẩm, quy trình sản xuất, câu chuyện thương hiệu, chương trình hợp tác đại lý, biểu mẫu liên hệ. Website <strong>KHÔNG</strong> phải website bán hàng. Không thực hiện giao dịch mua bán trực tuyến. Việc mua bán do hệ thống Đại lý chính thức thực hiện.</p>
+        <p>Website là kênh thông tin chính thức của Maldala Duy Đức, nhà sản xuất và nhà phân phối Đông Trùng Hạ Thảo nguyên chất. Website cung cấp: thông tin sản phẩm, quy trình sản xuất, câu chuyện thương hiệu, chương trình hợp tác đại lý, biểu mẫu liên hệ. Website <strong>KHÔNG</strong> phải website bán hàng. Không thực hiện giao dịch mua bán trực tuyến. Việc mua bán do hệ thống Đại lý chính thức thực hiện.</p>
         <p>Theo NĐ 52/2013/NĐ-CP (sửa đổi bởi NĐ 85/2021), Website thuộc loại website thương mại điện tử bán hàng của thương nhân có chức năng giới thiệu sản phẩm. Thông tin bắt buộc công bố theo Điều 29, NĐ 52/2013: tên đầy đủ, địa chỉ, SĐT, email, MST, số ĐKKD.</p>
 
         <h2>Điều 2. Phân loại sản phẩm và giới hạn nội dung</h2>
-        <p><strong>Phân loại pháp lý:</strong> Sản phẩm Maldala Duy Đức là thực phẩm bảo vệ sức khỏe (TPBVSK) theo Khoản 1, Điều 3, NĐ 15/2018/NĐ-CP — sản phẩm dùng để bổ sung vào chế độ ăn uống nhằm duy trì, tăng cường, cải thiện các chức năng cơ thể, giảm nguy cơ mắc bệnh.</p>
+        <p><strong>Phân loại pháp lý:</strong> Sản phẩm Maldala Duy Đức là thực phẩm bảo vệ sức khỏe (TPBVSK) theo Khoản 1, Điều 3, NĐ 15/2018/NĐ-CP: sản phẩm dùng để bổ sung vào chế độ ăn uống nhằm duy trì, tăng cường, cải thiện các chức năng cơ thể, giảm nguy cơ mắc bệnh.</p>
         
         <div class="highlight-box">
-            <p><strong>KHUYẾN CÁO BẮT BUỘC:</strong> "Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh." — Hiển thị chữ rõ ràng, màu tương phản với màu nền, tại footer toàn site và mọi vị trí nhắc đến công dụng sản phẩm (Khoản 3a, Điều 27, NĐ 15/2018).</p>
+            <p><strong>KHUYẾN CÁO BẮT BUỘC:</strong> "Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh." Hiển thị chữ rõ ràng, màu tương phản với màu nền, tại footer toàn site và mọi vị trí nhắc đến công dụng sản phẩm (Khoản 3a, Điều 27, NĐ 15/2018).</p>
         </div>
 
         <p><strong>Giới hạn về nội dung quảng cáo (NĐ 15/2018 + Luật Quảng cáo 2012 + NĐ 181/2013)</strong><br>
         <strong>CẤM:</strong> Sử dụng hình ảnh, tên, thư tín của bác sĩ, dược sĩ, nhân viên y tế. Sử dụng thư cảm ơn của người bệnh. Quảng cáo gây hiểu nhầm sản phẩm là thuốc. Nội dung vượt quá công dụng đã công bố trong bản công bố sản phẩm.</p>
-        <p><strong>Về "Chia sẻ từ người dùng":</strong> Đây là trải nghiệm cá nhân, không phải quảng cáo sản phẩm. Kết quả có thể khác nhau tùy cơ địa và tình trạng sức khỏe. Nội dung quảng cáo phải phù hợp với công dụng đã công bố (Khoản 2, Điều 27, NĐ 15/2018). Lưu ý: nếu cách trình bày testimonials bị coi là quảng cáo → phải tuân thủ toàn bộ quy định quảng cáo TPBVSK.</p>
+        <p><strong>Về "Chia sẻ từ người dùng":</strong> Đây là trải nghiệm cá nhân, không phải quảng cáo sản phẩm. Kết quả có thể khác nhau tùy cơ địa và tình trạng sức khỏe. Nội dung quảng cáo phải phù hợp với công dụng đã công bố (Khoản 2, Điều 27, NĐ 15/2018). Lưu ý: nếu cách trình bày testimonials bị coi là quảng cáo thì phải tuân thủ toàn bộ quy định quảng cáo TPBVSK.</p>
         <p>Chúng tôi khuyến nghị tham khảo ý kiến bác sĩ trước khi sử dụng bất kỳ thực phẩm bảo vệ sức khỏe nào, đặc biệt nếu đang mang thai, cho con bú, điều trị bệnh, hoặc sử dụng thuốc.</p>
 
         <h2>Điều 3. Sở hữu trí tuệ</h2>
-        <p>Toàn bộ nội dung trên Website — văn bản, hình ảnh, logo, thiết kế, mã nguồn — là tài sản sở hữu trí tuệ của Maldala Duy Đức, được bảo hộ theo Luật Sở hữu trí tuệ số 50/2005/QH11 (sửa đổi 2009, 2019, 2022). Thương hiệu "Maldala Duy Đức", logo, và dấu hiệu nhận diện là nhãn hiệu đã đăng ký hoặc đang trong quá trình đăng ký bảo hộ. Sử dụng trái phép bị xử lý theo pháp luật SHTT và NĐ 98/2020/NĐ-CP. Cấm sao chép, phân phối, sửa đổi, tái xuất bản vì mục đích thương mại mà không có đồng ý bằng văn bản.</p>
+        <p>Toàn bộ nội dung trên Website (văn bản, hình ảnh, logo, thiết kế, mã nguồn) là tài sản sở hữu trí tuệ của Maldala Duy Đức, được bảo hộ theo Luật Sở hữu trí tuệ số 50/2005/QH11 (sửa đổi 2009, 2019, 2022). Thương hiệu "Maldala Duy Đức", logo, và dấu hiệu nhận diện là nhãn hiệu đã đăng ký hoặc đang trong quá trình đăng ký bảo hộ. Sử dụng trái phép bị xử lý theo pháp luật SHTT và NĐ 98/2020/NĐ-CP. Cấm sao chép, phân phối, sửa đổi, tái xuất bản vì mục đích thương mại mà không có đồng ý bằng văn bản.</p>
 
         <h2>Điều 4. Biểu mẫu liên hệ hợp tác</h2>
         <p>Biểu mẫu trên Website là hình thức giao dịch điện tử hợp lệ theo Luật Giao dịch điện tử số 20/2023/QH15. Thông tin gửi qua biểu mẫu có giá trị pháp lý tương đương hình thức liên hệ truyền thống. Bạn cam kết cung cấp thông tin chính xác, trung thực. Gửi biểu mẫu <strong>KHÔNG</strong> tạo thành hợp đồng hoặc cam kết hợp tác. Đây là yêu cầu tìm hiểu. Điều khoản hợp tác cụ thể được thỏa thuận bằng hợp đồng đại lý thương mại theo Điều 168, Luật Thương mại 2005. Thông tin bạn cung cấp được xử lý theo Chính sách bảo mật.</p>
@@ -302,13 +302,14 @@ const dieuKhoanContent = `
 
         <h2>Điều 9. Thông tin doanh nghiệp</h2>
         <p>Theo Điều 29, NĐ 52/2013/NĐ-CP (sửa đổi bởi NĐ 85/2021), công bố:<br>
-        Tên thương nhân: Maldala Duy Đức — SĐT: 0903.940.171<br>
+        Tên thương nhân: Maldala Duy Đức<br>
+        SĐT: 0903.940.171<br>
         Tên pháp lý, địa chỉ, email, mã số thuế, số ĐKKD, người đại diện pháp luật: Đang cập nhật thông tin đăng ký kinh doanh.<br>
         Ngành nghề chính: Sản xuất và phân phối thực phẩm bảo vệ sức khỏe.</p>
 `;
 
 const out = (file) => path.join(__dirname, file);
-fs.writeFileSync(out('chinh-sach-bao-mat.html'), createPage('Chính Sách Bảo Mật', baoMatContent));
-fs.writeFileSync(out('chinh-sach-doi-tra.html'), createPage('Chính Sách Đổi Trả', doiTraContent));
-fs.writeFileSync(out('dieu-khoan-su-dung.html'), createPage('Điều Khoản Sử Dụng', dieuKhoanContent));
+fs.writeFileSync(out('chinh-sach-bao-mat.html'), createPage('Chính sách bảo mật', baoMatContent));
+fs.writeFileSync(out('chinh-sach-doi-tra.html'), createPage('Chính sách đổi trả', doiTraContent));
+fs.writeFileSync(out('dieu-khoan-su-dung.html'), createPage('Điều khoản sử dụng', dieuKhoanContent));
 console.log('Đã sinh 3 trang pháp lý.');

@@ -41,6 +41,23 @@ export function washAt(t) {
     return smooth(0.92, 1.08, t) * (1 - smooth(1.92, 2.08, t)) + smooth(2.92, 3.08, t);
 }
 
+// Ảnh hoãn tải (data-src / data-srcset → src / srcset), gắn một lần
+export function loadDeferred(img) {
+    if (!img) return;
+    if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; }
+    if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+}
+
+// Ảnh sân khấu i (2…4) chỉ cần khi khách đã cuộn và cảnh trước nó đang hiện (tiến độ t ≥ i − 2)
+export function shotNeeded(i, t, scrolled) {
+    return i === 1 || (scrolled && t >= i - 2);
+}
+
+// Danh sách bước tĩnh (giảm chuyển động / vòng đời chưa chạy): gắn ảnh của từng bước
+function loadStaticFigs(life) {
+    life?.querySelectorAll('.life-fig img[data-src]').forEach(loadDeferred);
+}
+
 export function initLifecycle() {
     const life = document.getElementById('process');
     const product = document.getElementById('product');
@@ -48,11 +65,15 @@ export function initLifecycle() {
     const shots = [...(life?.querySelectorAll('.life-live .life-shot') || [])];
     const steps = [...(life?.querySelectorAll('.life-step') || [])];
     const bar = document.querySelector('.life-bar');
-    if (!life || !product || !use || shots.length !== 4 || steps.length !== 4) return;
+    if (!life || !product || !use || shots.length !== 4 || steps.length !== 4) {
+        loadStaticFigs(life);
+        return;
+    }
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduce) {
         life.dataset.mode = 'static';
+        loadStaticFigs(life);
         return;
     }
     life.classList.add('is-live');
@@ -111,8 +132,10 @@ export function initLifecycle() {
         const p = clamp((y + header - lifeTop) / run); // tiến độ cảnh 1–4
         const t = p * 4;
 
-        // Ảnh + nền + chữ của cảnh 1–4
+        // Ảnh + nền + chữ của cảnh 1–4 (ảnh 2–4 gắn src khi sắp cần)
+        const scrolled = y > 0;
         shots.forEach((img, k) => {
+            if (img.dataset.src && shotNeeded(k + 1, t, scrolled)) loadDeferred(img);
             const v = shotAt(k + 1, t);
             img.style.setProperty('--in', v.in.toFixed(3));
             img.style.setProperty('--out', v.out.toFixed(3));
@@ -140,7 +163,10 @@ export function initLifecycle() {
         if (y > a4) f = 4 / 5 + clamp((y - a4) / Math.max(1, a5 - a4)) / 5;
 
         if (bar) {
-            const on = lifeTop - header <= y + 1 && docTop(use) + use.offsetHeight >= mid;
+            // Tờ "Chi tiết sản phẩm" đang mở trong màn: sợi tạm ẩn để không chạm mép tờ
+            const sheet = product.querySelector('.product-details[open] .leaflet')?.getBoundingClientRect();
+            const sheetInView = !!sheet && sheet.top < vh && sheet.bottom > 0;
+            const on = lifeTop - header <= y + 1 && docTop(use) + use.offsetHeight >= mid && !sheetInView;
             bar.classList.toggle('is-on', on);
             bar.dataset.scene = String(scene);
             bar.dataset.progress = f.toFixed(3);
@@ -151,12 +177,6 @@ export function initLifecycle() {
             });
         }
     }
-
-    // Ảnh 2–4 của sân khấu dính chỉ tải khi vòng đời vào màn (màn đầu chỉ tải ảnh hero)
-    const loadShots = () => shots.forEach((img) => {
-        if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; }
-        if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
-    });
 
     // Chỉ chạy khi vòng đời (cảnh 1–6) có trong màn hình: mỗi lần cuộn một khung, không vòng lặp
     const visible = new Set();
@@ -169,17 +189,17 @@ export function initLifecycle() {
     if ('IntersectionObserver' in window) {
         const io = new IntersectionObserver((entries) => {
             entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
-            if (visible.has(life)) loadShots();
             if (!visible.size && bar) bar.classList.remove('is-on');
             schedule();
         });
         [life, product, use].forEach((el) => io.observe(el));
     } else {
         visible.add(life);
-        loadShots();
+        shots.forEach(loadDeferred);
     }
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', () => { buildBar(); schedule(); }, { passive: true });
+    product.querySelector('.product-details')?.addEventListener('toggle', schedule);
     buildBar();
     update();
 }

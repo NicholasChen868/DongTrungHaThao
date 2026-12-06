@@ -56,13 +56,15 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 
 **Cần Bố xác nhận thêm:**
 - [ ] Quy trình thật từ lúc nhập nguyên liệu Tây Tạng tới lúc đóng viên (mỗi bước bao lâu, làm ở đâu).
-- [ ] Nhà máy Hà Giang làm khâu nào (trang sản phẩm vẫn ghi "sản xuất tại nhà máy ở Hà Giang theo một quy trình khép kín").
+- [ ] Nhà máy Hà Giang làm khâu nào (MD-UI-03 đã bỏ câu "sản xuất tại nhà máy ở Hà Giang theo một quy trình khép kín" khỏi mô tả sản phẩm; Câu chuyện chỉ còn kể những chuyến lên Hà Giang).
 - [ ] "Xuất xứ" trên web đang ghi "Việt Nam", bao bì ghi "Tibetan Origin" / "Nguồn gốc Tây Tạng".
-- [ ] Web gọi nguyên liệu là "con nhộng"; đông trùng Tây Tạng ký sinh trên ấu trùng (sâu non) — có giữ chữ "nhộng" không.
+- [x] Chữ "con nhộng" / "ký sinh trên nhộng côn trùng" / "cao nhất" (sót từ loài militaris) đã bỏ khỏi mọi trang, meta, JSON-LD (MD-UI-03). Câu mẹo "Bẻ viên ra… dấu hiệu của hàng nguyên chất" đã bỏ (không có căn cứ).
 - [ ] Vỏ nang: web ghi "vỏ nang thực vật HPMC (không gelatin động vật)" — viên thật màu đồng nâu ánh kim, cần xác nhận chất liệu vỏ.
 - [ ] Ảnh `og-share.png` đang ghi sai tên thương hiệu (chưa sửa vòng này).
 - [ ] Trang Câu chuyện vẫn ghi "không pha bột phụ, không trộn tá dược, không dùng chất bảo quản" (lời Bố trong truyện gốc) — đối chiếu với bản tự công bố khi có.
-- [ ] Meta / og của trang Câu chuyện (tiêu đề chia sẻ, mô tả) chưa sửa trong MD-UI-03 vòng 1 vì là thẻ SEO (CLAUDE.md: hỏi trước).
+- [ ] **Sponsor duyệt phần SEO đã sửa trong MD-UI-03** (commit 2): `<title>`, meta description, og/twitter, JSON-LD của 7 trang, `manifest.json` — bỏ gạch dài, Viết Hoa Từng Chữ, "nguyên chất", "uy tín", "con nhộng", slug "maldalladuyduc" ở og:title / og:site_name / JSON-LD; gỡ `aggregateRating` 4.8/150 (Sponsor duyệt gỡ 06/12/2026). Giữ "maldalladuyduc" trong meta keywords (CLAUDE.md).
+- [ ] **Giấy tờ cần Bố đưa:** bản tự công bố sản phẩm (đối chiếu dòng Thành phần "100% bột … nguyên con", "Nguyên chất, không chất bảo quản…", vỏ nang HPMC); giấy chứng nhận GMP-WHO (web vẫn hiện, CLAUDE.md yêu cầu luôn hiện); xác nhận Bố là "nhà sản xuất" (đang ghi ở `<title>`, meta và 2 trang chính sách) hay chỉ phân phối.
+- [ ] Ảnh túi + hộp + lọ có chữ in trên hộp "… tăng cường sinh lực" (QC ghi nhận) — chờ Sponsor quyết đổi / cắt ảnh.
 - [ ] Ảnh hộp hero là ảnh thật được phục chế độ nét bằng AI, đã đối chiếu chữ với ảnh gốc; thay bằng ảnh chụp gốc độ phân giải cao khi có (`public/images/that-hop-mo-*.webp`).
 
 ---
@@ -88,12 +90,11 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
       bộ 2 (trang đại lý cũ): Bạc 10% · Vàng 15% · **Kim Cương 25%**, theo *đơn tích lũy* (mới, 10, 30).
       Cần thêm: trả hoa hồng / thanh toán thế nào (chuyển khoản cuối tuần? cuối tháng?).
       Chốt xong mới thêm lại bảng hạng vào `tuyen-dai-ly.html` (kèm câu "Thu nhập phụ thuộc nỗ lực, không đảm bảo").
-- [ ] **Ảnh thật** — mục Quy trình và mục Sản phẩm đang dùng ảnh mẫu (có nhãn "Ảnh mẫu"):
-      `images/process-cultivation-room.png` (bản nén `public/images/process-cultivation-room.webp`),
-      `public/images/golden-powder.png`. Có ảnh chụp thật nhà máy / bột viên nang thì thay vào `index.html`.
-- [ ] **Ảnh hero là ảnh AI** (anh Kha xác nhận 06/12/2026) — `product-cordyceps.png` đang làm ảnh chính mà
-      **chưa có nhãn "Ảnh mẫu"**. Gắn nhãn (vé ảnh MD-UI-03, hoặc sớm hơn trong MD-UI-02), rồi thay bằng ảnh chụp
-      lọ thật khi Bố gửi. Lưu ý: test e2e hiện khẳng định hero *không* có nhãn — phải đảo lại.
+- [ ] **Ảnh thật** — 4 cảnh quy trình, cảnh Sử dụng và ảnh viên nang ở mục Đại lý là ảnh AI (có nhãn "Ảnh mẫu",
+      `public/images/vong-doi-*`, `vien-nang-dong-*`). Có ảnh chụp thật nguyên liệu / bột / viên nang thì thay vào `index.html`.
+- [x] Ảnh cũ không dùng (44 file: avatars/, benefits/, customer1–6, cs_1–4, product-cordyceps.png, golden-*.png,
+      process-*.jpg/webp, story-lab.jpg, gift-box.png, …) đã xóa khỏi `public/images/` (MD-UI-03, Sponsor duyệt
+      06/12/2026). Vẫn còn trong lịch sử git nếu cần lấy lại. Thư mục `images/` ở gốc repo (không deploy) giữ nguyên.
 - [ ] **Ảnh hiện khi chia sẻ link (`og-share.png`) ghi sai tên thương hiệu** — trên ảnh là "Maldala Duy Đức" (thiếu
       chữ "l"); ảnh vuông 640×640. Làm lại khổ 1200×630, đúng "Maldala Duy Đức" (vé MD-UI-03).
 - [ ] **Điều khoản sử dụng, Điều 5** vẫn ghi "Một số khu vực Website yêu cầu tài khoản đăng nhập" — website không còn

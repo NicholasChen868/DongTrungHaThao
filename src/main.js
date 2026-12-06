@@ -85,7 +85,7 @@ function initPartnershipForm() {
   const form = document.getElementById('partnershipForm');
   if (!form) return;
 
-  const fallbackMsg = `Vui lòng gọi hoặc nhắn Zalo ${CONTACT.phoneDisplay}, chúng tôi phản hồi ngay.`;
+  const fallbackMsg = `Vui lòng gọi hoặc nhắn Zalo ${CONTACT.phoneDisplay} (Thứ 2 đến Thứ 7, 8:00–17:30).`;
 
   // Lỗi hiện ngay dưới ô (gắn bằng aria-describedby), tự xóa khi khách sửa
   const setError = (id, show) => {

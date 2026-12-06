@@ -550,7 +550,8 @@
 /* Ảnh trên sân khấu (.stage-photo): ảnh tách nền đặt trọn khung, bóng đổ mềm (ảnh đã mất bóng khi tách nền),
    nghiêng theo con trỏ (site.js, chỉ máy có chuột, ±4°). data-photo="that": ảnh thật, không nhãn;
    data-photo="mau": ảnh AI, một nhãn "Ảnh mẫu" ở góc phải dưới. */
-.stage-photo > img {
+.stage-photo > img,
+.stage-photo > noscript > img {
   position: absolute;
   inset: 4% 4% 10%;
   z-index: 1;
@@ -565,6 +566,9 @@
    THẺ — một kiểu cho thông số, hình thức hợp tác, quyền lợi
    =================================== */
 .card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   align-content: start;
   gap: var(--space-2);
@@ -573,6 +577,59 @@
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
+}
+
+/* ===================================
+   ICON + WATERMARK — một bộ icon nét (sprite <symbol> trong HTML, <use href="#i-…">).
+   Icon nhỏ: 26px, nét 1.6 (≈ 1.7px), vàng, đứng trên / cạnh nhãn. Watermark: cùng hình, cao ≈ 60% mục
+   (tối thiểu 120px), lệch ra ngoài góc và bị mục cắt (overflow: hidden), vàng 7%, nằm SAU chữ, không bắt chuột.
+   Hover mục: watermark dịch ≤ 6px (chỉ transform); giảm chuyển động thì đứng yên.
+   =================================== */
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.icon,
+.wm {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.6;
+  color: var(--gold-primary);
+}
+
+.wm {
+  --wm-size: max(120px, 60%);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  translate: 24% 26%;
+  width: auto;
+  height: var(--wm-size);
+  aspect-ratio: 1;
+  stroke-width: 1.1;
+  color: color-mix(in srgb, var(--gold-primary) 7%, transparent);
+  pointer-events: none;
+  transition: transform var(--transition-base);
+}
+
+.card:hover > .wm {
+  transform: translate(-6px, -6px);
+}
+
+.card-icon {
+  margin-bottom: var(--space-1);
 }
 
 .card-label {

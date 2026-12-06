@@ -30,9 +30,10 @@ For sample/AI images:
 ```
 
 ### Step 4: Không bao giờ thay ảnh thật bằng ảnh AI
-Đến 06/12/2026 website chưa có ảnh thật nào: `product-cordyceps.png` (ảnh hero) là **ảnh AI** (anh Kha xác nhận)
-nên phải gắn nhãn "Ảnh mẫu". Khi Bố gửi ảnh chụp lọ thật thì thay vào và gỡ nhãn.
-Ảnh thật thì không bao giờ được thay bằng ảnh AI.
+Ảnh thật hiện có: `that-hop-mo-*` (hộp mở), `that-tui-hop-lo-*` (túi + hộp + lọ), `that-lo-*` (cắt từ ảnh hộp mở:
+lọ trong hộp) — không gắn nhãn. Ảnh AI (`vong-doi-*`, `vien-nang-dong-*`) luôn có nhãn "Ảnh mẫu".
+Khi Bố gửi ảnh chụp thật thì thay ảnh AI tương ứng và gỡ nhãn. Ảnh thật thì không bao giờ được thay bằng ảnh AI.
+Mọi file trong `public/images/` phải được dùng ở đâu đó (test e2e kiểm); ảnh thôi dùng thì xóa (lịch sử git vẫn giữ).
 
 ### Step 5: Deploy
 Follow the /deploy workflow to push changes.
