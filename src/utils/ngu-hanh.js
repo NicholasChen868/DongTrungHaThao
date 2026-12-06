@@ -33,7 +33,7 @@ const DIA_CHI = [
 
 const ELEMENT_DATA = {
     Kim: {
-        icon: '🥇',
+        icon: '金',
         colorHex: '#C0C0C0',
         colorGradient: 'linear-gradient(135deg, #C0C0C0, #E8E8E8)',
         organ: 'Phổi & Đường hô hấp',
@@ -49,7 +49,7 @@ const ELEMENT_DATA = {
         emotionalKey: 'Người mệnh Kim mang vẻ ngoài cứng cỏi nhưng bên trong là trái tim ấm áp, luôn muốn bảo vệ người thân. Khi căng thẳng tích tụ ở vai và ngực, bạn cần được "thở" — thở thật sâu, thở thật chậm. Đông Trùng giúp bạn tìm lại nhịp thở bình yên đó.',
     },
     Thủy: {
-        icon: '💧',
+        icon: '水',
         colorHex: '#1E90FF',
         colorGradient: 'linear-gradient(135deg, #1E90FF, #00CED1)',
         organ: 'Thận & Hệ tiết niệu',
@@ -65,7 +65,7 @@ const ELEMENT_DATA = {
         emotionalKey: 'Người mệnh Thủy sâu lắng, nhạy cảm, giàu trực giác — bạn thường cảm nhận được điều người khác chưa nói. Nhưng khi thận yếu, nỗi lo âu len lỏi, cảm giác mất phương hướng ập đến. Đông Trùng giúp "neo" lại năng lượng, mang sự bình an từ bên trong.',
     },
     Mộc: {
-        icon: '🌿',
+        icon: '木',
         colorHex: '#228B22',
         colorGradient: 'linear-gradient(135deg, #228B22, #32CD32)',
         organ: 'Gan & Mắt',
@@ -81,7 +81,7 @@ const ELEMENT_DATA = {
         emotionalKey: 'Người mệnh Mộc như cây cổ thụ — sáng tạo, bao dung, luôn vươn lên. Nhưng khi gan nóng, sự bao dung biến thành cáu gắt, tầm nhìn xa trở nên mờ mịt. Đông Trùng giúp "hạ hỏa" nhẹ nhàng, trả lại sự bình tĩnh và cái nhìn rõ ràng cho bạn.',
     },
     Hỏa: {
-        icon: '🔥',
+        icon: '火',
         colorHex: '#FF4500',
         colorGradient: 'linear-gradient(135deg, #FF4500, #FF6347)',
         organ: 'Tim & Huyết áp',
@@ -97,7 +97,7 @@ const ELEMENT_DATA = {
         emotionalKey: 'Người mệnh Hỏa là ngọn lửa sưởi ấm mọi người xung quanh — nhiệt huyết, lạc quan, truyền cảm hứng. Nhưng khi tim mệt, ngọn lửa leo lắt, bạn thấy cô đơn giữa đám đông. Đông Trùng giúp nuôi dưỡng ngọn lửa đều đặn, không bùng cháy rồi tắt lịm.',
     },
     Thổ: {
-        icon: '🏔️',
+        icon: '土',
         colorHex: '#DAA520',
         colorGradient: 'linear-gradient(135deg, #DAA520, #B8860B)',
         organ: 'Dạ dày & Tỳ vị',

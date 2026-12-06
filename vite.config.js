@@ -12,10 +12,7 @@ export default defineConfig({
         rollupOptions: {
             input: {
                 main: resolve(__dirname, 'index.html'),
-                'ctv-dashboard': resolve(__dirname, 'ctv-dashboard.html'),
-                admin: resolve(__dirname, 'admin.html'),
                 'cau-chuyen': resolve(__dirname, 'cau-chuyen.html'),
-                'chia-se': resolve(__dirname, 'chia-se.html'),
                 'ban-do-suc-khoe': resolve(__dirname, 'ban-do-suc-khoe.html'),
                 'tuyen-dai-ly': resolve(__dirname, 'tuyen-dai-ly.html'),
                 '404': resolve(__dirname, '404.html'),
@@ -26,11 +23,7 @@ export default defineConfig({
             output: {
                 // Manual chunks for better caching
                 manualChunks: {
-                    // Supabase client — rarely changes, cache well
-                    supabase: ['@supabase/supabase-js'],
-                    // Swiper — large lib, separate chunk
-                    swiper: ['swiper'],
-                    // Vercel analytics
+                    // Vercel analytics — tách riêng, tải khi trình duyệt rảnh
                     analytics: ['@vercel/analytics'],
                 },
             },

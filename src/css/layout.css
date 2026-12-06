@@ -1,0 +1,311 @@
+/* ===================================
+   LAYOUT — header, menu, footer, nút nổi Gọi/Zalo
+   Cùng markup + cùng CSS trên mọi trang
+   =================================== */
+
+/* --- Header --- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition-base);
+}
+
+.site-header.is-scrolled {
+  border-bottom-color: var(--border);
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: var(--header-h);
+}
+
+.nav-logo {
+  font-size: 1.125rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-logo:hover {
+  color: var(--text-primary);
+}
+
+.nav-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-right: calc(var(--space-3) * -1);
+  background: none;
+  border: 0;
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.nav-toggle .icon-close,
+.nav-toggle[aria-expanded="true"] .icon-open {
+  display: none;
+}
+
+.nav-toggle[aria-expanded="true"] .icon-close {
+  display: block;
+}
+
+.nav-links {
+  display: none;
+  list-style: none;
+}
+
+.nav-links.is-open {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--gutter) var(--space-6);
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: var(--space-2);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.nav-link:hover,
+.nav-link[aria-current="page"] {
+  color: var(--text-primary);
+}
+
+.nav-link[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--gold-primary);
+  text-underline-offset: 0.45em;
+}
+
+.nav-links .nav-cta {
+  justify-content: center;
+  margin-top: var(--space-3);
+  color: var(--text-on-gold);
+  background: var(--gold-primary);
+  font-weight: var(--fw-semibold);
+}
+
+.nav-links .nav-cta:hover {
+  color: var(--text-on-gold);
+  background: var(--gold-light);
+}
+
+@media (min-width: 960px) {
+  .nav-toggle {
+    display: none;
+  }
+
+  .nav-links,
+  .nav-links.is-open {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .nav-link {
+    min-height: 44px;
+    padding-inline: var(--space-3);
+    font-size: var(--fs-sm);
+  }
+
+  .nav-links .nav-cta {
+    margin: 0 0 0 var(--space-3);
+    padding-inline: var(--space-5);
+  }
+}
+
+/* --- Footer --- */
+.site-footer {
+  padding-block: var(--space-8) var(--space-6);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  background: var(--bg-primary);
+  border-top: 1px solid var(--border);
+}
+
+.footer-grid {
+  display: grid;
+  gap: var(--space-7) var(--space-6);
+}
+
+.footer-logo {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.footer-logo:hover {
+  color: var(--text-primary);
+}
+
+.footer-tagline {
+  margin-bottom: var(--space-5);
+  font-family: var(--font-quote);
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.footer-contact a {
+  font-weight: var(--fw-semibold);
+}
+
+.footer-legal {
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+}
+
+.footer-heading {
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0;
+  color: var(--text-primary);
+}
+
+.footer-col ul {
+  list-style: none;
+}
+
+.footer-col a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.footer-col a:hover {
+  color: var(--gold-light);
+}
+
+.footer-bottom {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-7);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.footer-disclaimer {
+  color: var(--text-secondary);
+}
+
+@media (min-width: 768px) {
+  .footer-grid {
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+  }
+}
+
+/* --- Nút nổi liên hệ: một cụm Gọi + Zalo, bấm 1 lần là gọi/nhắn --- */
+.fab {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-fab);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: opacity var(--transition-base), transform var(--transition-base), visibility var(--transition-base);
+}
+
+.fab.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+}
+
+.fab-btn {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-base), background-color var(--transition-base);
+}
+
+.fab-btn:hover {
+  transform: translateY(-2px);
+}
+
+.fab-btn--call {
+  color: var(--text-on-gold);
+  background: var(--gold-primary);
+}
+
+.fab-btn--call:hover {
+  color: var(--text-on-gold);
+  background: var(--gold-light);
+}
+
+.fab-btn--zalo {
+  color: var(--text-primary);
+  background: var(--crimson);
+  border: 1px solid var(--border-gold);
+}
+
+.fab-btn--zalo:hover {
+  color: var(--text-primary);
+  background: var(--crimson-deep);
+}
+
+@media (min-width: 768px) {
+  .fab {
+    right: var(--space-6);
+    bottom: var(--space-6);
+  }
+
+  .fab-btn {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+/* Màn rộng: header dính trên cùng đã có nút "Liên hệ hợp tác" → không cần nút nổi
+   (và nút nổi sẽ đè lên mép phải nội dung). */
+@media (min-width: 960px) {
+  .fab {
+    display: none;
+  }
+}

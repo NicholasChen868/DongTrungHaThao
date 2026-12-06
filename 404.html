@@ -1,230 +1,102 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 — Trang Không Tìm Thấy</title>
-    <link rel="icon" type="image/svg+xml"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
-        rel="stylesheet">
-    <style>
-        *,
-        *::before,
-        *::after {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Be Vietnam Pro', sans-serif;
-            background: #050505;
-            color: #f5f0e8;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 40px 24px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        body::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(ellipse 50% 40% at center, rgba(212, 168, 83, 0.06) 0%, transparent 100%);
-        }
-
-        .error-content {
-            position: relative;
-            z-index: 1;
-            max-width: 500px;
-        }
-
-        .error-code {
-            font-size: 8rem;
-            font-weight: 800;
-            line-height: 1;
-            background: linear-gradient(135deg, #d4a853, #e8c97a, #d4a853);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 16px;
-            animation: pulse 3s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.7;
-            }
-        }
-
-        .error-icon {
-            font-size: 4rem;
-            margin-bottom: 20px;
-            animation: float 4s ease-in-out infinite;
-        }
-
-        @keyframes float {
-
-            0%,
-            100% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(-12px);
-            }
-        }
-
-        .error-title {
-            font-family: 'Lora', serif;
-            font-size: 1.8rem;
-            margin-bottom: 16px;
-            color: #e8c97a;
-        }
-
-        .error-desc {
-            color: #b0a596;
-            font-size: 1rem;
-            line-height: 1.7;
-            margin-bottom: 32px;
-        }
-
-        .error-actions {
-            display: flex;
-            gap: 16px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .btn-404 {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 14px 28px;
-            border-radius: 30px;
-            font-weight: 600;
-            font-size: 15px;
-            text-decoration: none;
-            transition: all 0.3s;
-            font-family: inherit;
-            cursor: pointer;
-            border: none;
-        }
-
-        .btn-primary-404 {
-            background: linear-gradient(135deg, #d4a853, #e8c97a);
-            color: #000;
-        }
-
-        .btn-primary-404:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(212, 168, 83, 0.3);
-        }
-
-        .btn-secondary-404 {
-            background: none;
-            border: 1px solid rgba(212, 168, 83, 0.2);
-            color: #b0a596;
-        }
-
-        .btn-secondary-404:hover {
-            border-color: #d4a853;
-            color: #e8c97a;
-        }
-
-        .error-links {
-            margin-top: 48px;
-            font-size: 13px;
-            color: #665e52;
-        }
-
-        .error-links a {
-            color: #d4a853;
-            text-decoration: none;
-            margin: 0 12px;
-        }
-
-        .error-links a:hover {
-            color: #e8c97a;
-        }
-
-        /* Floating particles */
-        .particle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            background: rgba(212, 168, 83, 0.3);
-            border-radius: 50%;
-            animation: drift linear infinite;
-        }
-
-        @keyframes drift {
-            from {
-                transform: translateY(100vh) rotate(0deg);
-                opacity: 0;
-            }
-
-            10% {
-                opacity: 1;
-            }
-
-            90% {
-                opacity: 1;
-            }
-
-            to {
-                transform: translateY(-20px) rotate(360deg);
-                opacity: 0;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080505" />
+  <link rel="icon" type="image/png" href="/images/icon-192.png" />
+  <link rel="apple-touch-icon" href="/images/icon-192.png" />
+  <title>404 — Trang Không Tìm Thấy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;1,400;1,500&display=swap" />
+  <link rel="stylesheet" href="/src/style.css" />
 </head>
 
 <body>
-    <div class="error-content">
-        <div class="error-icon">🍃</div>
-        <div class="error-code">404</div>
-        <h1 class="error-title">Trang này không tồn tại — nhưng chúng tôi thì có.</h1>
-        <p class="error-desc">
-            Bạn lạc đường rồi. Không sao — quay lại trang chủ, hoặc đọc câu chuyện của chúng tôi.
-        </p>
-        <div class="error-actions">
-            <a href="/" class="btn-404 btn-primary-404">🏠 Về trang chủ</a>
-            <a href="/cau-chuyen.html" class="btn-404 btn-secondary-404">Đọc câu chuyện</a>
-        </div>
-        <div class="error-links">
-            <a href="/chia-se.html">Người dùng chia sẻ</a>
-            <a href="/tuyen-dai-ly.html">Đại lý</a>
-            <a href="/#partnership">Liên hệ hợp tác</a>
-        </div>
-    </div>
+  <a href="#main" class="skip-link">Bỏ qua menu, đến nội dung chính</a>
 
-    <script>
-        // Create floating particles
-        for (let i = 0; i < 15; i++) {
-            const p = document.createElement('div');
-            p.className = 'particle';
-            p.style.left = Math.random() * 100 + '%';
-            p.style.animationDuration = (8 + Math.random() * 12) + 's';
-            p.style.animationDelay = Math.random() * 8 + 's';
-            p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
-            document.body.appendChild(p);
-        }
-    </script>
+  <header class="site-header" id="siteHeader">
+    <nav class="container nav" aria-label="Menu chính">
+      <a href="/" class="nav-logo">Maldalla <span class="brand-accent">Duy Đức</span></a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-controls="navLinks" aria-expanded="false"
+        aria-label="Mở menu">
+        <svg class="icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/#product" class="nav-link">Sản phẩm</a></li>
+        <li><a href="/#process" class="nav-link">Quy trình</a></li>
+        <li><a href="/cau-chuyen.html" class="nav-link">Câu chuyện</a></li>
+        <li><a href="/tuyen-dai-ly.html" class="nav-link">Đại lý</a></li>
+        <li><a href="/#partnership" class="nav-link nav-cta">Liên hệ hợp tác</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1" class="error-page">
+    <div class="container container-narrow">
+      <p class="error-code" aria-hidden="true">404</p>
+      <h1 class="page-title">Trang này không tồn tại — nhưng chúng tôi thì có.</h1>
+      <p class="page-lead">Bạn lạc đường rồi. Không sao — quay lại trang chủ, hoặc đọc câu chuyện của chúng tôi.</p>
+      <div class="btn-row">
+        <a href="/" class="btn btn-primary">Về trang chủ</a>
+        <a href="/cau-chuyen.html" class="btn btn-secondary">Đọc câu chuyện</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="footer-logo">Maldalla <span class="brand-accent">Duy Đức</span></a>
+          <p class="footer-tagline">Một sản phẩm. Một lời hứa. Một con đường.</p>
+          <p class="footer-contact">Điện thoại / Zalo: <a href="tel:0903940171">0903.940.171</a></p>
+          <p class="footer-legal">Đang cập nhật thông tin đăng ký kinh doanh.</p>
+        </div>
+        <nav class="footer-col" aria-label="Tìm hiểu">
+          <h2 class="footer-heading">Tìm hiểu</h2>
+          <ul>
+            <li><a href="/#product">Sản phẩm</a></li>
+            <li><a href="/#process">Quy trình sản xuất</a></li>
+            <li><a href="/cau-chuyen.html">Câu chuyện</a></li>
+            <li><a href="/ban-do-suc-khoe.html">Bản đồ sức khỏe</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Hợp tác">
+          <h2 class="footer-heading">Hợp tác</h2>
+          <ul>
+            <li><a href="/tuyen-dai-ly.html">Trở thành đại lý</a></li>
+            <li><a href="/#partnership">Liên hệ hợp tác</a></li>
+            <li><a href="https://zalo.me/0903940171" target="_blank" rel="noopener">Nhắn Zalo</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Pháp lý">
+          <h2 class="footer-heading">Pháp lý</h2>
+          <ul>
+            <li><a href="/chinh-sach-bao-mat.html">Chính sách bảo mật</a></li>
+            <li><a href="/chinh-sach-doi-tra.html">Chính sách đổi trả</a></li>
+            <li><a href="/dieu-khoan-su-dung.html">Điều khoản sử dụng</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-disclaimer">Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
+        <p>&copy; 2026 Maldalla Duy Đức. Tất cả quyền được bảo lưu.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/site.js"></script>
 </body>
 
 </html>

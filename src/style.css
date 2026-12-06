@@ -1,22 +1,11 @@
 /* ===================================
-   ĐÔNG TRÙNG HẠ THẢO — DESIGN SYSTEM
-   Tách từ monolith 78KB → 7 component files
-   Import order matters: base → layout → sections → components
+   MALDALLA DUY ĐỨC — HỆ THIẾT KẾ
+   Mọi trang HTML công khai nạp file này: <link rel="stylesheet" href="/src/style.css">
+   Thứ tự: tokens → base → layout (header/footer/nút nổi) → trang chủ → trang phụ
    =================================== */
 
+@import './css/tokens.css';
 @import './css/base.css';
-/* Variables, Reset, Buttons, Animations (449 lines) */
-@import './css/navbar.css';
-/* Header, Navigation, Mobile Menu (158 lines) */
-@import './css/hero.css';
-/* Hero Section (194 lines) */
-@import './css/sections.css';
-/* Benefits, Process, Product, Gallery, Testimonials, Stories, CTV (1211 lines) */
-@import './css/contact.css';
-/* Contact/Order Form, Footer, Toast (512 lines) */
-@import './css/responsive.css';
-/* Media Queries: Tablet + Mobile (745 lines) */
-@import './css/components.css';
-/* Returning Customer, CTA, Floating Buttons, Widgets (1003 lines) */
-@import './css/bottom-bar.css';
-/* Sticky CTA, FAB Widget, Nav links mobile (429 lines) */
+@import './css/layout.css';
+@import './css/home.css';
+@import './css/pages.css';

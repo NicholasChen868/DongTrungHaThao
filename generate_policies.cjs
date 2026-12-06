@@ -1,116 +1,131 @@
+// ===================================
+// SINH 3 TRANG PHÁP LÝ: chinh-sach-bao-mat, chinh-sach-doi-tra, dieu-khoan-su-dung
+// Chạy: node generate_policies.cjs  (ghi đè 3 file .html cạnh file này)
+// Header / footer / nút nổi phải GIỐNG HỆT các trang khác — sửa ở đây thì sửa cả trong HTML.
+// Khi có thông tin đăng ký kinh doanh thật: thay các câu "đang cập nhật" bên dưới rồi chạy lại.
+// ===================================
 const fs = require('fs');
+const path = require('path');
 
-const createPage = (title, content) => `<!DOCTYPE html>
+const createPage = (title, content) => `<!doctype html>
 <html lang="vi">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#080505" />
-    <title>${title} — Maldalla Duy Đức</title>
-    <meta name="description" content="${title} của Maldalla Duy Đức." />
-    <meta property="og:title" content="${title} — Maldalla Duy Đức" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="vi_VN" />
-    <link rel="icon" type="image/svg+xml"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
-        rel="stylesheet" />
-    <style>
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        :root {
-            --bg: #050505;
-            --bg-warm: #0c0a08;
-            --gold: #d4a853;
-            --gold-light: #e8c97a;
-            --text: #f5f0e8;
-            --text-sec: #b0a596;
-            --text-muted: #665e52;
-            --border: rgba(212, 168, 83, 0.12);
-        }
-        html { scroll-behavior: smooth; }
-        body {
-            font-family: 'Be Vietnam Pro', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.85;
-            font-size: 16px;
-        }
-        .s-nav {
-            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-            padding: 16px 32px;
-            display: flex; justify-content: space-between; align-items: center;
-            background: rgba(5, 5, 5, 0.92);
-            border-bottom: 1px solid var(--border);
-        }
-        .s-nav a { color: var(--text-sec); text-decoration: none; font-size: 14px; }
-        .s-nav a:hover { color: var(--gold-light); }
-        .s-nav .brand { font-weight: 700; color: var(--gold-light); font-size: 15px; letter-spacing: 0.5px; }
-
-        .policy-page {
-            max-width: 760px;
-            margin: 0 auto;
-            padding: 120px 24px 80px;
-        }
-        .policy-page h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; color: var(--gold-light); }
-        .policy-date { font-size: 13px; color: var(--text-muted); margin-bottom: 40px; }
-        .policy-page h2 {
-            font-size: 1.2rem; font-weight: 600; color: var(--gold);
-            margin: 36px 0 12px; padding-top: 20px; border-top: 1px solid var(--border);
-        }
-        .policy-page h2:first-of-type { border-top: none; padding-top: 0; }
-        .policy-page p { color: var(--text-sec); margin-bottom: 14px; }
-        .policy-page ul { color: var(--text-sec); padding-left: 20px; margin-bottom: 14px; }
-        .policy-page li { margin-bottom: 8px; }
-        .policy-page strong { color: var(--text); font-weight: 600; }
-        
-        .highlight-box {
-            background: rgba(212, 168, 83, 0.06);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px 24px;
-            margin: 24px 0;
-            color: var(--gold-light);
-        }
-        .highlight-box p { margin-bottom: 0; }
-
-        .s-footer {
-            text-align: center; padding: 28px; font-size: 13px; color: var(--text-muted);
-            border-top: 1px solid var(--border);
-        }
-        .s-footer a { color: var(--gold); text-decoration: none; }
-
-        @media (max-width: 600px) {
-            .s-nav { padding: 12px 16px; }
-            .policy-page h1 { font-size: 1.5rem; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080505" />
+  <link rel="icon" type="image/png" href="/images/icon-192.png" />
+  <link rel="apple-touch-icon" href="/images/icon-192.png" />
+  <title>${title} — Maldalla Duy Đức</title>
+  <meta name="description" content="${title} của Maldalla Duy Đức." />
+  <meta property="og:title" content="${title} — Maldalla Duy Đức" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;1,400;1,500&display=swap" />
+  <link rel="stylesheet" href="/src/style.css" />
 </head>
 
 <body>
-    <nav class="s-nav">
-        <a href="/">← Trang chủ</a>
-        <span class="brand">✨ Maldalla Duy Đức</span>
-        <a href="/index.html#partnership">Liên Hệ</a>
-    </nav>
+  <a href="#main" class="skip-link">Bỏ qua menu, đến nội dung chính</a>
 
-    <main class="policy-page">
+  <header class="site-header" id="siteHeader">
+    <nav class="container nav" aria-label="Menu chính">
+      <a href="/" class="nav-logo">Maldalla <span class="brand-accent">Duy Đức</span></a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-controls="navLinks" aria-expanded="false"
+        aria-label="Mở menu">
+        <svg class="icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/#product" class="nav-link">Sản phẩm</a></li>
+        <li><a href="/#process" class="nav-link">Quy trình</a></li>
+        <li><a href="/cau-chuyen.html" class="nav-link">Câu chuyện</a></li>
+        <li><a href="/tuyen-dai-ly.html" class="nav-link">Đại lý</a></li>
+        <li><a href="/#partnership" class="nav-link nav-cta">Liên hệ hợp tác</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1" class="legal">
+    <article class="container container-narrow legal-article">
         <h1>${title}</h1>
         <p class="policy-date">Ngày có hiệu lực: 28/02/2026 — Cập nhật gần nhất: 28/02/2026</p>
-        ${content}
-    </main>
+${content}
+    </article>
+  </main>
 
-    <footer class="s-footer">
-        <p>© 2026 <a href="/">Maldalla Duy Đức</a> — Đông Trùng Hạ Thảo Nguyên Chất</p>
-    </footer>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="footer-logo">Maldalla <span class="brand-accent">Duy Đức</span></a>
+          <p class="footer-tagline">Một sản phẩm. Một lời hứa. Một con đường.</p>
+          <p class="footer-contact">Điện thoại / Zalo: <a href="tel:0903940171">0903.940.171</a></p>
+          <p class="footer-legal">Đang cập nhật thông tin đăng ký kinh doanh.</p>
+        </div>
+        <nav class="footer-col" aria-label="Tìm hiểu">
+          <h2 class="footer-heading">Tìm hiểu</h2>
+          <ul>
+            <li><a href="/#product">Sản phẩm</a></li>
+            <li><a href="/#process">Quy trình sản xuất</a></li>
+            <li><a href="/cau-chuyen.html">Câu chuyện</a></li>
+            <li><a href="/ban-do-suc-khoe.html">Bản đồ sức khỏe</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Hợp tác">
+          <h2 class="footer-heading">Hợp tác</h2>
+          <ul>
+            <li><a href="/tuyen-dai-ly.html">Trở thành đại lý</a></li>
+            <li><a href="/#partnership">Liên hệ hợp tác</a></li>
+            <li><a href="https://zalo.me/0903940171" target="_blank" rel="noopener">Nhắn Zalo</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Pháp lý">
+          <h2 class="footer-heading">Pháp lý</h2>
+          <ul>
+            <li><a href="/chinh-sach-bao-mat.html">Chính sách bảo mật</a></li>
+            <li><a href="/chinh-sach-doi-tra.html">Chính sách đổi trả</a></li>
+            <li><a href="/dieu-khoan-su-dung.html">Điều khoản sử dụng</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-disclaimer">Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
+        <p>&copy; 2026 Maldalla Duy Đức. Tất cả quyền được bảo lưu.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="fab" role="group" aria-label="Liên hệ nhanh">
+    <a class="fab-btn fab-btn--zalo" id="cwZalo" href="https://zalo.me/0903940171" target="_blank" rel="noopener"
+      aria-label="Nhắn Zalo 0903.940.171">Zalo</a>
+    <a class="fab-btn fab-btn--call" id="cwCall" href="tel:0903940171" aria-label="Gọi 0903.940.171">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path
+            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
+    </a>
+  </div>
+
+  <script type="module" src="/src/site.js"></script>
 </body>
-</html>`;
+
+</html>
+`;
 
 const baoMatContent = `
         <h2>Giới thiệu</h2>
-        <p>Chính sách bảo mật này mô tả cách thức Công ty [Tên pháp lý đầy đủ theo ĐKKD], Mã số thuế: [MST], Giấy chứng nhận ĐKKD số: [Số ĐKKD], do [Cơ quan cấp] cấp ngày [Ngày cấp], trụ sở tại [Địa chỉ đầy đủ] (sau đây gọi là "Chúng tôi" hoặc "Maldalla Duy Đức") thu thập, sử dụng, lưu trữ, chia sẻ và bảo vệ dữ liệu cá nhân của bạn khi bạn truy cập website maldalladuyduc.com (sau đây gọi là "Website").</p>
+        <p>Chính sách bảo mật này mô tả cách thức Maldalla Duy Đức (sau đây gọi là "Chúng tôi"; thông tin đăng ký kinh doanh đang cập nhật) thu thập, sử dụng, lưu trữ, chia sẻ và bảo vệ dữ liệu cá nhân của bạn khi bạn truy cập website maldalladuyduc.com (sau đây gọi là "Website").</p>
         <p>Chính sách này tuân thủ Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân, Luật An ninh mạng số 24/2018/QH14, Luật Giao dịch điện tử số 20/2023/QH15, và các quy định pháp luật hiện hành.</p>
         <p>Bằng việc truy cập Website và/hoặc gửi thông tin qua các biểu mẫu trên Website, bạn xác nhận đã đọc, hiểu và đồng ý với Chính sách bảo mật này. Sự đồng ý này đáp ứng yêu cầu tại Điều 11, Nghị định 13/2023/NĐ-CP.</p>
         
@@ -153,7 +168,7 @@ const baoMatContent = `
         <p>Chúng tôi <strong>KHÔNG</strong> bán, cho thuê, trao đổi dữ liệu cá nhân vì mục đích thương mại.</p>
         <p>Chia sẻ dữ liệu chỉ xảy ra khi:</p>
         <ul>
-            <li>Nhà cung cấp dịch vụ kỹ thuật (hosting, analytics) — trên cơ sở hợp đồng bảo mật, chỉ xử lý dữ liệu theo chỉ định của chúng tôi;</li>
+            <li>Nhà cung cấp dịch vụ kỹ thuật (hosting, analytics, dịch vụ Web3Forms chuyển nội dung biểu mẫu liên hệ thành email gửi cho chúng tôi) — chỉ xử lý dữ liệu theo chỉ định của chúng tôi, website không tự lưu hồ sơ của bạn;</li>
             <li>Cơ quan nhà nước có thẩm quyền yêu cầu theo quy định pháp luật;</li>
             <li>Bạn đồng ý rõ ràng bằng văn bản hoặc hình thức tương đương.</li>
         </ul>
@@ -185,8 +200,8 @@ const baoMatContent = `
 
         <h2>Điều 12. Liên hệ</h2>
         <p>Bộ phận phụ trách bảo vệ dữ liệu cá nhân:<br>
-        Công ty: [Tên pháp lý đầy đủ] — Địa chỉ: [Địa chỉ trụ sở]<br>
-        Điện thoại: 0903.940.171 — Email: [email bảo mật]<br>
+        Maldalla Duy Đức — Đang cập nhật thông tin đăng ký kinh doanh.<br>
+        Điện thoại / Zalo: 0903.940.171<br>
         Cơ quan tiếp nhận khiếu nại: Cục An ninh mạng và phòng, chống tội phạm sử dụng công nghệ cao, Bộ Công an — cơ quan chuyên trách bảo vệ dữ liệu cá nhân theo NĐ 13/2023/NĐ-CP.</p>
 `;
 
@@ -249,7 +264,7 @@ const doiTraContent = `
 
 const dieuKhoanContent = `
         <h2>Giới thiệu</h2>
-        <p>Điều khoản này điều chỉnh việc truy cập và sử dụng website maldalladuyduc.com do Công ty [Tên pháp lý], MST: [MST], trụ sở tại [Địa chỉ] vận hành. Bằng việc truy cập Website, bạn đồng ý tuân thủ các điều khoản dưới đây.</p>
+        <p>Điều khoản này điều chỉnh việc truy cập và sử dụng website maldalladuyduc.com do Maldalla Duy Đức vận hành (thông tin đăng ký kinh doanh đang cập nhật). Bằng việc truy cập Website, bạn đồng ý tuân thủ các điều khoản dưới đây.</p>
 
         <h2>Điều 1. Tính chất của Website</h2>
         <p>Website là kênh thông tin chính thức của Maldalla Duy Đức — nhà sản xuất và nhà phân phối Đông Trùng Hạ Thảo nguyên chất. Website cung cấp: thông tin sản phẩm, quy trình sản xuất, câu chuyện thương hiệu, chương trình hợp tác đại lý, biểu mẫu liên hệ. Website <strong>KHÔNG</strong> phải website bán hàng. Không thực hiện giao dịch mua bán trực tuyến. Việc mua bán do hệ thống Đại lý chính thức thực hiện.</p>
@@ -288,13 +303,13 @@ const dieuKhoanContent = `
 
         <h2>Điều 9. Thông tin doanh nghiệp</h2>
         <p>Theo Điều 29, NĐ 52/2013/NĐ-CP (sửa đổi bởi NĐ 85/2021), công bố:<br>
-        Tên thương nhân: [Tên pháp lý đầy đủ] — Địa chỉ: [Địa chỉ]<br>
-        SĐT: 0903.940.171 — Email: [email] — MST: [MST]<br>
-        ĐKKD: [Số ĐKKD] — Do [Cơ quan] cấp ngày [Ngày]<br>
-        Người đại diện pháp luật: [Tên]<br>
+        Tên thương nhân: Maldalla Duy Đức — SĐT: 0903.940.171<br>
+        Tên pháp lý, địa chỉ, email, mã số thuế, số ĐKKD, người đại diện pháp luật: Đang cập nhật thông tin đăng ký kinh doanh.<br>
         Ngành nghề chính: Sản xuất và phân phối thực phẩm bảo vệ sức khỏe.</p>
 `;
 
-fs.writeFileSync('/Volumes/Personal/DongTrungHaThao/chinh-sach-bao-mat.html', createPage('Chính Sách Bảo Mật', baoMatContent));
-fs.writeFileSync('/Volumes/Personal/DongTrungHaThao/chinh-sach-doi-tra.html', createPage('Chính Sách Đổi Trả', doiTraContent));
-fs.writeFileSync('/Volumes/Personal/DongTrungHaThao/dieu-khoan-su-dung.html', createPage('Điều Khoản Sử Dụng', dieuKhoanContent));
+const out = (file) => path.join(__dirname, file);
+fs.writeFileSync(out('chinh-sach-bao-mat.html'), createPage('Chính Sách Bảo Mật', baoMatContent));
+fs.writeFileSync(out('chinh-sach-doi-tra.html'), createPage('Chính Sách Đổi Trả', doiTraContent));
+fs.writeFileSync(out('dieu-khoan-su-dung.html'), createPage('Điều Khoản Sử Dụng', dieuKhoanContent));
+console.log('Đã sinh 3 trang pháp lý.');

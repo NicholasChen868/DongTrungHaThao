@@ -1,11 +1,11 @@
 {
     "name": "Đông Trùng Hạ Thảo — Maldalla Duy Đức",
     "short_name": "ĐTHT Maldalla",
-    "description": "Viên nang Đông Trùng Hạ Thảo nguyên chất 100% — Quy trình GMP-WHO. Đặt hàng, tra cứu đơn, tham gia CTV.",
+    "description": "Maldalla Duy Đức — Nhà sản xuất & phân phối Đông Trùng Hạ Thảo nguyên chất. 15 năm uy tín. Kêu gọi hợp tác, mở rộng mạng lưới đại lý toàn quốc.",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#050505",
-    "theme_color": "#ffffff",
+    "theme_color": "#080505",
     "orientation": "portrait-primary",
     "lang": "vi",
     "icons": [

@@ -4,7 +4,7 @@
             "staticDistDir": "./dist",
             "url": [
                 "http://localhost/index.html",
-                "http://localhost/tuyen-ctv.html"
+                "http://localhost/tuyen-dai-ly.html"
             ]
         },
         "assert": {

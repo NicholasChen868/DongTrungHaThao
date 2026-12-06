@@ -1,0 +1,96 @@
+/* ===================================
+   TOKENS — nguồn màu, chữ, khoảng cách DUY NHẤT cho mọi trang
+   Mọi trang HTML công khai nạp file này qua /src/style.css.
+   Không khai báo :root ở nơi khác. Cần màu mới → đề xuất trước (CLAUDE.md).
+   =================================== */
+
+:root {
+  /* --- Màu gốc: lấy từ bao bì sản phẩm thật (CLAUDE.md) --- */
+  --crimson: #7A1B1B;        /* Hộp đỏ thẫm */
+  --gold-primary: #C5962C;   /* Lụa vàng, nắp chai */
+  --gold-light: #D4A853;     /* Chữ nổi bật */
+  --bg-primary: #080505;     /* Nền chính, ấm */
+  --text-primary: #F5EFE6;   /* Chữ chính, ivory ấm */
+
+  /* --- Màu suy ra từ 5 màu gốc (pha ivory/đỏ thẫm vào nền) ---
+     Tương phản đã đo trên nền chính: chữ phụ 10.8:1, chữ mờ 6.5:1,
+     vàng 7.5:1. Trên nền thẻ (--bg-elevated) chữ mờ vẫn 5.6:1. */
+  --bg-secondary: #130707;   /* Nền mục xen kẽ, ánh đỏ thẫm */
+  --bg-card: #13100F;        /* Thẻ / khung */
+  --bg-elevated: #1B1817;    /* Thẻ nổi (form) */
+  --text-secondary: #C1BCB5; /* Chữ đoạn văn */
+  --text-muted: #96918C;     /* Chú thích, nhãn phụ */
+  --text-on-gold: var(--bg-primary);
+
+  --border: rgba(245, 239, 230, 0.12);
+  --border-strong: rgba(245, 239, 230, 0.24);
+  --border-gold: rgba(197, 150, 44, 0.45);
+  --gold-soft: rgba(197, 150, 44, 0.12);
+  --crimson-deep: #4A1010;   /* Đỏ thẫm tối hơn — đáy khung ảnh */
+  --overlay: rgba(8, 5, 5, 0.78);
+  --header-bg: rgba(8, 5, 5, 0.86);
+
+  /* --- Chữ --- */
+  --font-heading: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-quote: "Lora", Georgia, serif;
+
+  --fs-xs: 0.8125rem;   /* 13px */
+  --fs-sm: 0.9375rem;   /* 15px */
+  --fs-base: 1.0625rem; /* 17px — lên 18px từ 768px */
+  --fs-md: 1.3125rem;   /* 21px */
+  --fs-lg: 1.5rem;      /* 24px */
+  --fs-xl: clamp(1.75rem, 1.35rem + 1.6vw, 2.25rem);
+  --fs-2xl: clamp(2.125rem, 1.5rem + 2.6vw, 3.25rem);
+  --fs-display: clamp(2.625rem, 1.6rem + 4.6vw, 4.625rem);
+
+  --lh-tight: 1.08;
+  --lh-snug: 1.3;
+  --lh-body: 1.7;
+  --lh-quote: 1.55;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* --- Khoảng cách --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --section-y: clamp(4rem, 2.8rem + 5vw, 7.5rem);
+  --gutter: clamp(1.25rem, 0.8rem + 2vw, 2rem);
+
+  --container: 1160px;
+  --container-narrow: 720px;
+  --measure: 66ch;
+  --header-h: 68px;
+
+  /* --- Bo góc: nhỏ cho nút, lớn cho khung ảnh --- */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+
+  /* --- Bóng (màu nền chính, không dùng đen thuần) --- */
+  --shadow-sm: 0 2px 8px rgba(8, 5, 5, 0.5);
+  --shadow-md: 0 12px 32px rgba(8, 5, 5, 0.55);
+  --shadow-lg: 0 28px 64px rgba(8, 5, 5, 0.7);
+
+  /* --- Chuyển động --- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.3s var(--ease-out);
+  --transition-slow: 0.7s var(--ease-out);
+
+  --focus-ring: 2px solid var(--gold-light);
+  --z-header: 100;
+  --z-fab: 90;
+  --z-toast: 200;
+}

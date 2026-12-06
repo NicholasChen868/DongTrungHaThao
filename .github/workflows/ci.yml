@@ -46,8 +46,15 @@ jobs:
           echo ""
           # Check critical files exist
           test -f dist/index.html || (echo "❌ index.html missing!" && exit 1)
-          test -f dist/ctv-dashboard.html || (echo "❌ ctv-dashboard.html missing!" && exit 1)
+          test -f dist/cau-chuyen.html || (echo "❌ cau-chuyen.html missing!" && exit 1)
+          test -f dist/tuyen-dai-ly.html || (echo "❌ tuyen-dai-ly.html missing!" && exit 1)
           echo "✅ All critical files present"
+          # Website tĩnh: không được gọi tới database nào
+          if grep -rl "supabase" dist/ 2>/dev/null; then
+            echo "❌ Build vẫn còn tham chiếu Supabase — website phải chạy tĩnh!"
+            exit 1
+          fi
+          echo "✅ Không phụ thuộc database"
 
       - name: Check for security issues
         run: |
@@ -61,12 +68,6 @@ jobs:
           fi
           echo "✅ No hardcoded secrets detected"
 
-          # Check DEV_BYPASS_AUTH is not enabled
-          if grep -rl "DEV_BYPASS_AUTH.*true" dist/ 2>/dev/null; then
-            echo "❌ DEV_BYPASS_AUTH is enabled in production build!"
-            exit 1
-          fi
-          echo "✅ No dev bypass auth found"
 
       - name: Upload build artifact
         if: success()

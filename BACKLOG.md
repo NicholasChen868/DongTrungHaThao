@@ -1,5 +1,9 @@
 # 📦 BACKLOG — Tính Năng & Ý Tưởng
 
+> ⚠️ **ĐÓNG BĂNG từ 06/12/2026** — Website đã chuyển sang **tĩnh, không backend** (xem `CLAUDE.md`).
+> Phần lớn ý tưởng dưới đây (CTV, thanh toán, Zalo ZNS, email đơn hàng, push…) cần database và người vận hành,
+> nên **không làm** trừ khi Bố thật sự có người phụ trách. File giữ lại chỉ để tham khảo.
+
 > **Trạng thái**: 🔓 MỞ KHÓA — V3 Content Rewrite hoàn tất, P1 features done
 > **Cập nhật**: 2026-02-23 23:20
 > **Quy tắc**: Ưu tiên từ trên xuống. Items đã triển khai được đánh dấu ✅.

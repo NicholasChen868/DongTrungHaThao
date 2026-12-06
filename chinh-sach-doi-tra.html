@@ -1,103 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#080505" />
-    <title>Chính Sách Đổi Trả — Maldalla Duy Đức</title>
-    <meta name="description" content="Chính Sách Đổi Trả của Maldalla Duy Đức." />
-    <meta property="og:title" content="Chính Sách Đổi Trả — Maldalla Duy Đức" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="vi_VN" />
-    <link rel="icon" type="image/svg+xml"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
-        rel="stylesheet" />
-    <style>
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        :root {
-            --bg: #050505;
-            --bg-warm: #0c0a08;
-            --gold: #d4a853;
-            --gold-light: #e8c97a;
-            --text: #f5f0e8;
-            --text-sec: #b0a596;
-            --text-muted: #665e52;
-            --border: rgba(212, 168, 83, 0.12);
-        }
-        html { scroll-behavior: smooth; }
-        body {
-            font-family: 'Be Vietnam Pro', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.85;
-            font-size: 16px;
-        }
-        .s-nav {
-            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-            padding: 16px 32px;
-            display: flex; justify-content: space-between; align-items: center;
-            background: rgba(5, 5, 5, 0.92);
-            border-bottom: 1px solid var(--border);
-        }
-        .s-nav a { color: var(--text-sec); text-decoration: none; font-size: 14px; }
-        .s-nav a:hover { color: var(--gold-light); }
-        .s-nav .brand { font-weight: 700; color: var(--gold-light); font-size: 15px; letter-spacing: 0.5px; }
-
-        .policy-page {
-            max-width: 760px;
-            margin: 0 auto;
-            padding: 120px 24px 80px;
-        }
-        .policy-page h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; color: var(--gold-light); }
-        .policy-date { font-size: 13px; color: var(--text-muted); margin-bottom: 40px; }
-        .policy-page h2 {
-            font-size: 1.2rem; font-weight: 600; color: var(--gold);
-            margin: 36px 0 12px; padding-top: 20px; border-top: 1px solid var(--border);
-        }
-        .policy-page h2:first-of-type { border-top: none; padding-top: 0; }
-        .policy-page p { color: var(--text-sec); margin-bottom: 14px; }
-        .policy-page ul { color: var(--text-sec); padding-left: 20px; margin-bottom: 14px; }
-        .policy-page li { margin-bottom: 8px; }
-        .policy-page strong { color: var(--text); font-weight: 600; }
-        
-        .highlight-box {
-            background: rgba(212, 168, 83, 0.06);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px 24px;
-            margin: 24px 0;
-            color: var(--gold-light);
-        }
-        .highlight-box p { margin-bottom: 0; }
-
-        .s-footer {
-            text-align: center; padding: 28px; font-size: 13px; color: var(--text-muted);
-            border-top: 1px solid var(--border);
-        }
-        .s-footer a { color: var(--gold); text-decoration: none; }
-
-        @media (max-width: 600px) {
-            .s-nav { padding: 12px 16px; }
-            .policy-page h1 { font-size: 1.5rem; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080505" />
+  <link rel="icon" type="image/png" href="/images/icon-192.png" />
+  <link rel="apple-touch-icon" href="/images/icon-192.png" />
+  <title>Chính Sách Đổi Trả — Maldalla Duy Đức</title>
+  <meta name="description" content="Chính Sách Đổi Trả của Maldalla Duy Đức." />
+  <meta property="og:title" content="Chính Sách Đổi Trả — Maldalla Duy Đức" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;1,400;1,500&display=swap" />
+  <link rel="stylesheet" href="/src/style.css" />
 </head>
 
 <body>
-    <nav class="s-nav">
-        <a href="/">← Trang chủ</a>
-        <span class="brand">✨ Maldalla Duy Đức</span>
-        <a href="/index.html#partnership">Liên Hệ</a>
-    </nav>
+  <a href="#main" class="skip-link">Bỏ qua menu, đến nội dung chính</a>
 
-    <main class="policy-page">
+  <header class="site-header" id="siteHeader">
+    <nav class="container nav" aria-label="Menu chính">
+      <a href="/" class="nav-logo">Maldalla <span class="brand-accent">Duy Đức</span></a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-controls="navLinks" aria-expanded="false"
+        aria-label="Mở menu">
+        <svg class="icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/#product" class="nav-link">Sản phẩm</a></li>
+        <li><a href="/#process" class="nav-link">Quy trình</a></li>
+        <li><a href="/cau-chuyen.html" class="nav-link">Câu chuyện</a></li>
+        <li><a href="/tuyen-dai-ly.html" class="nav-link">Đại lý</a></li>
+        <li><a href="/#partnership" class="nav-link nav-cta">Liên hệ hợp tác</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1" class="legal">
+    <article class="container container-narrow legal-article">
         <h1>Chính Sách Đổi Trả</h1>
         <p class="policy-date">Ngày có hiệu lực: 28/02/2026 — Cập nhật gần nhất: 28/02/2026</p>
-        
+
         <h2>Giới thiệu</h2>
         <p>Maldalla Duy Đức là nhà sản xuất và nhà phân phối Đông Trùng Hạ Thảo nguyên chất. Website maldalladuyduc.com không bán lẻ trực tiếp. Sản phẩm được phân phối thông qua hệ thống Đại lý chính thức theo mô hình đại lý thương mại quy định tại Điều 166 đến 177, Luật Thương mại số 36/2005/QH11.</p>
 
@@ -153,10 +106,64 @@
         <p><strong>Giữa Đại lý và Người tiêu dùng:</strong> Theo Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15. Người tiêu dùng có quyền khiếu nại đến cơ quan bảo vệ quyền lợi người tiêu dùng cấp tỉnh/thành phố. Maldalla Duy Đức hỗ trợ Đại lý giải quyết nếu liên quan đến chất lượng sản phẩm.</p>
         <p><strong>Vi phạm hành chính:</strong> Các hành vi vi phạm liên quan đến chất lượng hàng hóa, quyền lợi người tiêu dùng có thể bị xử phạt theo NĐ 98/2020/NĐ-CP (sửa đổi bởi NĐ 24/2025). Vi phạm về an toàn thực phẩm bị xử phạt theo NĐ 115/2018/NĐ-CP — mức phạt tối đa đến 7 lần giá trị hàng hóa vi phạm.</p>
 
-    </main>
+    </article>
+  </main>
 
-    <footer class="s-footer">
-        <p>© 2026 <a href="/">Maldalla Duy Đức</a> — Đông Trùng Hạ Thảo Nguyên Chất</p>
-    </footer>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="footer-logo">Maldalla <span class="brand-accent">Duy Đức</span></a>
+          <p class="footer-tagline">Một sản phẩm. Một lời hứa. Một con đường.</p>
+          <p class="footer-contact">Điện thoại / Zalo: <a href="tel:0903940171">0903.940.171</a></p>
+          <p class="footer-legal">Đang cập nhật thông tin đăng ký kinh doanh.</p>
+        </div>
+        <nav class="footer-col" aria-label="Tìm hiểu">
+          <h2 class="footer-heading">Tìm hiểu</h2>
+          <ul>
+            <li><a href="/#product">Sản phẩm</a></li>
+            <li><a href="/#process">Quy trình sản xuất</a></li>
+            <li><a href="/cau-chuyen.html">Câu chuyện</a></li>
+            <li><a href="/ban-do-suc-khoe.html">Bản đồ sức khỏe</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Hợp tác">
+          <h2 class="footer-heading">Hợp tác</h2>
+          <ul>
+            <li><a href="/tuyen-dai-ly.html">Trở thành đại lý</a></li>
+            <li><a href="/#partnership">Liên hệ hợp tác</a></li>
+            <li><a href="https://zalo.me/0903940171" target="_blank" rel="noopener">Nhắn Zalo</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Pháp lý">
+          <h2 class="footer-heading">Pháp lý</h2>
+          <ul>
+            <li><a href="/chinh-sach-bao-mat.html">Chính sách bảo mật</a></li>
+            <li><a href="/chinh-sach-doi-tra.html">Chính sách đổi trả</a></li>
+            <li><a href="/dieu-khoan-su-dung.html">Điều khoản sử dụng</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-disclaimer">Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
+        <p>&copy; 2026 Maldalla Duy Đức. Tất cả quyền được bảo lưu.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="fab" role="group" aria-label="Liên hệ nhanh">
+    <a class="fab-btn fab-btn--zalo" id="cwZalo" href="https://zalo.me/0903940171" target="_blank" rel="noopener"
+      aria-label="Nhắn Zalo 0903.940.171">Zalo</a>
+    <a class="fab-btn fab-btn--call" id="cwCall" href="tel:0903940171" aria-label="Gọi 0903.940.171">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path
+            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
+    </a>
+  </div>
+
+  <script type="module" src="/src/site.js"></script>
 </body>
+
 </html>

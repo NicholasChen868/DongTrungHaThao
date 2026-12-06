@@ -1,167 +1,111 @@
-# 📋 TASKS — Đông Trùng Hạ Thảo (maldalladuyduc)
+# 📋 TASKS — Đông Trùng Hạ Thảo (Maldalla Duy Đức)
 
-> **Cập nhật**: 2026-02-28 00:30
-> **Trạng thái**: 🔴 SPRINT E IN PROGRESS — Business Model Split
-> **Sprint A-D**: ✅ HOÀN THÀNH (31/33)
-> **Sprint E**: 🔵 Frontend ✅ — Backend cần ClaudeCode
-> **Backlog tính năng mới**: Xem `BACKLOG.md`
+> **Cập nhật**: 2026-12-06
+> **Trạng thái**: ✅ **XONG** — website tĩnh, tự chạy, không cần người vận hành
+> Lịch sử các sprint cũ (A → E, 02/2026): xem git history.
 
 ---
 
-## ⚠️ NGUYÊN TẮC HIỆN TẠI
+## Website hiện có gì
 
-> **BUSINESS MODEL SPLIT** — Website đang chuyển từ bán lẻ → Nhà sản xuất/Phân phối.
-> Frontend đã xong (Antigravity). Backend tasks dưới đây dành cho **ClaudeCode**.
-> Build ✅ tại commit hiện tại.
+| Trang | Nội dung |
+| ----- | -------- |
+| `/` | 6 mục: Hero → Sản phẩm → Quy trình → Câu chuyện (tóm tắt) → Hợp tác → **form liên hệ hợp tác** |
+| `/cau-chuyen.html` | Câu chuyện thương hiệu |
+| `/tuyen-dai-ly.html` | Chương trình đại lý (viết lại cho web tĩnh) → Gọi / Zalo / form hợp tác |
+| `/ban-do-suc-khoe.html` | Bản đồ sức khỏe Ngũ Hành, chia sẻ bằng link |
+| Chính sách bảo mật, đổi trả, điều khoản, 404 | Pháp lý |
 
----
+Khách liên hệ bằng 3 cách, không cách nào cần database:
+1. Nút **Gọi** → `tel:0903940171`
+2. Nút **Zalo** → `zalo.me/0903940171`
+3. **Form hợp tác** → gửi email qua Web3Forms. Chưa có key thì form hướng khách gọi / Zalo.
 
-## 🔴 Sprint E: Business Model Split (28/02/2026)
-
-> **Context**: Giấy phép kinh doanh là nhà phân phối/sản xuất, không bán lẻ.
-> Website chính giờ là "Founder/Manufacturer" — kêu gọi hợp tác, mở rộng đại lý.
-> Website đại lý riêng sẽ làm sau (Phase 3).
-
-### E1. Frontend — Website Founder ✅ DONE (Antigravity)
-
-- [x] Homepage: hero, nav, CTA → B2B messaging
-- [x] Removed: order form, qty selector, payment, promo popup, CTV popup
-- [x] Added: partnership contact form (`#partnership`)
-- [x] Added: B2B CTA journey ("Vì sao chọn Maldalla?")
-- [x] Affiliate → Dealer Network section
-- [x] FAB widget: 6 → 3 buttons (Call, Zalo, LiveChat)
-- [x] `tuyen-ctv.html` → `tuyen-dai-ly.html` (renamed + rebranded)
-- [x] `vite.config.js`: removed `tra-cuu`, `thanh-vien`; renamed entry
-- [x] `vercel.json`: 6 redirects (301)
-- [x] `main.js`: removed retail modules, added `initPartnershipForm()`
-- [x] Build passed ✅
-
-### E2. 🔵 Database — Apply Migration (ClaudeCode)
-
-**File**: `supabase/migrations/20260228_create_partnership_inquiries.sql`
-
-- [ ] Apply migration lên Supabase production
-  ```bash
-  # Chạy SQL trong file migration lên Supabase SQL Editor hoặc:
-  curl -X POST 'https://lfwihaamswskmospcqfo.supabase.co/rest/v1/rpc/exec_sql' \
-    -H 'apikey: <SERVICE_ROLE_KEY>' \
-    -H 'Authorization: Bearer <SERVICE_ROLE_KEY>' \
-    -H 'Content-Type: application/json' \
-    -d '{"query": "<SQL from migration file>"}'
-  ```
-- [ ] Verify table `partnership_inquiries` tồn tại
-- [ ] Verify RLS policies hoạt động (anon insert, admin read)
-
-### E3. 🔵 Admin Panel — Partnership Inquiries (ClaudeCode)
-
-**Mục tiêu**: Admin có thể xem và quản lý yêu cầu hợp tác từ website.
-
-- [ ] Thêm tab/section "Yêu Cầu Hợp Tác" vào `admin.html` + `admin.js`
-- [ ] Hiển thị danh sách inquiries: tên, SĐT, loại hình, ngày gửi, status
-- [ ] Filter theo status: `pending` / `contacted` / `approved` / `rejected`
-- [ ] Update status (dropdown → save qua Supabase)
-- [ ] Stats card: "X yêu cầu mới hôm nay"
-
-**DB**: Table `partnership_inquiries` đã có (E2).
-**RLS**: Admin-only SELECT đã setup trong migration.
-**RPC cần tạo**:
-- `get_partnership_inquiries(status_filter, page, limit)` → paginated list
-- `update_partnership_status(inquiry_id, new_status)` → update status
-
-### E4. 🟡 Notification — Yêu Cầu Mới (ClaudeCode, optional)
-
-- [ ] Gửi email/Zalo notification khi có partnership inquiry mới
-- [ ] Options: Supabase Edge Function trigger on INSERT, hoặc pg_notify + webhook
-- [ ] Admin nhận notification real-time (hoặc daily digest)
-
-**Ưu tiên**: 🟡 — nice to have, không blocking
-
-### E5. 🟡 E2E Tests Update (ClaudeCode)
-
-- [ ] Update `homepage.spec.js` — order form tests → partnership form tests
-- [ ] Update navigation tests (removed pages: tra-cuu, thanh-vien)
-- [ ] Add redirect tests (tuyen-ctv → tuyen-dai-ly)
-- [ ] Remove/update CTV popup tests
+Trang cũ (admin, ctv-dashboard, chia-se, tra-cuu, thanh-vien, tuyen-ctv) đã gỡ,
+link cũ tự chuyển hướng (`vercel.json`).
 
 ---
 
-## 📊 TÌNH TRẠNG DỰ ÁN (28/02/2026)
+## Còn lại — cần thông tin, không phải code
 
-### Những gì đã xong ✅
-
-- Trang chủ, CTV Dashboard, Admin Dashboard, Chia Sẻ, Câu Chuyện, Bản Đồ Sức Khỏe
-- **Business Model Split**: Website chuyển sang Founder/Manufacturer focus
-- **Tuyển Đại Lý** landing page (rebranded từ CTV)
-- **Partnership contact form** + Supabase table
-- Trang pháp lý (3 trang), 404
-- 26 SQL migrations, RLS hardening, CSP headers, rate limiting
-- Unified auth system, login modal popup, role-based menu
-- Phase 6 (UX Engagement) Sprint 1→4 hoàn thành
-- SEO (sitemap, schema.org, OG, robots, canonical)
-- CI/CD (GitHub Actions: unit + integration + E2E + Lighthouse)
-- 223 unit/integration tests + 22 E2E tests (Playwright)
-- **FAB widget** 3 nút (Call, Zalo, LiveChat) + ring pulse + tooltip xoay
-- **Quick Login popup** (Đại lý — contextual)
-- **Event Tracking** — page views, CTA clicks, scroll depth → Supabase
-- **Vercel Analytics** — bounce rate, device, traffic sources
-- **Admin Analytics Dashboard** — event stats UI + charts
-- **V3 Content Rewrite** — soften messaging, experience-based language
-- 120+ commits, deploy tự động qua Vercel
-
-### Đã xóa / chuyển đi 🗑️
-
-- `tra-cuu.html` — Tra cứu đơn hàng (sẽ ở website dealer)
-- `thanh-vien.html` — Thành viên thân thiết (sẽ ở website dealer)
-- Order form / payment / qty selector (sẽ ở website dealer)
-- CTV popup, Promo popup, Payment QR modal
-- Social proof, returning customer, reorder reminder, exit intent, AB test modules
-
----
-
-## 🔵 Sprint D: FAB & Feature Polish ✅ DONE
-
-*(collapsed — xem git history cho chi tiết)*
-
-- [x] D1-D6: FAB, Promo Popup, Login, Polish, CI, Integration
-- [x] D8: Soften Messaging (V3)
-- [x] D10-D14: Sticky CTA, Analytics, UI Polish, PWA
-- [ ] D7: A/B Test ⏳ (chờ data)
-- [ ] D9: Content Bible ⏳ (cần test)
+- [ ] **Key Web3Forms** → dán vào `src/config.js` (`WEB3FORMS_ACCESS_KEY`).
+      Lấy tại https://web3forms.com: nhập email muốn nhận tin, key gửi về email đó.
+- [ ] **Thông tin pháp lý doanh nghiệp** — chữ mẫu `[MST]`, `[Tên pháp lý]`… đã được thay bằng câu
+      "Đang cập nhật thông tin đăng ký kinh doanh" (06/12/2026) ở: chân trang mọi trang,
+      `generate_policies.cjs` (→ `chinh-sach-bao-mat.html`, `dieu-khoan-su-dung.html`).
+      Khi có số thật: sửa trong `generate_policies.cjs` rồi chạy `node generate_policies.cjs`,
+      và sửa dòng `footer-legal` trong chân trang của cả 8 file HTML + `generate_policies.cjs`.
+      Cần: tên công ty theo ĐKKD, địa chỉ trụ sở, MST, số ĐKKD + ngày cấp + nơi cấp,
+      người đại diện pháp luật, email liên hệ.
+- [ ] **Email liên hệ thật** — `contact@maldalladuyduc.vn` đã gỡ vì tên miền chưa tồn tại.
+- [ ] **Rà nội dung với Bố** (đúng sự thật chưa?):
+      "10.000+ người tin dùng", "500+ đối tác", chứng nhận GMP-WHO, 3 lời kể khách hàng trong `cau-chuyen.html`.
+      ("Hỗ trợ 24/7" đã đổi thành "Phản hồi trong 24 giờ" cho khớp giờ làm việc T2–T7 8:00–17:30.)
+- [ ] **Hoa hồng đại lý — Bố chốt 1 bộ số** (06/12/2026: website đang **ẩn hết %** và điều kiện hạng
+      vì 2 bộ số mâu thuẫn; trang đại lý chỉ ghi "trao đổi trực tiếp khi hợp tác"):
+      bộ 1 (trang chủ cũ): Bạc 10% · Vàng 15% · **VIP 22%**, theo *sản phẩm/tháng* (1–15, 16–40, 41+);
+      bộ 2 (trang đại lý cũ): Bạc 10% · Vàng 15% · **Kim Cương 25%**, theo *đơn tích lũy* (mới, 10, 30).
+      Cần thêm: trả hoa hồng / thanh toán thế nào (chuyển khoản cuối tuần? cuối tháng?).
+      Chốt xong mới thêm lại bảng hạng vào `tuyen-dai-ly.html` (kèm câu "Thu nhập phụ thuộc nỗ lực, không đảm bảo").
+- [ ] **Ảnh thật** — mục Quy trình và mục Sản phẩm đang dùng ảnh mẫu (có nhãn "Ảnh mẫu"):
+      `images/process-cultivation-room.png` (bản nén `public/images/process-cultivation-room.webp`),
+      `public/images/golden-powder.png`. Có ảnh chụp thật nhà máy / bột viên nang thì thay vào `index.html`.
+- [ ] **Xác nhận ảnh hero** — `product-cordyceps.png` (CLAUDE.md ghi là ảnh thật, đang dùng làm ảnh chính, không nhãn)
+      giống hệt từng byte với `premium-bottle.png` (trước đây gắn nhãn "Ảnh mẫu"). Nếu thật ra là ảnh mẫu → cần gắn nhãn.
+- [ ] **Điều khoản sử dụng, Điều 5** vẫn ghi "Một số khu vực Website yêu cầu tài khoản đăng nhập" — website không còn
+      đăng nhập. Cần người duyệt câu chữ pháp lý trước khi sửa (`generate_policies.cjs`).
+- [ ] **Tên miền trong chính sách** — 3 trang pháp lý ghi `maldalladuyduc.com` (chưa tồn tại); website thật là
+      `dong-trung-ha-thao.vercel.app`.
+- [ ] **Rà với Bố các câu trên trang đại lý** (lấy từ nội dung cũ): "Không thu phí tham gia, không áp doanh số",
+      "Trao đổi 1:1, có tài liệu sản phẩm", "gọi lại trong vòng 24 giờ làm việc", "ký hợp đồng đại lý bằng văn bản".
+- [ ] **Mạng xã hội** — link Facebook / TikTok / YouTube `@maldalladuyduc` và nút Messenger đã gỡ (06/12/2026)
+      vì cả 4 trang đều không tồn tại. Khi Bố có trang thật thì thêm lại vào khung "Thông Tin Liên Hệ".
+- [ ] (Tùy chọn) **Tên miền riêng** — nếu mua thì bật tự động gia hạn nhiều năm,
+      rồi sửa link `dong-trung-ha-thao.vercel.app` trong `index.html`, `public/sitemap.xml`, `public/robots.txt`.
 
 ---
 
-## ✨ P1 Features ✅ DONE
+## Đợt nâng cấp UI/UX — 06/12/2026 (đã xong)
 
-- [x] Form social proof, reorder discount, nurturing toast, promo expiry
-
----
-
-## 📊 TỔNG KẾT
-
-| Sprint | Tasks | Status |
-| ------ | ----- | ------ |
-| **A-C: Refactor/Test/Harden** | 15/15 | ✅ DONE |
-| **D: FAB & Features** | 11/13 | ✅ 85% |
-| **P1: Claude Code Features** | 4/4 | ✅ DONE |
-| **E1: Frontend Split** | 1/1 | ✅ DONE |
-| **E2: DB Migration** | 0/1 | 🔵 ClaudeCode |
-| **E3: Admin Panel** | 0/1 | 🔵 ClaudeCode |
-| **E4: Notifications** | 0/1 | 🟡 Optional |
-| **E5: E2E Tests** | 0/1 | 🟡 ClaudeCode |
+Theo bộ quy tắc UX của UI UX Pro Max (github.com/nextlevelbuilder/ui-ux-pro-max-skill):
+- Bỏ emoji làm icon ở mọi trang → icon SVG nét vàng, chữ số (15, 500+), chữ Hán Ngũ Hành 金 木 水 火 土; favicon dùng logo nấm vàng
+- Trang Đại lý đổi từ tông xanh lá sang vàng / đỏ thẫm như trang chủ; hạng VIP / Kim Cương dùng đỏ thẫm của hộp sản phẩm
+- Bỏ màu xanh dương lạc bảng màu (link "Đại Lý" trên menu, hạng VIP)
+- Viền focus vàng khi dùng bàn phím, link "Bỏ qua menu", thẻ `<main>` ở mọi trang, tôn trọng chế độ giảm chuyển động
+- Form liên hệ có nhãn rõ ràng cho từng ô; chữ quá nhỏ / quá mờ được tăng cỡ và độ tương phản
+- Nút liên hệ nổi: bỏ hiệu ứng nhấp nháy liên tục và dòng chữ đổi mỗi 4 giây; trên mobile ẩn dòng chữ đè lên nội dung
+- Nhãn "Ảnh mẫu" ở ảnh quy trình nằm đúng góc ảnh
 
 ---
 
-## 📝 QUY TẮC LÀM VIỆC
+## Đợt làm mới giao diện MD-UI-01 — 06/12/2026 (chờ QC độc lập)
 
-1. **Build verify bắt buộc** — `npm run build` clean trước khi push
-2. **Test verify** — `npm test` pass trước khi push
-3. **Commit format** — emoji + mô tả tiếng Việt
-4. **Khi phát hiện bug** → fix ngay, đừng ghi TODO
-5. **Khi có ý tưởng mới** → ghi vào `BACKLOG.md`
-6. **Main branch only** — không tạo feature branch trừ khi cần PR review
-7. **Phân công**: Antigravity = Frontend + DB. ClaudeCode = Backend logic.
+- Một hệ token duy nhất (`src/css/tokens.css`) theo bảng màu bao bì: nền `#080505`, đỏ thẫm `#7A1B1B`, vàng `#C5962C`
+- Mọi trang dùng chung `src/style.css`, cùng menu + chân trang + cụm nút nổi Gọi/Zalo; bỏ CSS riêng từng trang và font Playfair
+- Trang chủ còn 6 mục; hero = ảnh sản phẩm + 1 tiêu đề + 1 câu + 1 nhóm nút; số liệu có sẵn (không đếm từ 0)
+- Trang đại lý viết lại cho web tĩnh (không tài khoản / chiết khấu tự động / rút tiền), ẩn % hoa hồng
+- Sửa nút "Xem bản đồ sức khỏe" bị CSP chặn trên web thật (trước dùng `onclick` inline)
+- Gỡ: carousel cảm nhận, Swiper, thanh CTA nổi mobile, widget nổi "Đăng ký đại lý", hiệu ứng lặp vô hạn
 
 ---
 
-*Cập nhật bởi Antigravity AI — 28/02/2026 00:30*
-*Sprint E: Frontend ✅ — Backend tasks chờ ClaudeCode*
+## Vận hành
+
+Không cần làm gì định kỳ. Vercel (miễn phí) giữ website chạy; Web3Forms (miễn phí, 250 tin/tháng) gửi email.
+
+Sửa nội dung: sửa file → `npm run build` → `git push origin main` → Vercel tự deploy.
+
+| Muốn sửa | File |
+| -------- | ---- |
+| Số điện thoại / Zalo / key form | `src/config.js` + các link `tel:` / `zalo.me` trong HTML (nút nổi, chân trang, mục Liên hệ, trang đại lý) |
+| Sản phẩm: giá, thành phần, cách dùng, lợi ích | `data/products.js` |
+| Quy trình sản xuất (câu tóm tắt + chi tiết) | `data/processSteps.js` |
+| Màu, font, khoảng cách toàn website | `src/css/tokens.css` (chỉ sửa ở đây) |
+| Menu / chân trang | chép giống hệt trong 8 file HTML + `generate_policies.cjs` |
+| Chính sách bảo mật / đổi trả / điều khoản | `generate_policies.cjs` → chạy `node generate_policies.cjs` |
+
+---
+
+## 📝 QUY TẮC
+
+Xem `CLAUDE.md` → **Luật trên hết: website tĩnh**. Không thêm database / đăng nhập / backend.

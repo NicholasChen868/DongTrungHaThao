@@ -1,7 +1,25 @@
 # CLAUDE.md — Quy Tắc Xưởng DongTrungHaThao
 
-> File này là **luật chung** cho mọi AI agent (ClaudeCode, Antigravity, v.v.) khi làm việc trên project này.
-> ClaudeCode tự động đọc file này. Antigravity đọc khi cần context.
+> File này là **luật chung** cho AI agent (ClaudeCode) khi làm việc trên project này.
+> ClaudeCode tự động đọc file này.
+
+---
+
+## 🧱 LUẬT TRÊN HẾT — WEBSITE TĨNH, TỰ CHẠY KHÔNG CẦN NGƯỜI (từ 06/12/2026)
+
+Website này là của Bố anh Kha. Bố bán theo cách truyền thống, chỉ có vài nhân viên,
+**không ai vận hành hệ thống**. Vì vậy website phải chạy được nhiều năm mà không cần ai đụng tới.
+
+- ❌ **KHÔNG** thêm database, backend, đăng nhập, trang admin, hệ thống đại lý/hoa hồng, cron job
+- ❌ **KHÔNG** thêm dịch vụ có thể tự tắt khi không ai dùng (Supabase free, Firebase free, v.v.)
+- ❌ **KHÔNG** thêm thứ cần "nhớ làm" mỗi lần deploy (tăng version cache, gia hạn token, v.v.)
+- ✅ Liên hệ = nút Gọi / Zalo (link thuần) + form gửi email qua Web3Forms (`src/config.js`)
+- ✅ Nội dung nằm trong code (`data/*.js`, HTML). Sửa nội dung = sửa file rồi push.
+- ✅ Trước khi đề xuất tính năng mới, hỏi: "Nếu không ai đụng vào trong 2 năm, nó còn chạy không?"
+
+Lịch sử: 02/2026 từng có Supabase (đơn hàng, CTV, admin, bài viết…). Đến 12/2026 project Supabase
+không còn tồn tại (lâu không dùng) → form và đăng nhập chết mà không ai biết. Toàn bộ code cũ còn trong git history
+(trước commit "Chuyển sang website tĩnh") nếu thật sự cần lấy lại.
 
 ---
 
@@ -14,17 +32,13 @@
 - Ví dụ: "Sửa lỗi RLS (Row Level Security) cho bảng orders"
 - **KHÔNG** viết tiếng Anh thuần trừ khi là tên biến, tên hàm, hoặc code
 
-### 0.2 PHÂN CHIA VAI TRÒ CỨNG
+### 0.2 VAI TRÒ (cập nhật 06/12/2026)
 
-| Agent | Phụ trách | Phạm vi cụ thể |
-|-------|-----------|-----------------|
-| **Gravity (Antigravity)** | **Frontend + Database + QC** | HTML, CSS, UI/UX, Supabase migrations, review code, kiểm tra chất lượng |
-| **ClaudeCode** | **Backend + Testing** | JS logic, RPC functions, API, Vitest, Playwright, E2E tests |
+Từ 06/12/2026 **không còn dùng Antigravity (Gravity)**. **ClaudeCode phụ trách toàn bộ**:
+HTML, CSS, UI/UX, JS, test và tự kiểm tra chất lượng trước khi bàn giao cho anh Kha.
 
-**Quy tắc:**
-- Gravity **KHÔNG** viết logic backend phức tạp → chuyển cho ClaudeCode
-- ClaudeCode **KHÔNG** tự ý đổi UI/CSS → phải hỏi Gravity
-- Khi có va chạm → Gravity là **QC cuối cùng**, quyết định merge hay không
+- Sửa giao diện vẫn phải theo đúng Brand Identity, Color Palette và Code Conventions bên dưới
+- Mỗi đợt nâng cấp UI/UX phải có danh sách "xong là gì" cụ thể, làm xong thì dừng (tránh sửa mãi không xong)
 
 ### 0.3 GITHUB ACTIONS — VIẾT CHO NGƯỜI LOWCODE HIỂU
 
@@ -102,31 +116,36 @@ Bảng màu lấy từ **packaging sản phẩm thật**:
 
 ```
 DongTrungHaThao/
-├── index.html           ← Trang chính
-├── admin.html           ← Admin panel
-├── ctv-dashboard.html   ← CTV login/register
-├── tra-cuu.html         ← Tra cứu đơn hàng
-├── thanh-vien.html      ← Thành viên
-├── cau-chuyen.html      ← Câu chuyện brand
-├── chia-se.html         ← Chia sẻ kinh nghiệm
+├── index.html              ← Trang chủ: Hero → Sản phẩm → Quy trình → Câu chuyện → Hợp tác → Form liên hệ (#partnership)
+├── cau-chuyen.html         ← Câu chuyện thương hiệu
+├── tuyen-dai-ly.html       ← Chương trình đại lý (liên hệ bằng Gọi / Zalo / form hợp tác ở trang chủ)
+├── ban-do-suc-khoe.html    ← Bản đồ sức khỏe Ngũ Hành (chia sẻ bằng link ?ten=&nam=)
+├── chinh-sach-*.html, dieu-khoan-su-dung.html  ← sinh từ generate_policies.cjs
+├── 404.html
+├── generate_policies.cjs   ← Nguồn 3 trang pháp lý (chạy: node generate_policies.cjs)
+├── data/                   ← Nội dung: products.js (sản phẩm), processSteps.js (quy trình)
 ├── src/
-│   ├── style.css        ← Design system chính
-│   ├── main.js          ← Logic trang chính
-│   ├── ctv.js           ← Logic CTV
-│   └── utils/           ← Shared utilities
-├── supabase/            ← SQL migrations
-├── public/              ← Static assets
-└── tests/               ← Vitest tests
+│   ├── config.js           ← SĐT, Zalo, key Web3Forms cho JS (form, toast); số hiển thị đã chép trong HTML — đổi số xem TASKS.md
+│   ├── site.js             ← Dùng chung mọi trang: menu mobile, header, hiện dần, ẩn/hiện nút nổi Gọi/Zalo
+│   ├── main.js             ← Trang chủ: hiển thị nội dung từ data/ + form Web3Forms
+│   ├── ban-do.js           ← Bản đồ sức khỏe
+│   ├── modules/            ← render-sections.js (sản phẩm, lợi ích, quy trình)
+│   ├── utils/              ← sanitize, ngu-hanh
+│   ├── style.css           ← Nạp toàn bộ CSS — mọi trang link file này
+│   └── css/                ← tokens.css (màu, font, khoảng cách — nguồn duy nhất), base.css,
+│                             layout.css (header / footer / nút nổi), home.css, pages.css
+├── public/                 ← Ảnh, manifest, sitemap, robots, sw.js (tự gỡ cache cũ)
+└── tests/                  ← Vitest (unit) + Playwright (e2e/static-site.spec.js)
 ```
 
 ## 🔧 TECH STACK
 
-- **Build**: Vite
-- **Backend**: Supabase (PostgreSQL + RPC functions)
-- **Hosting**: Vercel (auto-deploy from `main`)
+- **Build**: Vite — website tĩnh nhiều trang, **không có backend**
+- **Form liên hệ**: Web3Forms (gửi email, miễn phí) — key trong `src/config.js`
+- **Hosting**: Vercel (auto-deploy from `main`), Vercel Analytics
 - **CSS**: Vanilla CSS với CSS Variables (KHÔNG Tailwind)
 - **Font**: Be Vietnam Pro (heading + body), Lora (quotes)
-- **Test**: Vitest
+- **Test**: Vitest + Playwright
 
 ## 📐 CODE CONVENTIONS
 
@@ -143,8 +162,6 @@ DongTrungHaThao/
 - Transition dùng variable: `var(--transition-base)`
 
 ### JavaScript
-- Import Supabase từ shared module
-- Rate limiting: dùng `createSubmitGuard(ms)`
 - Error handling: luôn try/catch, hiện toast cho user
 - Async/await (không dùng .then chain)
 
@@ -190,29 +207,17 @@ TRƯỚC KHI LÀM: Hotline hiện 0903.940.171 nhưng widget liên hệ lại hi
 SAU KHI LÀM: Thống nhất tất cả về 0903.940.171, widget + footer + contact đều cùng 1 số
 ```
 
-## 🤝 PHỐI HỢP GIỮA CÁC AI AGENTS
-
-### Nguyên tắc phân chia (Chi tiết — xem thêm Luật Số 0)
-
-| Agent | Vai trò | File chính | Không được làm |
-|-------|---------|------------|----------------|
-| **Gravity** | Frontend + DB + QC | HTML, CSS, images, Supabase migrations, review | Viết backend logic phức tạp |
-| **ClaudeCode** | Backend + Testing | JS logic, RPC functions, tests | Tự ý đổi UI/CSS |
-
-### Quy tắc va chạm
+## 🤝 LÀM VIỆC VỚI GIT
 
 1. **Luôn `git pull` trước khi bắt đầu**
-2. Nếu cần sửa file của agent khác → báo trước, ghi lý do
-3. Conflict resolution: agent sau pull phải resolve conflict
-4. Không refactor / đổi tên lớn khi agent khác đang active
-5. **Gravity là QC cuối cùng** — merge hay reject do Gravity quyết định
+2. Chỉ commit / push khi anh Kha đồng ý
 
 ## ⚠️ NHỮNG ĐIỀU TUYỆT ĐỐI KHÔNG LÀM
 
 1. ❌ Thay ảnh thật bằng ảnh AI mà không hỏi
 2. ❌ Sửa meta SEO tags (title, description) mà không hỏi
 3. ❌ Đổi brand name format mà không hỏi  
-4. ❌ Xóa hoặc thay đổi Supabase RPC functions đang production
+4. ❌ Thêm database / backend / đăng nhập (xem Luật trên hết)
 5. ❌ Deploy code chưa build verify (`npx vite build`)
 6. ❌ Dùng inline styles thay vì CSS file
 7. ❌ Hardcode giá trị mà không dùng CSS variables
