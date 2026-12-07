@@ -25,7 +25,8 @@ const BACKEND = /supabase|firebase|firestore|\/rest\/v1\/|\/auth\/v1\//i;
 
 // Đếm từ tiếng Việt kiểu chặt: mỗi cụm cách nhau bởi khoảng trắng có chữ hoặc số là một từ
 // (mỗi âm tiết là một từ; "–", "·", "/" đứng riêng không tính).
-const countWords = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+// Tên thương hiệu "Maldala Duy Đức" là một danh xưng → đếm 1 từ (luôn viết đủ tên, không cắt cho vừa số chữ)
+const countWords = (text) => text.replace(/Maldala\s+Duy\s+Đức/g, 'Maldala').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
 // Hero có hiệu ứng mở đầu (phóng nhẹ 0.96 → 1) — đo kích thước sau khi hiệu ứng chạy xong
 // (bỏ qua chùm đèn đung đưa lặp vô hạn của CR-1, nó không đổi kích thước ảnh)
@@ -226,7 +227,7 @@ test('trang chủ: đúng 6 section theo thứ tự, 1 h1, 4 bước đúng nhã
     await expect(page.locator('#productPrice')).toHaveText('1.450.000₫');
     expect(await page.locator('main').evaluate((m) => m.textContent)).not.toMatch(/&nbsp;|&#\d+;/);
     // Ảnh trên trang chủ chỉ là ảnh thật (that-*.webp) trong sân khấu ảnh: không nhãn, có alt.
-    // Hero = hộp mở thật, cảnh 5 = túi + hộp + lọ thật (không lặp ảnh); cảnh 1–4, 6 và Đại lý là ảnh mẫu AI.
+    // Hero = hộp mở thật, cảnh 5 = túi + hộp + lọ thật (không lặp ảnh); Đại lý = viên nang thật; cảnh 1–4, 6 là ảnh mẫu AI.
     // Mọi sân khấu là ảnh tách nền: ảnh thật (data-photo="that") không nhãn; ảnh AI (data-photo="mau") đúng một nhãn "Ảnh mẫu".
     // Không còn hình vẽ SVG cũ.
     await expect(page.locator('#actor, .art-defs, main .stage svg')).toHaveCount(0);
@@ -246,7 +247,10 @@ test('trang chủ: đúng 6 section theo thứ tự, 1 h1, 4 bước đúng nhã
     expect(await page.locator('#processSteps .life-fig img').evaluateAll((im) => im.map((i) => i.getAttribute('src') || i.dataset.src))).toEqual(SHOTS.map((n) => `/images/${n}-1200.webp`));
     expect(await page.locator('.life-live .life-shot').evaluateAll((im) => im.map((i) => i.getAttribute('src') || i.dataset.src))).toEqual(SHOTS.map((n) => `/images/${n}-1200.webp`));
     expect(await src('#use .stage img')).toEqual(['/images/vong-doi-6-su-dung-1200.webp']);
-    expect(await src('#dealer .stage img')).toEqual(['/images/vien-nang-dong-1200.webp']);
+    expect(await src('#dealer .stage img')).toEqual([]);
+    // Đại lý: ảnh thật viên nang làm nền lớn cả mục (không nhãn)
+    expect(await src('#dealer .scene-photo-bg[data-photo="that"] img')).toEqual(['/images/that-vien-nang-850.webp']);
+    await expect(page.locator('#dealer .sample-badge')).toHaveCount(0);
     // Ảnh có alt (trừ 4 ảnh sân khấu dính đã aria-hidden vì chữ thay thế nằm ở danh sách bước), có width/height; chỉ ảnh hero tải ngay
     for (const im of await page.locator('main img').evaluateAll((a) => a.map((i) => ({ alt: i.alt, hidden: i.getAttribute('aria-hidden'), w: i.getAttribute('width'), h: i.getAttribute('height'), lazy: i.loading, hero: !!i.closest('#hero'), deferred: !!i.dataset.src })))) {
         if (im.hidden !== 'true') expect(im.alt.length).toBeGreaterThan(10);
@@ -605,7 +609,8 @@ test('lưới 1280 trang chủ: một trục chữ trái, mọi sân khấu cùn
         };
     });
     for (const [id, l] of m.axis) expect(Math.abs(l - m.left), id).toBeLessThanOrEqual(1);
-    expect(m.stages).toHaveLength(4);
+    // 3 sân khấu (hero, Thành phẩm, Sử dụng); mục Đại lý là cảnh ảnh nền lớn (.scene-photo), không phải sân khấu
+    expect(m.stages).toHaveLength(3);
     for (const s of m.stages) {
         expect(Math.abs(s.left - m.stages[0].left)).toBeLessThanOrEqual(1);
         expect(Math.abs(s.right - m.right)).toBeLessThanOrEqual(1);
@@ -686,7 +691,12 @@ test('tên thương hiệu "Maldala" + đúng loài: 0 "Maldalla" trong mọi tr
         const html = fs.readFileSync(path.join(dist, f), 'utf8').replace(/maldalladuyduc/g, '');
         expect(html.match(/Maldalla/gi) || [], f).toEqual([]);
         expect(html.match(/militaris/gi) || [], f).toEqual([]);
+        // anh Kha chốt 07/12/2026: không gọi trống "Maldala", luôn là "Maldala Duy Đức" (cả chữ hiển thị, alt, meta)
+        const bare = html.replace(/<span class="brand-accent">/g, '').match(/.{0,30}Maldala(?!\s+Duy Đức).{0,10}/g) || [];
+        expect(bare, f).toEqual([]);
     }
+    const manifest = JSON.parse(fs.readFileSync(path.resolve('public/manifest.json'), 'utf8'));
+    for (const k of ['name', 'short_name']) expect(manifest[k], k).toContain('Maldala Duy Đức');
     for (const f of ['data/products.js', 'data/processSteps.js']) {
         const src = fs.readFileSync(path.resolve(f), 'utf8');
         expect(src, f).not.toMatch(/militaris|nuôi cấy/i);
@@ -779,7 +789,8 @@ test('một hệ giao diện trên 7 trang (1280 + 390): cỡ/độ đậm h1 h2
                 document.querySelectorAll('.container').forEach((el) => { if (cs(el).paddingLeft !== leftGutter || cs(el).paddingRight !== allowed.gutter) bad.push(`container lề ${cs(el).paddingLeft} / ${cs(el).paddingRight}`); });
                 document.querySelectorAll('main > section').forEach((el) => {
                     const s = cs(el);
-                    if (!el.classList.contains('is-live') && !allowed.pad.includes(s.paddingTop)) bad.push(`section ${el.id || el.className} đệm ${s.paddingTop}`);
+                    // Cảnh ảnh nền (.scene-photo): điện thoại ảnh sát mép trên (đệm trên 0) là cố ý
+                    if (!el.classList.contains('is-live') && !(el.classList.contains('scene-photo') && s.paddingTop === '0px') && !allowed.pad.includes(s.paddingTop)) bad.push(`section ${el.id || el.className} đệm ${s.paddingTop}`);
                     if (!allowed.bg.includes(s.backgroundColor)) bad.push(`section ${el.id || el.className} nền ${s.backgroundColor}`);
                 });
                 document.querySelectorAll('body, h1, h2, h3, p, .btn').forEach((el) => { if (!allowed.fonts.includes(cs(el).fontFamily)) bad.push(`font ${el.tagName} ${cs(el).fontFamily}`); });
@@ -939,9 +950,10 @@ test('trang đại lý: hero cùng khuôn sân khấu (cột 7–12), ảnh th�
     expect(Math.abs(m.sl - (m.left + 6 * (col + 32)))).toBeLessThanOrEqual(1);
     expect(Math.abs(m.sr - m.right)).toBeLessThanOrEqual(1);
     const srcs = await page.locator('main img').evaluateAll((im) => im.map((i) => i.getAttribute('src')));
-    expect(srcs).toEqual(['/images/that-tui-hop-lo-1200.webp', '/images/vien-nang-dong-1200.webp']);
+    expect(srcs).toEqual(['/images/that-tui-hop-lo-1200.webp', '/images/that-vien-nang-850.webp']);
     await expect(page.locator('main [data-photo="that"] .sample-badge')).toHaveCount(0);
-    expect(await page.locator('main [data-photo="mau"] .sample-badge').allInnerTexts()).toEqual(['Ảnh mẫu']);
+    // Trang đại lý chỉ còn ảnh thật (viên nang thật thay ảnh AI từ 07/12/2026)
+    await expect(page.locator('main [data-photo="mau"]')).toHaveCount(0);
     await expect(page.locator('#actor, .art-defs, main .stage svg')).toHaveCount(0);
 });
 

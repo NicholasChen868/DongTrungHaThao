@@ -193,7 +193,7 @@
     padding-block: 0;
   }
 
-  :is(.life-fig, #product .stage, #use .stage, #dealer .stage) > img {
+  :is(.life-fig, #product .stage, #use .stage, #dealer .scene-photo-bg) > img {
     display: none;
   }
 }
@@ -1145,5 +1145,139 @@
 
   .form-row {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ===================================
+   CẢNH ẢNH NỀN (mục Đại lý) — ảnh thật viên nang trên lụa vàng làm nền lớn.
+   Cùng ngôn ngữ các cảnh: nền tối ấm, vũng sáng vàng như sân khấu, chữ + nút đè lên vùng tối.
+   Điện thoại: ảnh vuông tràn ngang ở trên, mép dưới tan vào nền tối, chữ nằm đè phần tan.
+   Máy tính (≥ 960px): ảnh chiếm 62% bên phải, mép trái tan dần về nền tối cho cột chữ bên trái.
+   Ảnh gốc 850px → không cho rộng quá ~1:1 điểm ảnh ở máy tính (62vw, tối đa 900px).
+   Hiện: ảnh từ từ thu về cỡ thật khi cuộn tới (giảm chuyển động thì đứng yên).
+   =================================== */
+.scene-photo {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-top: 0;
+}
+
+.scene-photo > .container,
+.scene-photo-main > .container {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cảnh có thêm nội dung dưới (trang Đại lý: thẻ Chiết khấu): ảnh + cột chữ gói trong .scene-photo-main,
+   ảnh chỉ phủ phần đó (từ mép trên mục), nội dung dưới nằm trên nền tối. */
+.scene-photo-main {
+  position: relative;
+  isolation: isolate;
+  margin-bottom: var(--space-7);
+}
+
+.scene-photo-bg {
+  position: relative;
+  z-index: 0;
+  margin: 0 0 calc(-1 * var(--space-9));
+  aspect-ratio: 1;
+  max-height: 72svh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.scene-photo-bg > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 45%;
+}
+
+/* Lớp phủ: vũng sáng vàng giữa ảnh (soft-light) + tan mép về nền tối */
+.scene-photo-bg::before,
+.scene-photo-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scene-photo-bg::before {
+  z-index: 1;
+  background: radial-gradient(55% 50% at 55% 50%, color-mix(in srgb, var(--gold-light) 30%, transparent), transparent 70%);
+  mix-blend-mode: soft-light;
+}
+
+/* Mép tan bằng mask (ảnh tự mờ dần về trong suốt → lộ đúng nền mục, không để lại vệt viền);
+   màu trong mask chỉ dùng độ đặc, không hiện ra. ::after chỉ làm tối nhẹ góc ảnh. */
+.scene-photo-bg {
+  --mask-solid: var(--bg-primary);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, var(--mask-solid) 14%, var(--mask-solid) 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, var(--mask-solid) 14%, var(--mask-solid) 55%, transparent 100%);
+}
+
+.scene-photo-bg::after {
+  z-index: 2;
+  background: radial-gradient(120% 90% at 55% 45%, transparent 55%, color-mix(in srgb, var(--bg-primary) 55%, transparent) 100%);
+}
+
+.reveal-ready .scene-photo-bg.reveal-media > img {
+  scale: 1.08;
+  transition: scale 1.8s var(--ease-out);
+}
+
+.reveal-ready .scene-photo-bg.reveal-media.is-visible > img {
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready .scene-photo-bg.reveal-media > img {
+    scale: 1;
+    transition: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .scene-photo {
+    display: grid;
+    align-items: center;
+    min-height: min(86svh, 760px);
+    padding-top: var(--section-y);
+  }
+
+  .scene-photo-bg {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(62vw, 900px);
+    max-height: none;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+
+  .scene-photo-main {
+    display: grid;
+    align-items: center;
+    min-height: min(72svh, 640px);
+  }
+
+  .scene-photo-main > .scene-photo-bg {
+    inset: calc(-1 * var(--section-y)) 0 calc(-1 * var(--space-5)) auto;
+  }
+
+  .scene-photo-bg {
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, color-mix(in srgb, var(--mask-solid) 35%, transparent) 20%, var(--mask-solid) 50%),
+      linear-gradient(to bottom, transparent 0%, var(--mask-solid) 16%, var(--mask-solid) 80%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, color-mix(in srgb, var(--mask-solid) 35%, transparent) 20%, var(--mask-solid) 50%),
+      linear-gradient(to bottom, transparent 0%, var(--mask-solid) 16%, var(--mask-solid) 80%, transparent 100%);
+    mask-composite: intersect;
+  }
+
+  .scene-photo-bg::after {
+    background: linear-gradient(to left, color-mix(in srgb, var(--bg-primary) 60%, transparent) 0%, transparent 14%);
   }
 }

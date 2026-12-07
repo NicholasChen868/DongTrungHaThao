@@ -66,6 +66,7 @@ SAU KHI LÀM:
 
 - **Tên thương hiệu**: `Maldala Duy Đức` — MỘT chữ L, đúng như in trên bao bì (anh Kha chốt 06/12/2026; trước đây ghi nhầm "Maldalla")
 - **Sản phẩm**: Đông trùng hạ thảo Tây Tạng — *Cordyceps sinensis* (KHÔNG phải *militaris* nuôi cấy). Không viết sản phẩm được "nuôi cấy" khi Bố chưa xác nhận quy trình
+- **Luôn gọi đủ tên `Maldala Duy Đức`** — KHÔNG gọi trống "Maldala" ở bất kỳ đâu: chữ hiển thị, nút, alt ảnh, chú thích, meta, manifest (anh Kha chốt 07/12/2026; có test canh)
 - **Hiển thị HTML**: `Maldala <span class="brand-accent">Duy Đức</span>`
 - **"Duy Đức"** luôn dùng class `.brand-accent` (màu `--gold-primary`)
 - **SEO meta tags**: Giữ nguyên "maldalladuyduc" trong meta để không ảnh hưởng SEO
@@ -124,14 +125,16 @@ Bảng màu lấy từ **packaging sản phẩm thật**:
 │                              chữ trên bao bì đã đối chiếu ảnh gốc. Thay bằng ảnh chụp gốc
 │                              độ phân giải cao khi Bố có.
 ├── that-tui-hop-lo-*.webp   ← túi + hộp + lọ (cảnh Thành phẩm, hero trang Đại lý)
-└── that-lo-*.webp           ← lọ (tờ Chi tiết sản phẩm, trang Câu chuyện)
+├── that-lo-*.webp           ← lọ (tờ Chi tiết sản phẩm, trang Câu chuyện)
+└── that-vien-nang-*.webp    ← viên nang thật trên lụa vàng, in chữ DUY DUC / Maldala (gốc 850px).
+                               Ảnh nền lớn (.scene-photo): mục Đại lý trang chủ + mục "Bắt đầu thế nào" trang Đại lý
 ```
 Nguồn gốc: tin đăng "Đông Trùng Hạ Thảo Maldala Duy Đức" (shop "Maldala Duy Đức") trên dropship.thitruongsi.com/product/2107075; anh Kha cho phép tải và dùng (06/12/2026).
+Ảnh `that-vien-nang` anh Kha tải về và xác nhận được phép dùng (07/12/2026).
 
 **Ảnh AI** (BẮT BUỘC nhãn "Ảnh mẫu"):
 ```
 ├── vong-doi-*.webp          ← 5 ảnh vòng đời viên nang (Gemini, anh Kha tạo theo viên nang thật)
-├── vien-nang-dong-*.webp    ← viên nang đóng (mục Đại lý)
 └── (ảnh AI cũ không dùng đã xóa khỏi public/images ngày 06/12/2026, còn trong lịch sử git)
 ```
 KHÔNG dùng mặt người do AI tạo làm "khách hàng thật". Ảnh nào có chữ thương hiệu/bao bì thì phải đối chiếu từng chữ với sản phẩm thật trước khi dùng (AI hay viết sai, vd. "Maidala").
