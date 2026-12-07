@@ -112,12 +112,19 @@
     <!-- Thanh tiến trình vòng đời: sợi sin đều, 6 nút = 6 cảnh (lifecycle.js dựng) -->
     <svg class="life-bar" aria-hidden="true" focusable="false"></svg>
 
-    <!-- HERO — hộp thật đặt trên bàn trưng bày: nền tĩnh (ánh sáng dịu, quầng đỏ thẫm, hoa văn chìm 4%),
-         khung chỉ vàng kép như tờ Chi tiết, dấu niêm "Hơn 15 năm · Một sản phẩm", dòng thông tin dưới nút. Không vòng lặp. -->
+    <!-- HERO — kiểu "màn chiếu điện ảnh": cao một màn, khung ngắm vàng 4 góc + vạch ngắm đáy (trang trí, aria-hidden),
+         dòng nhãn "// …" trên tiêu đề lớn, hộp thật to giữa quầng sáng + bụi vàng bay lên một lần rồi đứng yên,
+         dấu niêm "Hơn 15 năm · Một sản phẩm", dòng thông tin dưới nút. Không vòng lặp. -->
     <section class="hero scene-dark" id="hero" aria-labelledby="heroTitle" data-hide-fab>
       <div class="hero-bg" aria-hidden="true"><svg class="hero-pattern" viewBox="0 0 600 600" focusable="false"><path d="M300 580C198 515 73 503 -11 441M300 580C199 484 63 435 -20 348M300 580C227 472 111 402 53 305M300 580C241 442 133 334 88 213M300 580C274 442 193 322 177 201M300 580C301 421 245 267 253 130M300 580C333 438 308 290 343 169M300 580C365 440 374 281 435 163M300 580C383 473 415 336 492 247M300 580C409 486 476 352 574 276M300 580C411 521 488 416 587 371M300 580C429 542 535 451 648 425M120 580A180 180 0 0 1 480 580M60 580A240 240 0 0 1 540 580" /></svg></div>
+      <div class="hero-hud" aria-hidden="true">
+        <span class="hud-corner hud-corner--tl"></span><span class="hud-corner hud-corner--tr"></span>
+        <span class="hud-corner hud-corner--bl"></span><span class="hud-corner hud-corner--br"></span>
+        <div class="hud-bar"><span class="hud-label">// Quy trình</span><span class="hud-line"><span class="hud-tick"></span></span><span class="hud-label">Cuộn xuống ↓</span></div>
+      </div>
       <div class="container split">
         <div class="hero-media split-media">
+          <svg class="hero-dust" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><circle class="dust-dot" cx="462" cy="224" r="1.8"/><circle class="dust-dot hero-dust-glint" cx="428" cy="91" r="2.8"/><circle class="dust-dot" cx="396" cy="45" r="1.3"/><circle class="dust-dot hero-dust-glint" cx="71" cy="259" r="2.2"/><circle class="dust-dot" cx="32" cy="17" r="1.1"/><circle class="dust-dot" cx="98" cy="112" r="1.3"/><circle class="dust-dot hero-dust-glint" cx="499" cy="478" r="2.8"/><circle class="dust-dot hero-dust-glint" cx="42" cy="122" r="2.8"/><circle class="dust-dot" cx="115" cy="139" r="0.9"/><circle class="dust-dot" cx="282" cy="52" r="0.9"/><circle class="dust-dot" cx="423" cy="186" r="0.9"/><circle class="dust-dot" cx="424" cy="0" r="1.1"/><circle class="dust-dot" cx="464" cy="25" r="1.5"/><circle class="dust-dot" cx="490" cy="191" r="0.9"/><circle class="dust-dot hero-dust-glint" cx="283" cy="95" r="2.2"/><circle class="dust-dot" cx="135" cy="42" r="1.3"/><circle class="dust-dot" cx="8" cy="197" r="0.9"/><circle class="dust-dot" cx="67" cy="339" r="0.9"/><circle class="dust-dot" cx="30" cy="383" r="1.1"/><circle class="dust-dot" cx="341" cy="90" r="1.8"/><circle class="dust-dot" cx="95" cy="351" r="1.1"/><circle class="dust-dot" cx="197" cy="475" r="0.9"/><circle class="dust-dot hero-dust-glint" cx="135" cy="466" r="2.8"/><circle class="dust-dot" cx="296" cy="479" r="0.9"/><circle class="dust-dot hero-dust-glint" cx="105" cy="189" r="2.8"/><circle class="dust-dot" cx="21" cy="70" r="1.5"/><circle class="dust-dot" cx="129" cy="371" r="1.3"/><circle class="dust-dot" cx="415" cy="185" r="0.9"/><circle class="dust-dot" cx="45" cy="280" r="1.1"/><circle class="dust-dot" cx="8" cy="177" r="1.8"/><circle class="dust-dot" cx="227" cy="460" r="1.5"/><circle class="dust-dot" cx="416" cy="65" r="1.5"/><circle class="dust-dot" cx="91" cy="74" r="1.1"/><circle class="dust-dot" cx="409" cy="120" r="1.1"/><circle class="dust-dot" cx="79" cy="302" r="1.8"/><circle class="dust-dot" cx="98" cy="456" r="1.5"/><circle class="dust-dot" cx="52" cy="19" r="1.3"/><circle class="dust-dot" cx="119" cy="338" r="1.3"/><circle class="dust-dot" cx="210" cy="434" r="1.5"/><circle class="dust-dot hero-dust-glint" cx="147" cy="84" r="2.2"/><circle class="dust-dot" cx="489" cy="61" r="1.5"/><circle class="dust-dot" cx="459" cy="98" r="0.9"/><circle class="dust-dot" cx="35" cy="197" r="1.1"/><circle class="dust-dot" cx="30" cy="85" r="1.3"/><circle class="dust-dot" cx="266" cy="467" r="0.9"/><circle class="dust-dot hero-dust-glint" cx="490" cy="315" r="2.2"/><circle class="dust-dot" cx="261" cy="454" r="1.8"/><circle class="dust-dot" cx="18" cy="9" r="1.3"/><circle class="dust-dot" cx="350" cy="462" r="0.9"/><circle class="dust-dot" cx="299" cy="36" r="0.9"/><circle class="dust-dot" cx="500" cy="36" r="1.8"/><circle class="dust-dot hero-dust-glint" cx="184" cy="21" r="2.2"/><circle class="dust-dot" cx="369" cy="62" r="1.3"/><circle class="dust-dot" cx="450" cy="418" r="1.5"/><circle class="dust-dot" cx="472" cy="15" r="1.5"/><circle class="dust-dot hero-dust-glint" cx="304" cy="38" r="2.2"/><circle class="dust-dot" cx="58" cy="123" r="1.5"/><circle class="dust-dot" cx="42" cy="360" r="0.9"/><circle class="dust-dot" cx="155" cy="42" r="0.9"/><circle class="dust-dot" cx="115" cy="335" r="1.5"/><circle class="dust-dot" cx="390" cy="317" r="1.5"/><circle class="dust-dot" cx="128" cy="5" r="1.3"/><circle class="dust-dot" cx="72" cy="294" r="1.8"/><circle class="dust-dot hero-dust-glint" cx="85" cy="435" r="2.2"/></svg>
           <figure class="stage stage-photo hero-stage" data-photo="that">
             <img src="/images/that-hop-mo-800.webp"
               srcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
@@ -127,15 +134,16 @@
           <p class="hero-seal"><span class="hero-seal-small">Hơn</span> <span class="hero-seal-big">15 năm</span> <span class="hero-seal-small">Một sản phẩm</span></p>
         </div>
         <div class="hero-copy split-text">
+          <p class="hero-kicker"><span class="hero-slash" aria-hidden="true">//</span> Cordyceps sinensis · Tây Tạng</p>
           <h1 id="heroTitle">
-            <span class="hero-title-main">Đông Trùng Hạ Thảo</span>
+            <span class="hero-title-main">Đông Trùng <span class="hero-title-line"><span class="hero-slash" aria-hidden="true">//</span> Hạ Thảo</span></span>
             <span class="hero-title-brand">Maldala <span class="brand-accent">Duy Đức</span></span>
           </h1>
           <div class="btn-row">
             <a href="#partnership" class="btn btn-primary">Hợp tác cùng Maldala Duy Đức</a>
             <a href="#product" class="btn btn-secondary">Xem sản phẩm</a>
           </div>
-          <p class="hero-facts"><span class="hero-fact">GMP-WHO</span> <span class="hero-fact"><span class="hero-facts-dot" aria-hidden="true">·</span> Nguồn gốc Tây Tạng</span> <span class="hero-fact"><span class="hero-facts-dot" aria-hidden="true">·</span> 60 viên × 500mg</span></p>
+          <p class="hero-facts"><span class="hero-fact">GMP-WHO</span> <span class="hero-fact"><span class="hero-facts-dot" aria-hidden="true">·</span> 60 viên × 500mg</span></p>
         </div>
       </div>
     </section>

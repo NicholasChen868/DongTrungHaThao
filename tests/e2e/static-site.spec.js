@@ -293,9 +293,12 @@ test('AC-2 hero: 1 h1, 1 dòng phụ ≤ 12 từ, 2 nút, ảnh hộp mở thậ
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await expect(page.locator('#hero h1')).toHaveCount(1);
-    const subs = page.locator('#hero .hero-copy > p');
+    const subs = page.locator('#hero .hero-copy > p:not(.hero-kicker)');
     await expect(subs).toHaveCount(1);
     expect(countWords(await subs.innerText())).toBeLessThanOrEqual(12);
+    // Nhãn "// …" trên tiêu đề: một dòng ngắn
+    await expect(page.locator('#hero .hero-kicker')).toHaveCount(1);
+    expect(countWords(await page.locator('#hero .hero-kicker').innerText())).toBeLessThanOrEqual(6);
     const links = await page.locator('#hero a.btn').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
     expect(links).toEqual(['#partnership', '#product']);
     await waitAnimations(page);
@@ -818,7 +821,7 @@ test('nguồn: 0 Three.js / WebGL, dependencies không đổi, màu hình vẽ +
         '@vercel/analytics', '@vitest/coverage-v8', 'jsdom', 'terser', 'vite', 'vitest']);
 });
 
-test('hero (vòng 4): nền tĩnh aria-hidden không bắt chuột, 0 canvas / 0 vòng lặp, khung chỉ vàng kép, dấu niêm "Hơn 15 năm · Một sản phẩm", dòng thông tin, h1 Lora; nút bấm được', async ({ page }) => {
+test('hero (màn chiếu, 07/12/2026): nền tĩnh aria-hidden không bắt chuột, 0 canvas / 0 vòng lặp, khung ngắm 4 góc + bụi vàng (trang trí), dấu niêm "Hơn 15 năm · Một sản phẩm", dòng thông tin, h1 Lora; nút bấm được', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -828,12 +831,19 @@ test('hero (vòng 4): nền tĩnh aria-hidden không bắt chuột, 0 canvas / 0
     await expect(page.locator('canvas, .hero-light')).toHaveCount(0);
     // Không có hiệu ứng lặp vô hạn nào trên trang
     expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getComputedTiming?.().iterations === Infinity).length)).toBe(0);
-    // Khung chỉ vàng kép bao sân khấu (viền + đường trong)
-    const frame = await page.locator('#hero .hero-stage').evaluate((el) => { const c = getComputedStyle(el, '::before'); return { border: c.borderTopStyle, outline: c.outlineStyle, offset: c.outlineOffset }; });
-    expect(frame).toEqual({ border: 'solid', outline: 'solid', offset: '-7px' });
+    // Khung ngắm 4 góc + vạch ngắm đáy + bụi vàng: chỉ trang trí (aria-hidden, không bắt chuột); hero cao ≥ một màn trừ header
+    await expect(page.locator('#hero .hero-hud')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('#hero .hud-corner')).toHaveCount(4);
+    await expect(page.locator('#hero .hud-bar')).toBeVisible();
+    await expect(page.locator('#hero .hero-dust')).toHaveAttribute('aria-hidden', 'true');
+    expect(await page.locator('#hero .hero-hud').evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
+    expect((await page.locator('#hero').boundingBox()).height).toBeGreaterThanOrEqual(800 - 68 - 1);
+    // Không còn khung chỉ vàng quanh hộp (thay bằng quầng sáng)
+    expect(await page.locator('#hero .hero-stage').evaluate((el) => getComputedStyle(el, '::before').borderTopStyle)).toBe('none');
     await expect(page.locator('#hero .hero-seal')).toHaveText(/Hơn\s+15 năm\s+Một sản phẩm/);
     expect(await page.locator('#hero .hero-seal').evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('double');
-    await expect(page.locator('#hero .hero-facts')).toHaveText(/GMP-WHO\s*·\s*Nguồn gốc Tây Tạng\s*·\s*60 viên × 500mg/);
+    await expect(page.locator('#hero .hero-facts')).toHaveText(/GMP-WHO\s*·\s*60 viên × 500mg/);
+    await expect(page.locator('#hero .hero-kicker')).toHaveText(/\/\/\s*Cordyceps sinensis · Tây Tạng/);
     expect(await page.locator('#heroTitle').evaluate((h) => getComputedStyle(h).fontFamily)).toMatch(/Lora/);
     // Menu: nút "Liên hệ hợp tác" là nút viền (không tranh nút vàng của hero)
     expect(await page.locator('#navLinks .nav-cta').evaluate((a) => getComputedStyle(a).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
@@ -1379,7 +1389,7 @@ test('luật viết: 0 gạch dài, 0 "không phải … mà", 0 từ thổi ph�
             });
             document.querySelectorAll('.legal-article p').forEach((p) => { if (p.textContent.includes('Cookie phiên')) skip.push(p); });
             skip.forEach((n) => { n.hidden = true; });
-            const out = { text: document.body.innerText, heads: [...document.querySelectorAll('h1, h2, h3, summary, dt')].map((h) => h.textContent.replace(/\s+/g, ' ').trim()) };
+            const out = { text: document.body.innerText, heads: [...document.querySelectorAll('h1, h2, h3, summary, dt')].map((h) => { const c = h.cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); }) }; // bỏ ký hiệu trang trí (aria-hidden, vd. "//" trong h1 hero)
             skip.forEach((n) => { n.hidden = false; });
             return out;
         });

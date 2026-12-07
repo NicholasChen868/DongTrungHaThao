@@ -79,6 +79,230 @@
   }
 }
 
+/* ---------- HERO "màn chiếu điện ảnh" (theo mẫu anh Kha gửi 07/12/2026) ----------
+   Máy tính: cao đúng một màn (trừ header), chữ giữa dọc. Khung ngắm 4 góc vàng mảnh + vạch ngắm đáy
+   (trang trí, aria-hidden). Nhãn "// …" trên h1; "//" vàng cũng tách hai dòng tiêu đề. Hộp to hơn, bỏ khung chỉ,
+   đứng giữa quầng sáng đỏ thẫm – vàng; bụi vàng bay lên một lần rồi đứng yên (không lặp). */
+#hero {
+  isolation: isolate;
+}
+
+@media (min-width: 960px) {
+  #hero {
+    display: grid;
+    align-items: center;
+    min-height: calc(100svh - var(--header-h));
+  }
+}
+
+.hero-kicker {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.hero-slash {
+  margin-right: 0.1em;
+  font-style: italic;
+  letter-spacing: -0.04em;
+  color: var(--gold-primary);
+}
+
+.hero-title-line {
+  display: block;
+}
+
+.hero-title-line .hero-slash {
+  margin-right: 0.18em;
+  font-weight: var(--fw-medium);
+}
+
+/* Khung ngắm: 4 góc chữ L, nằm trong lề container */
+.hero-hud {
+  position: absolute;
+  inset: var(--space-5) var(--gutter) var(--space-5) var(--gutter-left);
+  z-index: 1;
+  pointer-events: none;
+  animation: hud-in 1.2s var(--ease-out) 0.2s both;
+}
+
+.hud-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 0 solid color-mix(in srgb, var(--gold-primary) 60%, transparent);
+}
+
+.hud-corner--tl {
+  top: 0;
+  left: 0;
+  border-width: 1px 0 0 1px;
+}
+
+.hud-corner--tr {
+  top: 0;
+  right: 0;
+  border-width: 1px 1px 0 0;
+}
+
+.hud-corner--bl {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 1px 1px;
+}
+
+.hud-corner--br {
+  right: 0;
+  bottom: 0;
+  border-width: 0 1px 1px 0;
+}
+
+/* Vạch ngắm đáy (chỉ máy tính): nhãn – đường mảnh có vạch vàng quét vào một lần – nhãn */
+.hud-bar {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .hud-bar {
+    position: absolute;
+    left: var(--space-7);
+    right: var(--space-7);
+    bottom: var(--space-2);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+}
+
+.hud-line {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.hud-tick {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 18%;
+  height: 3px;
+  background: linear-gradient(to right, transparent, var(--gold-primary));
+  border-radius: var(--radius-full);
+  animation: hud-sweep 1.6s var(--ease-out) 0.5s both;
+}
+
+@keyframes hud-in {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hud-sweep {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 18%;
+  }
+}
+
+/* Hộp: bỏ khung chỉ vàng, thay bằng quầng sáng đỏ thẫm – vàng sau hộp + đường sáng mặt bàn */
+#hero .stage.hero-stage::before {
+  inset: 0 -6% 2%;
+  background:
+    radial-gradient(38% 44% at 50% 52%, color-mix(in srgb, var(--gold-light) 26%, transparent), transparent 70%),
+    radial-gradient(56% 60% at 50% 58%, color-mix(in srgb, var(--crimson) 70%, transparent), transparent 72%);
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  filter: blur(4px);
+}
+
+#hero .stage.hero-stage::after {
+  left: 4%;
+  right: 4%;
+  bottom: 7.4%;
+  height: 8%;
+  background:
+    radial-gradient(48% 34% at 50% 58%, color-mix(in srgb, var(--bg-primary) 92%, transparent), transparent 100%),
+    linear-gradient(to right, transparent, color-mix(in srgb, var(--gold-light) 55%, transparent), transparent) 50% 62% / 100% 1px no-repeat;
+}
+
+#hero .hero-stage.stage-photo > img {
+  inset: -24% -3% 8.6%;
+  width: 106%;
+  height: 115.4%;
+}
+
+/* Bụi vàng quanh hộp: bay lên rồi đứng yên (một lần); giảm chuyển động thì hiện sẵn */
+.hero-dust {
+  position: absolute;
+  inset: -8% -4% 0;
+  z-index: 3;
+  width: 108%;
+  height: 108%;
+  overflow: visible;
+  pointer-events: none;
+  animation: dust-rise 2.6s var(--ease-out) 0.3s both;
+}
+
+.hero-dust .dust-dot {
+  fill: var(--gold-light);
+  opacity: 0.55;
+}
+
+.hero-dust .hero-dust-glint {
+  opacity: 0.9;
+  filter: blur(0.6px);
+}
+
+@keyframes dust-rise {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 959px) {
+  #hero .hero-media {
+    padding-top: 20%;
+  }
+
+  .hero-hud {
+    inset: var(--space-3) calc(var(--gutter) / 2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-hud,
+  .hud-tick,
+  .hero-dust {
+    animation: none;
+  }
+}
+
 /* ===================================
    VÒNG ĐỜI (#process, cảnh 1–4)
    Không JS / giảm chuyển động: danh sách bước tĩnh, mỗi bước một ảnh trên sân khấu.
