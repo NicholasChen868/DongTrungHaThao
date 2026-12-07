@@ -46,12 +46,19 @@ try {
 }
 
 // ===================================
-// SCROLL-SPY — menu đánh dấu mục đang xem (aria-current="true"); markup nav không đổi
+// SCROLL-SPY — menu đánh dấu mục đang xem (aria-current="true"); markup nav không đổi.
+// Mục "Trang chủ" đi cặp với hero; bấm "Trang chủ" ở trang chủ → cuộn mượt lên đầu (không tải lại trang).
 // ===================================
 function initScrollSpy() {
+  const home = document.querySelector('#navLinks a[data-nav-home]');
+  home?.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0 });
+  });
   if (!('IntersectionObserver' in window)) return;
   const links = [...document.querySelectorAll('#navLinks a[href^="/#"]')];
-  const pairs = links.map((a) => [a, document.getElementById(a.getAttribute('href').slice(2))]).filter(([, s]) => s);
+  const pairs = [[home, document.getElementById('hero')],
+    ...links.map((a) => [a, document.getElementById(a.getAttribute('href').slice(2))])].filter(([a, s]) => a && s);
   if (!pairs.length) return;
   const visible = new Set();
   const apply = () => {

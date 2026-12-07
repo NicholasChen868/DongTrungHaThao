@@ -7,6 +7,9 @@ import { test, expect } from '@playwright/test';
 import { CONTACT, WEB3FORMS_ACCESS_KEY } from '../../src/config.js';
 import { processSteps } from '../../data/processSteps.js';
 
+// Bề ngang vùng nội dung ở màn 1280: màn hình trừ phần lề trái nới thêm cho thanh menu dọc (84 − 32 = 52px)
+const CONTENT_1280 = 1280 - 52;
+
 const PAGES = [
     '/',
     '/cau-chuyen.html',
@@ -293,7 +296,7 @@ test('AC-2 hero: 1 h1, 1 dòng phụ ≤ 12 từ, 2 nút, ảnh hộp mở thậ
     expect(links).toEqual(['#partnership', '#product']);
     await waitAnimations(page);
     const stage = await page.locator('#hero .stage').boundingBox();
-    expect(stage.width / 1280).toBeGreaterThanOrEqual(0.45);
+    expect(stage.width / CONTENT_1280).toBeGreaterThanOrEqual(0.45);
     expect(stage.y + stage.height).toBeLessThanOrEqual(800);
     // Ảnh thật hộp mở: có alpha (webp tách nền), tải ưu tiên, có width/height, không nhãn
     const img = page.locator('#hero .stage-photo img');
@@ -341,7 +344,7 @@ test('AC-3 cảnh 5: thông số gập trong "Chi tiết sản phẩm" (đóng s
     await expect(cta).toHaveCount(1);
     await expect(cta).toHaveAttribute('href', '#partnership');
     await waitAnimations(page);
-    expect((await page.locator('#product .stage').boundingBox()).width / 1280).toBeGreaterThanOrEqual(0.45);
+    expect((await page.locator('#product .stage').boundingBox()).width / CONTENT_1280).toBeGreaterThanOrEqual(0.45);
     await details.locator('summary').focus();
     await page.keyboard.press('Enter');
     await expect(details).toHaveAttribute('open', '');
@@ -771,7 +774,9 @@ test('một hệ giao diện trên 7 trang (1280 + 390): cỡ/độ đậm h1 h2
                         bad.push(`nút "${el.textContent.trim().slice(0, 20)}" ${Math.round(el.getBoundingClientRect().height)}/${s.borderTopLeftRadius}/${s.backgroundColor}`);
                     }
                 });
-                document.querySelectorAll('.container').forEach((el) => { if (cs(el).paddingLeft !== allowed.gutter) bad.push(`container lề ${cs(el).paddingLeft}`); });
+                // Lề phải luôn là gutter; lề trái từ 960 đến 1383px rộng 84px (12 + 56 + 16) chừa chỗ thanh menu dọc
+                const leftGutter = innerWidth >= 960 && innerWidth <= 1383 ? '84px' : allowed.gutter;
+                document.querySelectorAll('.container').forEach((el) => { if (cs(el).paddingLeft !== leftGutter || cs(el).paddingRight !== allowed.gutter) bad.push(`container lề ${cs(el).paddingLeft} / ${cs(el).paddingRight}`); });
                 document.querySelectorAll('main > section').forEach((el) => {
                     const s = cs(el);
                     if (!el.classList.contains('is-live') && !allowed.pad.includes(s.paddingTop)) bad.push(`section ${el.id || el.className} đệm ${s.paddingTop}`);
@@ -927,9 +932,8 @@ test('trang đại lý: hero cùng khuôn sân khấu (cột 7–12), ảnh th�
     const m = await page.evaluate(() => {
         const c = document.querySelector('main .container');
         const r = c.getBoundingClientRect();
-        const pad = parseFloat(getComputedStyle(c).paddingLeft);
         const st = document.querySelector('main > section .stage').getBoundingClientRect();
-        return { left: r.left + pad, right: r.right - pad, sl: st.left, sr: st.right };
+        return { left: r.left + parseFloat(getComputedStyle(c).paddingLeft), right: r.right - parseFloat(getComputedStyle(c).paddingRight), sl: st.left, sr: st.right };
     });
     const col = (m.right - m.left - 11 * 32) / 12;
     expect(Math.abs(m.sl - (m.left + 6 * (col + 32)))).toBeLessThanOrEqual(1);
@@ -1107,15 +1111,47 @@ test('form: nút gửi có trạng thái đang gửi → đã gửi (khi có nơ
     await expect(btn).toHaveText('Đã gửi ✓');
 });
 
-test('menu mobile: mở thì khóa cuộn nền, đóng thì mở lại', async ({ page }) => {
+test('menu mobile: mở thì khóa cuộn nền, đóng thì mở lại; đã cuộn xuống vẫn thấy header + menu', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ['/', '/cau-chuyen.html']) {
+        await page.goto(path);
+        await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
+        await page.waitForTimeout(200);
+        // Bấm bằng JS: click của Playwright tự cuộn phần tử vào tầm nhìn, sẽ che mất lỗi header trôi
+        await page.evaluate(() => document.getElementById('navToggle').click());
+        await expect(page.locator('#navLinks'), path).toBeVisible();
+        expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), path).toBe('hidden');
+        // Lỗi cũ: khóa cả body → body thành khung cuộn, header dính trôi lên trên cùng menu (top -900)
+        expect(await page.evaluate(() => getComputedStyle(document.body).overflow), path).toBe('visible');
+        const header = await page.locator('#siteHeader').boundingBox();
+        const menu = await page.locator('#navLinks').boundingBox();
+        expect(header.y, path).toBe(0);
+        expect(menu.y, path).toBeGreaterThan(0);
+        expect(menu.y + menu.height, path).toBeLessThanOrEqual(844);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#navLinks'), path).toBeHidden();
+        expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), path).not.toBe('hidden');
+        expect(await page.evaluate(() => Math.round(window.scrollY)), path).toBe(900);
+    }
+});
+
+test('trang con có nút về trang chủ: "‹" ở logo + mục "Trang chủ"; từ trang chủ sang thì về đúng chỗ đang xem', async ({ page }) => {
+    for (const path of PAGES.filter((p) => p !== '/')) {
+        await page.goto(path);
+        await expect(page.locator('.site-header .nav-logo[data-back-home] .nav-back-icon'), path).toHaveCount(1);
+        await expect(page.locator('#navLinks a[href="/"][data-back-home]'), path).toHaveText('Trang chủ');
+    }
+    await page.goto('/');
+    await expect(page.locator('.site-header .nav-logo .nav-back-icon')).toHaveCount(0);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await page.locator('#navToggle').click();
-    await expect(page.locator('#navLinks')).toBeVisible();
-    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe('hidden');
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#navLinks')).toBeHidden();
-    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden');
+    await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
+    await page.waitForTimeout(200);
+    await page.evaluate(() => document.querySelector('#navLinks a[href="/cau-chuyen.html"]').click());
+    await page.waitForURL('**/cau-chuyen.html');
+    await page.evaluate(() => document.querySelector('.nav-logo[data-back-home]').click());
+    await page.waitForURL((u) => u.pathname === '/');
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(1000);
 });
 
 test('vùng bấm ≥ 44px ở 390 (trừ link nằm trong câu chữ và ô tick đã có nhãn)', async ({ page }) => {
@@ -1211,7 +1247,18 @@ test('tờ Chi tiết + thẻ trang Đại lý: mỗi mục đúng 1 icon nhỏ 
             return 0.2126 * r + 0.7152 * g + 0.0722 * b;
         };
         const mix = (top, bottom) => { const t = parse(top); const b = parse(bottom); return `rgb(${t.rgb.map((x, i) => Math.round(x * t.a + b.rgb[i] * (1 - t.a))).join(',')})`; };
-        const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (parse(c).a > 0) return c; } return getComputedStyle(document.body).backgroundColor; };
+        // Nền thật dưới chữ: thẻ kính có nền trong suốt nên cộng dồn các lớp nền từ lớp đặc đầu tiên trở lên
+        const bgOf = (el) => {
+            const layers = [];
+            let base = getComputedStyle(document.body).backgroundColor;
+            for (let e = el; e; e = e.parentElement) {
+                const c = getComputedStyle(e).backgroundColor;
+                const a = parse(c).a;
+                if (a >= 1) { base = c; break; }
+                if (a > 0) layers.push(c);
+            }
+            return layers.reverse().reduce((under, top) => mix(top, under), base);
+        };
         const ratio = (a, b) => { const x = lum(a); const y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
         return [...document.querySelectorAll(sel)].map((it) => {
             const icons = [...it.querySelectorAll(iconSel)];

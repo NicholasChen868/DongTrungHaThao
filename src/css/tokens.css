@@ -27,6 +27,9 @@
   --gold-soft: rgba(197, 150, 44, 0.12);
   --overlay: rgba(8, 5, 5, 0.78);
   --header-bg: rgba(8, 5, 5, 0.86);
+  --glass-bg: rgba(19, 16, 15, 0.8);          /* Kính mờ của menu: --bg-card trong suốt */
+  --glass-highlight: rgba(245, 239, 230, 0.07); /* Ánh sáng mép trên của kính, nền mục khi rê chuột */
+  --glass-surface: rgba(19, 16, 15, 0.6);      /* Kính tối cho thẻ, form: --bg-card trong suốt, nền cảnh hiện qua */
 
   /* --- Chữ --- */
   --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -65,10 +68,14 @@
   --section-y: clamp(3.5rem, 2rem + 6vw, 7rem); /* đệm trên/dưới duy nhất của mọi section */
   --grid-gap: 2rem;                            /* khe giữa 12 cột */
   --gutter: clamp(1.25rem, 0.8rem + 2vw, 2rem);
+  --gutter-left: var(--gutter);                /* lề trái; máy tính hẹp thì rộng ra chừa chỗ thanh menu dọc */
 
   --container: 1216px;      /* 1280px trừ 2 lề */
   --container-narrow: 720px;
   --header-h: 68px;
+  --rail-left: var(--space-3); /* Thanh menu dọc (máy tính): cách mép trái */
+  --rail-w: 3.5rem;            /* rộng khi thu gọn */
+  --rail-w-open: 15rem;        /* rộng khi mở */
 
   /* --- Bo góc: nút / thẻ / khối lớn --- */
   --radius-sm: 8px;
@@ -90,4 +97,20 @@
   --z-header: 100;
   --z-fab: 90;
   --z-toast: 200;
+}
+
+/* Máy tính hẹp hơn 1384px: lề TRÁI rộng bằng chỗ của thanh menu dọc để thanh không che nội dung
+   (từ 1384px lề tự nhiên của trang đã đủ rộng) */
+@media (min-width: 960px) and (max-width: 1383px) {
+  :root {
+    --gutter-left: calc(var(--rail-left) + var(--rail-w) + var(--space-4));
+  }
+}
+
+/* Trình duyệt không làm mờ được (máy cũ, trình duyệt trong app) → kính đổi sang nền đặc, chữ phía sau không lộ qua */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-bg: var(--bg-card);
+    --glass-surface: var(--bg-card);
+  }
 }

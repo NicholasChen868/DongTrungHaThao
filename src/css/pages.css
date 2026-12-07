@@ -38,7 +38,7 @@
 }
 
 .story-col {
-  max-width: calc(33em + 2 * var(--gutter));
+  max-width: calc(33em + var(--gutter) + var(--gutter-left));
   font-size: var(--fs-read);
 }
 
@@ -148,7 +148,8 @@
 .highlight-box {
   margin: var(--space-5) 0;
   padding: var(--space-5);
-  background: var(--bg-card);
+  background: var(--glass-surface);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }

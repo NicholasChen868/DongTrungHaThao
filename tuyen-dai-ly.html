@@ -28,7 +28,7 @@
 
   <header class="site-header" id="siteHeader">
     <nav class="container nav" aria-label="Menu chính">
-      <a href="/" class="nav-logo">Maldala <span class="brand-accent">Duy Đức</span></a>
+      <a href="/" class="nav-logo nav-logo-back" data-back-home title="Về trang chủ" aria-label="Về trang chủ Maldala Duy Đức"><svg class="nav-back-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" /></svg>Maldala <span class="brand-accent">Duy Đức</span></a>
       <button class="nav-toggle" id="navToggle" type="button" aria-controls="navLinks" aria-expanded="false"
         aria-label="Mở menu">
         <svg class="icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -39,13 +39,20 @@
           stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <path d="M6 6l12 12M18 6 6 18" />
         </svg>
+        <svg class="icon-rail" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
       </button>
       <ul class="nav-links" id="navLinks">
-        <li><a href="/#product" class="nav-link">Sản phẩm</a></li>
-        <li><a href="/#process" class="nav-link">Quy trình</a></li>
-        <li><a href="/cau-chuyen.html" class="nav-link">Câu chuyện</a></li>
-        <li><a href="/tuyen-dai-ly.html" class="nav-link" aria-current="page">Đại lý</a></li>
-        <li><a href="/#partnership" class="nav-link nav-cta">Liên hệ hợp tác</a></li>
+        <li class="nav-label" aria-hidden="true">Menu</li>
+        <li><a href="/" class="nav-link" data-back-home><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 10.5 12 3.5l8.5 7" /><path d="M5.5 9v11.5h13V9" /><path d="M10 20.5v-6h4v6" /></svg><span class="nav-text">Trang chủ</span></a></li>
+        <li><a href="/#product" class="nav-link"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3.5h6" /><path d="M9.5 3.5v2.2c0 .6-.3 1.1-.8 1.4L7.3 8A2.5 2.5 0 0 0 6 10.2v9a1.3 1.3 0 0 0 1.3 1.3h9.4a1.3 1.3 0 0 0 1.3-1.3v-9A2.5 2.5 0 0 0 16.7 8l-1.4-.9a1.6 1.6 0 0 1-.8-1.4V3.5" /><path d="M6 13h12" /></svg><span class="nav-text">Sản phẩm</span></a></li>
+        <li><a href="/#process" class="nav-link"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5.5" cy="18.5" r="2" /><circle cx="18.5" cy="5.5" r="2" /><path d="M7.5 18.5H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5" /></svg><span class="nav-text">Quy trình</span></a></li>
+        <li><a href="/cau-chuyen.html" class="nav-link"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5c-1.8-1.6-4.6-2.2-8.5-2v14c3.9-.2 6.7.4 8.5 2 1.8-1.6 4.6-2.2 8.5-2v-14c-3.9-.2-6.7.4-8.5 2Z" /><path d="M12 6.5v14" /></svg><span class="nav-text">Câu chuyện</span></a></li>
+        <li><a href="/tuyen-dai-ly.html" class="nav-link" aria-current="page"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 9.5 5 4h14l1.5 5.5" /><path d="M3.5 9.5a2.8 2.8 0 0 0 5.67 0 2.8 2.8 0 0 0 5.66 0 2.8 2.8 0 0 0 5.67 0" /><path d="M5 12v8.5h14V12" /><path d="M10 20.5v-5h4v5" /></svg><span class="nav-text">Đại lý</span></a></li>
+        <li class="nav-sep" aria-hidden="true"></li>
+        <li><a href="/#partnership" class="nav-link nav-cta"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9a1.5 1.5 0 0 1-1.5 1.5h-7.5l-4.5 4v-4H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5Z" /><path d="M7.5 9h9M7.5 12.5h5.5" /></svg><span class="nav-text">Liên hệ hợp tác</span></a></li>
       </ul>
     </nav>
   </header>

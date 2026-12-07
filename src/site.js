@@ -1,6 +1,6 @@
 // ===================================
 // SITE.JS — dùng chung cho MỌI trang
-// Menu mobile, viền header khi cuộn, hiện dần khi cuộn, thanh tiến độ đọc.
+// Menu mobile, nút về trang chủ ở trang con, viền header khi cuộn, hiện dần khi cuộn, thanh tiến độ đọc.
 // Không gọi mạng, không lưu dữ liệu. JS lỗi thì trang vẫn đọc được bình thường.
 // ===================================
 
@@ -11,7 +11,7 @@ function initNav() {
 
     const setOpen = (open) => {
         links.classList.toggle('is-open', open);
-        // Menu mobile mở → khóa cuộn nền (CSS chỉ áp dưới 960px)
+        // Menu mở → dưới 960px khóa cuộn nền; từ 960px thanh dọc mở rộng (CSS quyết định)
         document.documentElement.classList.toggle('nav-open', open);
         toggle.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
@@ -23,12 +23,42 @@ function initNav() {
         link.addEventListener('click', () => setOpen(false));
     });
 
+    // Bấm ra ngoài menu → đóng (điện thoại: khung kính; máy tính: thanh dọc đang mở rộng)
+    document.addEventListener('click', (e) => {
+        if (!links.classList.contains('is-open')) return;
+        if (links.contains(e.target) || toggle.contains(e.target)) return;
+        setOpen(false);
+    });
+
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && links.classList.contains('is-open')) {
             setOpen(false);
-            toggle.focus();
+            toggle.focus({ preventScroll: true }); // nút ☰ nằm trong header dính, luôn thấy — không cuộn trang
         }
     });
+}
+
+// Nút về trang chủ ở trang con ("‹ Maldala Duy Đức" và mục "Trang chủ" trong menu): vừa từ trang chủ sang
+// thì lùi lại một bước (về đúng chỗ đang xem); còn lại (mở thẳng link, đi từ trang khác, đã bấm link neo
+// trong trang) thì link "/" chạy bình thường.
+function initBackHome() {
+    const links = document.querySelectorAll('[data-back-home]');
+    if (!links.length) return;
+    let movedInPage = false;
+    window.addEventListener('hashchange', () => { movedInPage = true; });
+    const onClick = (e) => {
+        if (movedInPage || window.history.length < 2 || !document.referrer) return;
+        try {
+            const ref = new URL(document.referrer);
+            if (ref.origin === window.location.origin && (ref.pathname === '/' || ref.pathname === '/index.html')) {
+                e.preventDefault();
+                window.history.back();
+            }
+        } catch {
+            // referrer lạ → để link "/" chạy
+        }
+    };
+    links.forEach((a) => a.addEventListener('click', onClick));
 }
 
 function initHeader() {
@@ -265,7 +295,7 @@ function initPointerTilt() {
     });
 }
 
-for (const init of [initNav, initHeader, initShowReveal, () => observeReveal(), initReadingProgress, initFabAutoHide, initStageMotion, initPointerTilt]) {
+for (const init of [initNav, initBackHome, initHeader, initShowReveal, () => observeReveal(), initReadingProgress, initFabAutoHide, initStageMotion, initPointerTilt]) {
     try {
         init();
     } catch (err) {

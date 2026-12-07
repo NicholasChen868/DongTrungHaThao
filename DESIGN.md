@@ -5,9 +5,18 @@ Nguồn sự thật cho giao diện cả site. Thứ gì không có ở đây th
 ## Token
 - **Màu:** chỉ 5 màu gốc (`--crimson`, `--gold-primary`, `--gold-light`, `--bg-primary`, `--text-primary`) và màu suy ra trong `tokens.css`; độ trong pha bằng `color-mix`.
 - **Chữ:** Be Vietnam Pro cho mọi chữ, trừ Lora (serif cổ điển như chữ trên nắp hộp) ở đúng bốn chỗ: **h1 mọi trang** (Lora 600), câu trích nghiêng của trang Câu chuyện (một lần), tên sản phẩm trên tờ Chi tiết, số trong dấu niêm hero ("15 năm"). Lý do chọn Lora cho h1 (vòng 4, đã chụp so với Be Vietnam Pro): cùng giọng với bao bì và tờ Chi tiết, cho chất "nhà làm lâu năm" thay vì "startup".
-- **Khoảng cách:** thang `--space-1…9`; mọi section đệm trên/dưới đúng một token `--section-y` (thân bài trang đọc dài: nửa nhịp phía trên); một container rộng `--container`, lề `--gutter`, lưới 12 cột khe `--grid-gap`.
+- **Khoảng cách:** thang `--space-1…9`; mọi section đệm trên/dưới đúng một token `--section-y` (thân bài trang đọc dài: nửa nhịp phía trên); một container rộng `--container`, lề `--gutter` (lề trái `--gutter-left`, xem mục Menu), lưới 12 cột khe `--grid-gap`.
 - **Bo / bóng:** nút `--radius-sm`, thẻ `--radius-md`, khối lớn `--radius-lg`; bóng chỉ `--shadow-md` (thẻ nổi) và `--shadow-lg` (hình trên sân khấu).
 - **Chuyển động:** một thời lượng hiện `--transition-reveal`, easing `--ease-out`.
+
+## Chất liệu kính (một kiểu cho mọi bề mặt nổi, từ 07/12/2026)
+Mọi bề mặt nổi dùng chung một chất liệu: nền trong suốt + làm mờ phía sau (`backdrop-filter`) + viền sáng mảnh `--border` + ánh sáng mép trên `--glass-highlight`. Ba token, đều là bản trong suốt của màu sẵn có: `--glass-bg` (menu, thông báo: cần đọc rõ trên mọi nền), `--glass-surface` (thẻ, khung nổi bật, thẻ liên hệ, form), `--glass-highlight`. Cũng là kính: nhãn "Ảnh mẫu", dấu niêm ở hero, nút Zalo nổi. Trình duyệt không làm mờ được thì kính tự đổi sang nền đặc `--bg-card`. Không phải kính: nút chính (vàng đặc), tờ Chi tiết sản phẩm (tờ giấy đỏ thẫm), footer.
+
+## Menu (một bản cho cả 7 trang)
+6 mục có biểu tượng nét + chữ: Trang chủ · Sản phẩm · Quy trình · Câu chuyện · Đại lý · (đường kẻ) · Liên hệ hợp tác (viền vàng). Mục đang xem là viên kính vàng.
+- **Điện thoại (< 960px):** nút ☰ tròn bằng kính ở header mở khung kính nổi có nhãn "MENU"; khóa cuộn nền; đóng bằng ✕, Esc, chọn mục hoặc bấm ra ngoài.
+- **Máy tính (≥ 960px):** thanh dọc kính nổi bên trái, mặc định thu gọn chỉ biểu tượng (rê chuột / focus hiện tên); nút tròn ở mép mở rộng thành biểu tượng + chữ, đè lên nội dung. Từ 960 đến 1383px lề trái của trang (`--gutter-left`) rộng 84px chừa chỗ cho thanh; lề phải vẫn là `--gutter`.
+- **Trang con:** logo có mũi tên "‹" về trang chủ; vừa từ trang chủ sang thì về đúng chỗ đang xem.
 
 ## Thang chữ (mỗi vai một cỡ)
 h1 `--fs-display` (Lora 600) · h2 `--fs-2xl` (tiêu đề mục và tiêu đề cảnh vòng đời) · h3 `--fs-md` · dòng phụ `--fs-md` thường · chữ thân `--fs-base` (bài đọc dài: `--fs-read`, 17 → 20px) · số lớn của cảnh vòng đời (hiện chỉ cảnh Đóng viên nang có số thật: 500mg) `--fs-display` vàng, đơn vị bằng nửa cỡ số · nhãn / chú thích `--fs-sm` · huy hiệu `--fs-xs`.
@@ -23,9 +32,9 @@ Hai ngoại lệ có tên (markup chung không sửa được): h2 nhãn cột f
    **Sân khấu dính của vòng đời** (cảnh 1–4 khi có JS): vật thể to (cột 6–12, ≥ 48% bề ngang ở 1000–1280; ~84% ở 390); khối chữ ở vị trí cố định, không chồng vật thể — từ 960px ở cột 1–4 (cùng trục chữ cả trang), nhỏ hơn thì ngay dưới vật thể. Trong khối: nhãn nhỏ chữ thường "Quy trình sản xuất" → số + đơn vị (nếu có) → tên cảnh (h2) → nút "Đọc câu chuyện".
 5. **Ảnh vòng đời** (ảnh AI đúng sản phẩm thật: viên nang đục màu đồng nâu, Đông Trùng Hạ Thảo Tây Tạng nguyên con): 1 Chọn nguyên liệu `vong-doi-1-nguyen-lieu` (đống đông trùng nguyên con) · 2 Sơ chế, kiểm định `vong-doi-2-kiem-dinh` (3 con trên đĩa thủy tinh) · 3 Sấy thăng hoa `vong-doi-3-say-thang-hoa` (đống bột + 2 con) · 4 Đóng viên nang `vong-doi-4-dong-nang` (viên nang mở, thân đầy bột) · 6 Sử dụng `vong-doi-6-su-dung` (ly nước ấm + 2 viên) · Đại lý `vien-nang-dong` (một viên nang đóng). Không còn hình vẽ SVG.
 6. **Vòng đời** — 6 cảnh theo thứ tự thật; cảnh 1–4 trên một sân khấu dính (sticky) theo tiến độ cuộn; giảm chuyển động / không JS → danh sách bước tĩnh, mỗi bước một ảnh. Có JS: 4 ảnh chồng nhau đổi theo tiến độ cuộn bằng một kiểu duy nhất (ảnh cũ mờ + thu nhẹ + trôi lên, ảnh mới hiện + phóng nhẹ; chỉ opacity + translate/scale).
-7. **Thanh tiến trình** — một sợi hình sin đều ở mép trái màn hình, đúng 6 nút cách đều, vẽ dần theo cảnh.
+7. **Thanh tiến trình** — một sợi hình sin đều ở mép màn hình (điện thoại: mép trái; máy tính: mép phải, vì mép trái là thanh menu dọc), đúng 6 nút cách đều, vẽ dần theo cảnh.
 8. **Danh sách bước** — số tròn + h3 (+ một dòng); dùng cho vòng đời tĩnh và các bước hợp tác.
-9. **Thẻ** — nền `--bg-card`, viền mảnh, bo `--radius-md`; dùng cho hình thức hợp tác, quyền lợi (trang Đại lý). Mỗi thẻ có icon + watermark (mục 12).
+9. **Thẻ** — nền kính `--glass-surface`, viền mảnh, bo `--radius-md`; dùng cho hình thức hợp tác, quyền lợi (trang Đại lý). Mỗi thẻ có icon + watermark (mục 12).
 10. **Thẻ liên hệ** (Gọi / Zalo) và **form** — ô cao 50px, lỗi hiện dưới ô.
 11. **Huy hiệu** — "Ảnh mẫu" (viên tròn nhỏ, chỉ trên ảnh AI) và con dấu GMP-WHO (xem mục 13).
 12. **Mục có icon + watermark** (một quy tắc cho thẻ trang Đại lý và các mục của tờ Chi tiết sản phẩm): một bộ icon nét duy nhất (sprite `<symbol id="i-…">` trong HTML, gọi bằng `<use>`, `aria-hidden`, không thư viện / ảnh ngoài). **Icon nhỏ** 26px, nét 1.6 (≈ 1.7px), đầu nét tròn, màu `--gold-primary`, đứng trên tiêu đề thẻ hoặc cạnh nhãn mục. **Watermark** cùng hình: cao ≈ 60–70% mục (tối thiểu 120px; mục chính Thành phần ≈ 92%, tối thiểu 170px), đặt góc dưới-phải (hoặc trên-phải khi mục cạnh đã dùng góc dưới), lệch ra ngoài ~25% kích thước mình và bị mục cắt (`overflow: hidden`), màu vàng 7%, nét 1.1 (dày hơn icon nhỏ khi phóng to), nằm sau chữ (`z-index: -1` trong mục `isolation: isolate`), không bắt chuột. Hover: dịch ≤ 6px (chỉ transform); giảm chuyển động: đứng yên. Chữ chồng lên watermark vẫn ≥ 4.5:1.

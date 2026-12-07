@@ -377,7 +377,8 @@
   }
 }
 
-/* Thanh tiến trình: sợi sin đều ở mép trái màn hình, 6 nút = 6 cảnh (lifecycle.js dựng) */
+/* Thanh tiến trình: sợi sin đều ở mép màn hình, 6 nút = 6 cảnh (lifecycle.js dựng).
+   Điện thoại: mép trái. Máy tính (từ 960px): mép phải, vì mép trái là thanh menu dọc. */
 .life-bar {
   position: fixed;
   top: 50%;
@@ -390,6 +391,13 @@
   opacity: 0;
   transform: translateY(-50%);
   transition: opacity var(--transition-base);
+}
+
+@media (min-width: 960px) {
+  .life-bar {
+    left: auto;
+    right: max(4px, calc(var(--gutter) / 2 - 8px));
+  }
 }
 
 .life-bar.is-on {
@@ -894,7 +902,7 @@
   text-decoration: none;
   background:
     radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold-primary) 16%, transparent), transparent 60%),
-    var(--bg-card);
+    var(--glass-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-light) 18%, transparent);
@@ -984,7 +992,7 @@
   padding: var(--space-6) var(--space-5);
   background:
     linear-gradient(to bottom, color-mix(in srgb, var(--gold-light) 6%, transparent), transparent 30%),
-    var(--bg-elevated);
+    var(--glass-surface);
   border: 1px solid var(--border);
   border-top-color: var(--border-gold);
   border-radius: var(--radius-lg);

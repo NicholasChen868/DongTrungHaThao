@@ -141,13 +141,13 @@ main:focus {
 /* --- Bố cục: một container, một nhịp section --- */
 .container {
   width: 100%;
-  max-width: calc(var(--container) + 2 * var(--gutter));
+  max-width: calc(var(--container) + var(--gutter) + var(--gutter-left));
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: var(--gutter-left) var(--gutter);
 }
 
 .container-narrow {
-  max-width: calc(var(--container-narrow) + 2 * var(--gutter));
+  max-width: calc(var(--container-narrow) + var(--gutter) + var(--gutter-left));
 }
 
 .section {
@@ -327,7 +327,7 @@ main:focus {
   font-size: var(--fs-sm);
   line-height: 1.5;
   color: var(--text-primary);
-  background: var(--bg-elevated);
+  background: var(--glass-bg);
   border: 1px solid var(--gold-primary);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);

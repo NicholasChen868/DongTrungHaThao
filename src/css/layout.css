@@ -9,11 +9,20 @@
   position: sticky;
   top: 0;
   z-index: var(--z-header);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition-base);
+}
+
+/* Nền kính của header nằm ở lớp ::before: phần tử có backdrop-filter chặn backdrop-filter của phần tử con,
+   đặt ở đây thì khung menu kính bên trong vẫn làm mờ được nội dung trang phía sau. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--header-bg);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid transparent;
-  transition: border-color var(--transition-base);
 }
 
 .site-header.is-scrolled {
@@ -44,20 +53,47 @@
   color: var(--text-primary);
 }
 
+/* Trang con: mũi tên "‹" trước logo = nút về trang chủ. Header dính trên cùng nên cuộn tới đâu cũng thấy.
+   Giữ inline-block (không flex) để không mất khoảng trắng giữa "Maldala" và "Duy Đức". */
+.nav-back-icon {
+  display: inline-block;
+  width: 1.375rem;
+  height: 1.375rem;
+  stroke-width: 2.5;
+  margin-left: calc(var(--space-1) * -1);
+  margin-right: var(--space-2);
+  vertical-align: -0.22em;
+  color: var(--gold-primary);
+  transition: transform var(--transition-base);
+}
+
+.nav-logo-back:hover .nav-back-icon,
+.nav-logo-back:focus-visible .nav-back-icon {
+  transform: translateX(-3px);
+}
+
+/* Nút ☰: viên kính tròn, cùng chất liệu với khung menu */
 .nav-toggle {
   display: inline-grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-right: calc(var(--space-3) * -1);
-  background: none;
-  border: 0;
+  width: 44px;
+  height: 44px;
+  background: var(--glass-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--text-primary);
-  border-radius: var(--radius-sm);
   cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.nav-toggle:hover,
+.nav-toggle[aria-expanded="true"] {
+  border-color: var(--border-gold);
 }
 
 .nav-toggle .icon-close,
+.nav-toggle .icon-rail,
 .nav-toggle[aria-expanded="true"] .icon-open {
   display: none;
 }
@@ -66,27 +102,37 @@
   display: block;
 }
 
+/* --- Menu kính mờ (một chất liệu cho cả 7 trang) ---
+   Điện thoại: khung kính nổi dưới nút ☰. Máy tính: thanh kính bo tròn trong header.
+   Nền thẻ trong suốt + làm mờ phía sau, viền sáng mảnh, ánh sáng mép trên; mục đang xem là "viên kính vàng". */
 .nav-links {
   list-style: none;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 
-/* Menu mobile: trượt xuống + mờ dần khi mở, khóa cuộn nền */
 @media (max-width: 959px) {
   .nav-links {
     position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
+    top: calc(100% + var(--space-2));
+    right: var(--gutter);
+    width: min(100% - 2 * var(--gutter), 22rem);
+    max-height: calc(100vh - var(--header-h) - var(--space-5));
+    max-height: calc(100dvh - var(--header-h) - var(--space-5));
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    padding: var(--space-3) var(--gutter) var(--space-6);
-    background: var(--bg-primary);
-    border-bottom: 1px solid var(--border);
-    box-shadow: var(--shadow-lg);
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-highlight);
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px);
+    transform: translateY(-8px) scale(0.98);
+    transform-origin: top right;
     transition: opacity var(--transition-base), transform var(--transition-base), visibility var(--transition-base);
   }
 
@@ -96,46 +142,85 @@
     transform: none;
   }
 
-  html.nav-open,
-  html.nav-open body {
+  .nav-label {
+    padding: var(--space-1) var(--space-3) var(--space-2);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .nav-sep {
+    height: 1px;
+    margin: var(--space-2) var(--space-3);
+    background: var(--border);
+  }
+
+  /* Khóa cuộn nền chỉ ở html (truyền lên khung nhìn). body phải về overflow: visible — nếu không (kể cả
+     overflow-x: hidden sẵn có ở base.css) body thành khung cuộn riêng, header dính (sticky) bám theo body
+     và trôi khỏi màn hình cùng menu khi trang đã cuộn xuống. */
+  html.nav-open {
     overflow: hidden;
+  }
+
+  html.nav-open body {
+    overflow: visible;
   }
 }
 
 .nav-link {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
   min-height: 48px;
-  padding-inline: var(--space-2);
+  padding-inline: var(--space-3);
   font-size: var(--fs-base);
   font-weight: var(--fw-medium);
   color: var(--text-secondary);
   text-decoration: none;
-  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.nav-link:hover,
-.nav-link[aria-current="page"],
-.nav-link[aria-current="true"] {
+.nav-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-link:hover {
   color: var(--text-primary);
+  background: var(--glass-highlight);
 }
 
-/* Trang hiện tại (page) hoặc mục đang xem khi cuộn (true — scroll-spy trang chủ) */
+/* Trang hiện tại (page) hoặc mục đang xem khi cuộn (true — scroll-spy trang chủ): viên kính vàng */
 .nav-link[aria-current="page"],
 .nav-link[aria-current="true"]:not(.nav-cta) {
-  text-decoration: underline;
-  text-decoration-color: var(--gold-primary);
-  text-underline-offset: 0.45em;
+  color: var(--text-primary);
+  background: var(--gold-soft);
+  border-color: var(--border-gold);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.nav-link[aria-current="page"] .nav-icon,
+.nav-link[aria-current="true"]:not(.nav-cta) .nav-icon {
+  color: var(--gold-light);
 }
 
 /* Nút "Liên hệ hợp tác" trên menu: viền vàng (nút phụ). Mỗi màn chỉ có một nút vàng đặc là nút chính của mục
    đang xem, nên menu không tranh với nút chính của hero (một quy tắc cho cả 7 trang). */
 .nav-links .nav-cta {
   justify-content: center;
-  margin-top: var(--space-3);
   color: var(--gold-light);
   background: transparent;
-  border: 1px solid var(--border-gold);
+  border-color: var(--border-gold);
   font-weight: var(--fw-semibold);
 }
 
@@ -150,34 +235,144 @@
   box-shadow: 0 0 0 3px var(--gold-soft);
 }
 
+/* Máy tính: thanh dọc kính nổi bên trái. Thu gọn = chỉ biểu tượng (rê chuột hiện tên);
+   nút tròn ở mép mở rộng thành biểu tượng + chữ, đè lên nội dung, bấm ra ngoài / Esc / chọn mục thì thu lại.
+   Nội dung không bị che: từ 960 đến 1383px lề trái của trang (--gutter-left, tokens.css) rộng bằng chỗ của thanh. */
 @media (min-width: 960px) {
-  .nav-toggle {
-    display: none;
-  }
-
   .nav-links,
   .nav-links.is-open {
-    position: static;
+    position: fixed;
+    top: calc(var(--header-h) + var(--space-4));
+    left: var(--rail-left);
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-2);
-    padding: 0;
-    background: none;
-    border: 0;
-    box-shadow: none;
+    flex-direction: column;
+    gap: var(--space-1);
+    width: var(--rail-w);
+    padding: var(--space-1);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-highlight);
+    transition: width var(--transition-base);
+  }
+
+  .nav-links.is-open {
+    width: var(--rail-w-open);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-highlight);
+  }
+
+  /* Nhãn "MENU" chỉ hiện khi mở rộng (thu gọn thì chỗ đó là nút tròn) */
+  .nav-label {
+    display: none;
+    padding: var(--space-2) var(--space-3) var(--space-1);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .nav-links.is-open .nav-label {
+    display: block;
+  }
+
+  .nav-sep {
+    height: 1px;
+    margin: var(--space-1) var(--space-2);
+    background: var(--border);
   }
 
   .nav-link {
-    min-height: 44px;
-    padding-inline: var(--space-3);
+    position: relative;
+    justify-content: center;
+    min-height: 46px;
+    padding-inline: 0;
     font-size: var(--fs-sm);
   }
 
-  .nav-links .nav-cta {
-    margin: 0 0 0 var(--space-3);
-    padding-inline: var(--space-5);
+  .nav-links.is-open .nav-link {
+    justify-content: flex-start;
+    padding-inline: var(--space-3);
   }
+
+  /* Thu gọn: tên mục là nhãn nổi bên phải biểu tượng, hiện khi rê chuột hoặc focus bằng bàn phím */
+  .nav-links:not(.is-open) .nav-text {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + var(--space-4));
+    padding: var(--space-1) var(--space-3);
+    white-space: nowrap;
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-4px, -50%);
+    pointer-events: none;
+    transition: opacity var(--transition-fast), transform var(--transition-fast), visibility var(--transition-fast);
+  }
+
+  .nav-links:not(.is-open) .nav-link:hover .nav-text,
+  .nav-links:not(.is-open) .nav-link:focus-visible .nav-text {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+  }
+
+  /* Nút tròn ở mép thanh: mũi tên › mở rộng, quay lại ‹ khi đang mở */
+  .nav-toggle {
+    position: fixed;
+    top: calc(var(--header-h) + var(--space-4) + var(--space-3));
+    left: calc(var(--rail-left) + var(--rail-w) - 14px);
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+    transition: left var(--transition-base), border-color var(--transition-fast);
+  }
+
+  /* vùng bấm rộng hơn hình nút */
+  .nav-toggle::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+
+  html.nav-open .nav-toggle {
+    left: calc(var(--rail-left) + var(--rail-w-open) - 14px);
+  }
+
+  .nav-toggle .icon-open,
+  .nav-toggle .icon-close,
+  .nav-toggle[aria-expanded="true"] .icon-close {
+    display: none;
+  }
+
+  .nav-toggle .icon-rail {
+    display: block;
+    transition: transform var(--transition-base);
+  }
+
+  .nav-toggle[aria-expanded="true"] .icon-rail {
+    transform: rotate(180deg);
+  }
+}
+
+/* --- Nền kính dùng chung cho mọi bề mặt nổi (DESIGN.md, mục "Chất liệu kính") ---
+   Thẻ, khung nổi bật, thẻ liên hệ, form, thông báo, nhãn "Ảnh mẫu", dấu niêm, nút Zalo nổi:
+   nền trong suốt + làm mờ phía sau + viền sáng mảnh + ánh sáng mép trên. Màu nền riêng khai ở từng component. */
+.card,
+.highlight-box,
+.contact-line,
+.contact-form,
+.toast,
+.sample-badge,
+.hero-seal,
+.fab-btn--zalo {
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
 }
 
 /* --- Footer --- */
@@ -332,7 +527,7 @@
 
 .fab-btn--zalo {
   color: var(--text-primary);
-  background: var(--crimson);
+  background: color-mix(in srgb, var(--crimson) 82%, transparent);
   border: 1px solid var(--border-gold);
 }
 
@@ -656,7 +851,7 @@
   aspect-ratio: 1;
   padding: var(--space-3);
   text-align: center;
-  background: color-mix(in srgb, var(--bg-primary) 82%, var(--crimson));
+  background: color-mix(in srgb, color-mix(in srgb, var(--bg-primary) 82%, var(--crimson)) 72%, transparent);
   border: 3px double var(--gold-primary);
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-md);
@@ -756,9 +951,10 @@
   gap: var(--space-2);
   padding: var(--space-5);
   color: var(--text-primary);
-  background: var(--bg-card);
+  background: var(--glass-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 
 /* ===================================
