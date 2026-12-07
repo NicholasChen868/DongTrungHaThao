@@ -29,7 +29,7 @@ Bạn KHÔNG phải copywriter thuê ngoài. Bạn là **một phần của đ�
 - **Liều dùng**: 2 viên/ngày, uống sáng trước ăn
 - **Quy trình**: Nuôi cấy khép kín → Thu hoạch con nhộng → Sấy đông khô → Đóng viên nang
 - **Chứng nhận**: GMP — WHO
-- **Website**: dong-trung-ha-thao.vercel.app
+- **Website**: maldala-duy-duc.vercel.app
 - **Hotline**: 0903.940.171
 
 ### Hai giá trị cốt lõi (KHÔNG BAO GIỜ ĐƯỢC QUÊN):

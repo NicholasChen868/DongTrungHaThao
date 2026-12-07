@@ -31,4 +31,4 @@ cd /Volumes/Personal/DongTrungHaThao && git commit -m "emoji Mô tả chi tiết
 cd /Volumes/Personal/DongTrungHaThao && git push origin main
 ```
 
-6. Verify deployment at https://dong-trung-ha-thao.vercel.app/ using browser_subagent
+6. Verify deployment at https://maldala-duy-duc.vercel.app/ using browser_subagent

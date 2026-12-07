@@ -100,7 +100,7 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 - [ ] **Điều khoản sử dụng, Điều 5** vẫn ghi "Một số khu vực Website yêu cầu tài khoản đăng nhập" — website không còn
       đăng nhập. Cần người duyệt câu chữ pháp lý trước khi sửa (`generate_policies.cjs`).
 - [ ] **Tên miền trong chính sách** — 3 trang pháp lý ghi `maldalladuyduc.com` (chưa tồn tại); website thật là
-      `dong-trung-ha-thao.vercel.app`.
+      `maldala-duy-duc.vercel.app`.
 - [ ] **Rà với Bố các câu trên trang đại lý** (lấy từ nội dung cũ): "Không thu phí tham gia, không áp doanh số",
       "Trao đổi 1:1, có tài liệu sản phẩm", "gọi lại trong vòng 24 giờ làm việc", "ký hợp đồng đại lý bằng văn bản".
 - [ ] **Mạng xã hội** — link Facebook / TikTok / YouTube `@maldalladuyduc` và nút Messenger đã gỡ (06/12/2026)
@@ -110,9 +110,9 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
       nên **giữ Vercel miễn phí**. Ngày Bố bắt đầu gửi link cho khách: chuyển sang **Railway gói Hobby (5 USD/tháng)**
       trên một **tài khoản riêng của gia đình** (không dùng chung tài khoản công việc), hoặc một host miễn phí có
       điều khoản cho phép thương mại. Khi chuyển: thay `vercel.json` (CSP + redirect) bằng cấu hình tương đương,
-      gỡ `@vercel/analytics`, đổi link `dong-trung-ha-thao.vercel.app` trong `index.html`, `public/sitemap.xml`, `public/robots.txt`.
+      gỡ `@vercel/analytics`, đổi link `maldala-duy-duc.vercel.app` trong `index.html`, `cau-chuyen.html`, `tuyen-dai-ly.html`, `public/sitemap.xml`, `public/robots.txt`.
 - [ ] (Tùy chọn) **Tên miền riêng** — nếu mua thì bật tự động gia hạn nhiều năm,
-      rồi sửa link `dong-trung-ha-thao.vercel.app` trong `index.html`, `public/sitemap.xml`, `public/robots.txt`.
+      rồi sửa link `maldala-duy-duc.vercel.app` trong `index.html`, `cau-chuyen.html`, `tuyen-dai-ly.html`, `public/sitemap.xml`, `public/robots.txt`.
 
 ---
 

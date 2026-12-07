@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dong-trung-ha-thao.vercel.app/sitemap.xml
+Sitemap: https://maldala-duy-duc.vercel.app/sitemap.xml
