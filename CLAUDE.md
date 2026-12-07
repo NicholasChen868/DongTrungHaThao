@@ -132,6 +132,10 @@ Bảng màu lấy từ **packaging sản phẩm thật**:
 Nguồn gốc: tin đăng "Đông Trùng Hạ Thảo Maldala Duy Đức" (shop "Maldala Duy Đức") trên dropship.thitruongsi.com/product/2107075; anh Kha cho phép tải và dùng (06/12/2026).
 Ảnh `that-vien-nang` anh Kha tải về và xác nhận được phép dùng (07/12/2026).
 
+**Ảnh chia sẻ link** (`og-share.jpg`, 1200×630, hiện khi gửi link qua Zalo / Facebook): ghép từ ảnh THẬT hộp mở + chữ cùng kiểu banner trang chủ (dựng 07/12/2026, thay ảnh AI viên nang vàng cũ). Đổi chữ banner thì dựng lại ảnh này.
+
+**Biểu tượng web** (`icon-192.png`, `icon-512.png`): chữ **M** Lora vàng trong vòng vàng kép trên nền đỏ thẫm – tối, cùng họ con dấu "15 năm" (anh Kha chọn 07/12/2026, thay hình cây nấm AI cũ). Nền tràn mép để hệ điều hành tự bo góc. Khi Bố có file logo "DUY DUC" thật thì thay bằng logo thật.
+
 **Ảnh AI** (BẮT BUỘC nhãn "Ảnh mẫu"):
 ```
 ├── vong-doi-*.webp          ← 5 ảnh vòng đời viên nang (Gemini, anh Kha tạo theo viên nang thật)

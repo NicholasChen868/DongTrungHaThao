@@ -199,12 +199,20 @@ main:focus {
   font-weight: var(--fw-semibold);
   line-height: 1.2;
   text-align: center;
+  text-wrap: balance; /* nhãn buộc phải xuống dòng (màn 320px) thì chia đều hai dòng */
   text-decoration: none;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background-color var(--transition-base), border-color var(--transition-base),
     color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-fast);
+}
+
+/* Màn hẹp: lề trong nhỏ hơn để nhãn dài ("Hợp tác cùng Maldala Duy Đức") không ngắt giữa tên thương hiệu */
+@media (max-width: 479px) {
+  .btn {
+    padding-inline: var(--space-4);
+  }
 }
 
 .btn svg {
