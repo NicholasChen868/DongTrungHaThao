@@ -113,14 +113,14 @@
     <svg class="life-bar" aria-hidden="true" focusable="false"></svg>
 
     <!-- HERO — kiểu "màn chiếu điện ảnh": cao một màn, khung ngắm vàng 4 góc + vạch ngắm đáy (trang trí, aria-hidden),
-         dòng nhãn "// …" trên tiêu đề lớn, hộp thật to giữa quầng sáng + bụi vàng bay lên một lần rồi đứng yên,
+         dòng nhãn (gạch vàng mảnh + chữ hoa giãn) trên tiêu đề lớn, hộp thật to giữa quầng sáng + bụi vàng bay lên một lần rồi đứng yên,
          dấu niêm "Hơn 15 năm · Một sản phẩm", dòng thông tin dưới nút. Không vòng lặp. -->
     <section class="hero scene-dark" id="hero" aria-labelledby="heroTitle" data-hide-fab>
       <div class="hero-bg" aria-hidden="true"><svg class="hero-pattern" viewBox="0 0 600 600" focusable="false"><path d="M300 580C198 515 73 503 -11 441M300 580C199 484 63 435 -20 348M300 580C227 472 111 402 53 305M300 580C241 442 133 334 88 213M300 580C274 442 193 322 177 201M300 580C301 421 245 267 253 130M300 580C333 438 308 290 343 169M300 580C365 440 374 281 435 163M300 580C383 473 415 336 492 247M300 580C409 486 476 352 574 276M300 580C411 521 488 416 587 371M300 580C429 542 535 451 648 425M120 580A180 180 0 0 1 480 580M60 580A240 240 0 0 1 540 580" /></svg></div>
       <div class="hero-hud" aria-hidden="true">
         <span class="hud-corner hud-corner--tl"></span><span class="hud-corner hud-corner--tr"></span>
         <span class="hud-corner hud-corner--bl"></span><span class="hud-corner hud-corner--br"></span>
-        <div class="hud-bar"><span class="hud-label">// Quy trình</span><span class="hud-line"><span class="hud-tick"></span></span><span class="hud-label">Cuộn xuống ↓</span></div>
+        <div class="hud-bar"><span class="hud-label">Quy trình</span><span class="hud-line"><span class="hud-tick"></span></span><span class="hud-label">Cuộn xuống ↓</span></div>
       </div>
       <div class="container split">
         <div class="hero-media split-media">
@@ -134,9 +134,9 @@
           <p class="hero-seal"><span class="hero-seal-small">Hơn</span> <span class="hero-seal-big">15 năm</span> <span class="hero-seal-small">Một sản phẩm</span></p>
         </div>
         <div class="hero-copy split-text">
-          <p class="hero-kicker"><span class="hero-slash" aria-hidden="true">//</span> Cordyceps sinensis · Tây Tạng</p>
+          <p class="hero-kicker">Cordyceps sinensis · Tây Tạng</p>
           <h1 id="heroTitle">
-            <span class="hero-title-main">Đông Trùng <span class="hero-title-line"><span class="hero-slash" aria-hidden="true">//</span> Hạ Thảo</span></span>
+            <span class="hero-title-main">Đông Trùng <span class="hero-title-line">Hạ Thảo</span></span>
             <span class="hero-title-brand">Maldala <span class="brand-accent">Duy Đức</span></span>
           </h1>
           <div class="btn-row">
@@ -161,8 +161,9 @@
             <p class="page-kicker" id="lifeKicker">Quy trình sản xuất</p>
             <ol class="life-steps" id="processSteps">
             <li class="life-step" data-scene="1">
-              <span class="step-num" aria-hidden="true">1</span>
+              <span class="step-num" aria-hidden="true">01</span>
               <h2>Chọn nguyên liệu</h2>
+              <p class="life-desc">Đông Trùng Hạ Thảo nguyên con, nguồn gốc Tây Tạng.</p>
               <figure class="stage stage-photo life-fig" data-photo="mau">
                 <img src="/images/vong-doi-1-nguyen-lieu-1200.webp" srcset="/images/vong-doi-1-nguyen-lieu-640.webp 640w, /images/vong-doi-1-nguyen-lieu-1200.webp 1200w"
                   sizes="(min-width: 960px) 720px, 84vw" width="1200" height="949" loading="lazy" decoding="async"
@@ -171,8 +172,9 @@
               </figure>
             </li>
             <li class="life-step" data-scene="2">
-              <span class="step-num" aria-hidden="true">2</span>
+              <span class="step-num" aria-hidden="true">02</span>
               <h2>Sơ chế, kiểm định</h2>
+              <p class="life-desc">Làm sạch và kiểm tra trước khi chế biến.</p>
               <figure class="stage stage-photo life-fig" data-photo="mau">
                 <img src="/images/vong-doi-2-kiem-dinh-1200.webp" srcset="/images/vong-doi-2-kiem-dinh-640.webp 640w, /images/vong-doi-2-kiem-dinh-1200.webp 1200w"
                   sizes="(min-width: 960px) 720px, 84vw" width="1200" height="939" loading="lazy" decoding="async"
@@ -181,8 +183,9 @@
               </figure>
             </li>
             <li class="life-step" data-scene="3">
-              <span class="step-num" aria-hidden="true">3</span>
+              <span class="step-num" aria-hidden="true">03</span>
               <h2>Sấy thăng hoa</h2>
+              <p class="life-desc">Sấy ở nhiệt độ thấp trong chân không, nghiền mịn.</p>
               <figure class="stage stage-photo life-fig" data-photo="mau">
                 <img src="/images/vong-doi-3-say-thang-hoa-1200.webp" srcset="/images/vong-doi-3-say-thang-hoa-640.webp 640w, /images/vong-doi-3-say-thang-hoa-1200.webp 1200w"
                   sizes="(min-width: 960px) 720px, 84vw" width="1200" height="786" loading="lazy" decoding="async"
@@ -191,9 +194,10 @@
               </figure>
             </li>
             <li class="life-step" data-scene="4">
-              <span class="step-num" aria-hidden="true">4</span>
+              <span class="step-num" aria-hidden="true">04</span>
               <span class="life-num">500<span class="life-num-unit">mg</span></span>
               <h2>Đóng viên nang</h2>
+              <p class="life-desc">Mỗi viên 500mg, mỗi hộp 60 viên.</p>
               <figure class="stage stage-photo life-fig" data-photo="mau">
                 <img src="/images/vong-doi-4-dong-nang-1200.webp" srcset="/images/vong-doi-4-dong-nang-640.webp 220w, /images/vong-doi-4-dong-nang-1200.webp 413w"
                   sizes="(min-width: 960px) 720px, 84vw" width="413" height="1200" loading="lazy" decoding="async"
@@ -233,6 +237,7 @@
     <section class="section scene-dark" id="product" aria-labelledby="productTitle">
       <div class="container split">
         <div class="split-text" data-fab-avoid>
+          <p class="page-kicker">05 / 06 · Sản phẩm</p>
           <h2 id="productTitle">Thành phẩm</h2>
           <p class="section-lead">100% Đông Trùng Hạ Thảo Tây Tạng nguyên&nbsp;con, đạt chuẩn&nbsp;GMP-WHO.</p>
           <div class="product-buy">
@@ -309,6 +314,7 @@
     <section class="section scene-gold" id="use" aria-labelledby="useTitle" data-fab-avoid>
       <div class="container split">
         <div class="split-text">
+          <p class="page-kicker">06 / 06 · Cách dùng</p>
           <h2 id="useTitle">Ngày hai viên</h2>
           <p class="section-lead">Sáng 1, tối 1, uống với nước ấm.</p>
         </div>
@@ -330,6 +336,7 @@
       </figure>
       <div class="container split">
         <div class="split-text">
+          <p class="page-kicker">Hợp tác · Đại lý</p>
           <h2 id="dealerTitle">Tìm người đã dùng, tin sản phẩm</h2>
           <div class="btn-row">
             <a href="#partnership" class="btn btn-primary">Liên hệ hợp tác</a>
@@ -343,6 +350,7 @@
     <section class="section section-contact scene-crimson" id="partnership" aria-labelledby="contactTitle">
       <div class="container split">
         <div class="split-text">
+          <p class="page-kicker">Gọi lại trong 24 giờ làm việc</p>
           <h2 class="section-title" id="contactTitle">Liên hệ hợp tác</h2>
           <div class="contact-direct">
             <a class="contact-line" href="tel:0903940171">

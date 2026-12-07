@@ -81,7 +81,7 @@
 
 /* ---------- HERO "màn chiếu điện ảnh" (theo mẫu anh Kha gửi 07/12/2026) ----------
    Máy tính: cao đúng một màn (trừ header), chữ giữa dọc. Khung ngắm 4 góc vàng mảnh + vạch ngắm đáy
-   (trang trí, aria-hidden). Nhãn "// …" trên h1; "//" vàng cũng tách hai dòng tiêu đề. Hộp to hơn, bỏ khung chỉ,
+   (trang trí, aria-hidden). Nhãn (gạch vàng + chữ hoa giãn) trên h1; tiêu đề tách hai dòng "Đông Trùng / Hạ Thảo". Hộp to hơn, bỏ khung chỉ,
    đứng giữa quầng sáng đỏ thẫm – vàng; bụi vàng bay lên một lần rồi đứng yên (không lặp). */
 #hero {
   isolation: isolate;
@@ -97,68 +97,10 @@
 
 .hero-kicker {
   margin: 0 0 var(--space-4);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  line-height: 1.4;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-.hero-slash {
-  margin-right: 0.1em;
-  font-style: italic;
-  letter-spacing: -0.04em;
-  color: var(--gold-primary);
 }
 
 .hero-title-line {
   display: block;
-}
-
-.hero-title-line .hero-slash {
-  margin-right: 0.18em;
-  font-weight: var(--fw-medium);
-}
-
-/* Khung ngắm: 4 góc chữ L, nằm trong lề container */
-.hero-hud {
-  position: absolute;
-  inset: var(--space-5) var(--gutter) var(--space-5) var(--gutter-left);
-  z-index: 1;
-  pointer-events: none;
-  animation: hud-in 1.2s var(--ease-out) 0.2s both;
-}
-
-.hud-corner {
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  border: 0 solid color-mix(in srgb, var(--gold-primary) 60%, transparent);
-}
-
-.hud-corner--tl {
-  top: 0;
-  left: 0;
-  border-width: 1px 0 0 1px;
-}
-
-.hud-corner--tr {
-  top: 0;
-  right: 0;
-  border-width: 1px 1px 0 0;
-}
-
-.hud-corner--bl {
-  bottom: 0;
-  left: 0;
-  border-width: 0 0 1px 1px;
-}
-
-.hud-corner--br {
-  right: 0;
-  bottom: 0;
-  border-width: 0 1px 1px 0;
 }
 
 /* Vạch ngắm đáy (chỉ máy tính): nhãn – đường mảnh có vạch vàng quét vào một lần – nhãn */
@@ -201,18 +143,6 @@
   animation: hud-sweep 1.6s var(--ease-out) 0.5s both;
 }
 
-@keyframes hud-in {
-  from {
-    opacity: 0;
-    transform: scale(1.03);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes hud-sweep {
   from {
     width: 0;
@@ -221,28 +151,6 @@
   to {
     width: 18%;
   }
-}
-
-/* Hộp: bỏ khung chỉ vàng, thay bằng quầng sáng đỏ thẫm – vàng sau hộp + đường sáng mặt bàn */
-#hero .stage.hero-stage::before {
-  inset: 0 -6% 2%;
-  background:
-    radial-gradient(38% 44% at 50% 52%, color-mix(in srgb, var(--gold-light) 26%, transparent), transparent 70%),
-    radial-gradient(56% 60% at 50% 58%, color-mix(in srgb, var(--crimson) 70%, transparent), transparent 72%);
-  border: 0;
-  border-radius: 0;
-  outline: 0;
-  filter: blur(4px);
-}
-
-#hero .stage.hero-stage::after {
-  left: 4%;
-  right: 4%;
-  bottom: 7.4%;
-  height: 8%;
-  background:
-    radial-gradient(48% 34% at 50% 58%, color-mix(in srgb, var(--bg-primary) 92%, transparent), transparent 100%),
-    linear-gradient(to right, transparent, color-mix(in srgb, var(--gold-light) 55%, transparent), transparent) 50% 62% / 100% 1px no-repeat;
 }
 
 #hero .hero-stage.stage-photo > img {
@@ -290,13 +198,9 @@
     padding-top: 20%;
   }
 
-  .hero-hud {
-    inset: var(--space-3) calc(var(--gutter) / 2);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-hud,
   .hud-tick,
   .hero-dust {
     animation: none;
@@ -342,6 +246,15 @@
 
 .life-step h2 {
   margin: 0;
+}
+
+/* Một dòng mô tả bước (≤ 10 từ, lấy từ tờ Chi tiết + hộp) */
+.life-desc {
+  max-width: 26rem;
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
 /* Số lớn của cảnh (hiện chỉ cảnh Đóng viên nang: 500mg) — vai "số lớn" trong DESIGN.md */
@@ -477,7 +390,7 @@
   gap: var(--space-2);
   opacity: 0;
   transform: translateY(16px);
-  transition: opacity var(--transition-base), transform var(--transition-base);
+  transition: opacity 0.5s var(--ease-out), transform 0.7s var(--ease-expo);
 }
 
 .lifecycle.is-live .life-step.is-past {
@@ -489,9 +402,26 @@
   transform: none;
 }
 
-.lifecycle.is-live .life-fig,
-.lifecycle.is-live .life-step .step-num {
+.lifecycle.is-live .life-fig {
   display: none;
+}
+
+/* Số cảnh "01 / 06": chữ hoa giãn, số vàng, "/ 06" mờ (đếm cả 2 cảnh Thành phẩm, Cách dùng phía dưới) */
+.lifecycle.is-live .life-step .step-num {
+  display: block;
+  width: auto;
+  height: auto;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.16em;
+  color: var(--gold-light);
+  background: none;
+  border-radius: 0;
+}
+
+.lifecycle.is-live .life-step .step-num::after {
+  content: " / 06";
+  color: var(--text-muted);
 }
 
 .lifecycle.is-live .life-story {
@@ -615,6 +545,14 @@
   opacity: 0;
   transform: translateY(-50%);
   transition: opacity var(--transition-base);
+}
+
+/* Điện thoại: thanh sát mép trái, hẹp hơn để nút + sợi không chạm chữ (chữ bắt đầu ở lề 20px) */
+@media (max-width: 959px) {
+  .life-bar {
+    left: 1px;
+    width: 12px;
+  }
 }
 
 @media (min-width: 960px) {
@@ -1189,16 +1127,9 @@
     flex-direction: column;
   }
 
-  .section-contact .contact-direct {
-    flex: 1;
-    grid-template-rows: 1fr auto 1fr;
-  }
-
+  /* Thẻ Gọi / Zalo gọn một hàng (biểu tượng – nhãn + số), không kéo dãn theo chiều cao form */
   .section-contact .contact-line {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    padding: var(--space-6);
+    padding: var(--space-5) var(--space-6);
   }
 
   .section-contact .contact-line svg {
@@ -1404,7 +1335,7 @@
 .scene-photo-bg {
   position: relative;
   z-index: 0;
-  margin: 0 0 calc(-1 * var(--space-9));
+  margin: 0 0 calc(-1 * var(--space-7));
   aspect-ratio: 1;
   max-height: 72svh;
   width: 100%;
@@ -1438,8 +1369,13 @@
    màu trong mask chỉ dùng độ đặc, không hiện ra. ::after chỉ làm tối nhẹ góc ảnh. */
 .scene-photo-bg {
   --mask-solid: var(--bg-primary);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, var(--mask-solid) 14%, var(--mask-solid) 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, var(--mask-solid) 14%, var(--mask-solid) 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, var(--mask-solid) 14%, var(--mask-solid) 48%, transparent 90%);
+  mask-image: linear-gradient(to bottom, transparent 0%, var(--mask-solid) 14%, var(--mask-solid) 48%, transparent 90%);
+}
+
+/* Chữ đè lên phần ảnh đang tan: bóng tối mềm để luôn đọc được (nhất là điện thoại) */
+.scene-photo .split-text :is(.page-kicker, h2, h3, p) {
+  text-shadow: 0 1px 18px color-mix(in srgb, var(--bg-primary) 85%, transparent);
 }
 
 .scene-photo-bg::after {

@@ -264,9 +264,9 @@ test('trang chủ: đúng 6 section theo thứ tự, 1 h1, 4 bước đúng nhã
 });
 
 // AC-1: đếm như PM chốt + đếm cả chữ của các cảnh chưa hiện (chữ cảnh ẩn bằng opacity vẫn nằm trong innerText)
-const HOME_WORD_BUDGET = 120;
+const HOME_WORD_BUDGET = 180; // 07/12/2026 anh Kha yêu cầu nội dung đầy đủ hơn (nhãn // mỗi mục + 1 dòng mô tả mỗi bước): nâng 120 → 180, vẫn là trang ít chữ
 
-test('AC-1 trang chủ: chữ trong <main> ≤ 120 từ (tính cả chữ 6 cảnh)', async ({ page }, testInfo) => {
+test('AC-1 trang chủ: chữ trong <main> ≤ 180 từ (tính cả chữ 6 cảnh)', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -296,7 +296,7 @@ test('AC-2 hero: 1 h1, 1 dòng phụ ≤ 12 từ, 2 nút, ảnh hộp mở thậ
     const subs = page.locator('#hero .hero-copy > p:not(.hero-kicker)');
     await expect(subs).toHaveCount(1);
     expect(countWords(await subs.innerText())).toBeLessThanOrEqual(12);
-    // Nhãn "// …" trên tiêu đề: một dòng ngắn
+    // Nhãn trên tiêu đề: một dòng ngắn
     await expect(page.locator('#hero .hero-kicker')).toHaveCount(1);
     expect(countWords(await page.locator('#hero .hero-kicker').innerText())).toBeLessThanOrEqual(6);
     const links = await page.locator('#hero a.btn').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
@@ -361,14 +361,17 @@ test('AC-3 cảnh 5: thông số gập trong "Chi tiết sản phẩm" (đóng s
     await expect(page.locator('#productIngredients > li')).toHaveCount(3);
 });
 
-test('AC-4/AC-5 trang chủ: 0 lưới lợi ích; vòng đời đúng 4 bước sản xuất, nhãn ≤ 4 từ, không mô tả dưới bước', async ({ page }) => {
+test('AC-4/AC-5 trang chủ: 0 lưới lợi ích; vòng đời đúng 4 bước sản xuất, nhãn ≤ 4 từ, mỗi bước đúng 1 dòng mô tả ≤ 10 từ (trùng data)', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     expect(await page.locator('main').innerText()).not.toMatch(/Người dùng thường chia sẻ|Ngủ ngon hơn/);
     const steps = page.locator('#processSteps > li');
     await expect(steps).toHaveCount(4);
     for (const label of await steps.locator('h2').allInnerTexts()) expect(countWords(label), label).toBeLessThanOrEqual(4);
-    await expect(page.locator('#process details, #process summary, #processSteps p')).toHaveCount(0);
+    await expect(page.locator('#process details, #process summary, #processSteps p:not(.life-desc)')).toHaveCount(0);
+    // 07/12/2026: mỗi bước một dòng mô tả (lấy từ tờ Chi tiết + hộp), trùng đúng data để trang chạy cả khi tắt JS
+    expect(await page.locator('#processSteps > li .life-desc').allTextContents()).toEqual(processSteps.map((s) => s.desc));
+    for (const s of processSteps) expect(countWords(s.desc), s.desc).toBeLessThanOrEqual(10);
     for (const p of await page.locator('#process p').allInnerTexts()) expect(countWords(p), p).toBeLessThanOrEqual(12);
 });
 
@@ -377,7 +380,9 @@ test('mỗi cảnh: chữ lớn ≤ 4 từ (cảnh 5–6 thêm ≤ 1 dòng phụ
     for (const id of ['product', 'use']) {
         const h2 = await page.locator(`#${id} h2`).innerText();
         expect(countWords(h2), id).toBeLessThanOrEqual(4);
-        const paragraphs = await page.locator(`#${id} p:visible`).evaluateAll((ps) => ps.filter((p) => !p.matches('.product-price')).map((p) => p.innerText));
+        const paragraphs = await page.locator(`#${id} p:visible`).evaluateAll((ps) => ps.filter((p) => !p.matches('.product-price, .page-kicker')).map((p) => p.innerText));
+        const kicker = await page.locator(`#${id} .page-kicker`).innerText();
+        expect(countWords(kicker), kicker).toBeLessThanOrEqual(6);
         expect(paragraphs.length, id).toBeLessThanOrEqual(1);
         for (const p of paragraphs) expect(countWords(p), p).toBeLessThanOrEqual(12);
     }
@@ -843,7 +848,9 @@ test('hero (màn chiếu, 07/12/2026): nền tĩnh aria-hidden không bắt chu�
     await expect(page.locator('#hero .hero-seal')).toHaveText(/Hơn\s+15 năm\s+Một sản phẩm/);
     expect(await page.locator('#hero .hero-seal').evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('double');
     await expect(page.locator('#hero .hero-facts')).toHaveText(/GMP-WHO\s*·\s*60 viên × 500mg/);
-    await expect(page.locator('#hero .hero-kicker')).toHaveText(/\/\/\s*Cordyceps sinensis · Tây Tạng/);
+    await expect(page.locator('#hero .hero-kicker')).toHaveText('Cordyceps sinensis · Tây Tạng');
+    // 07/12/2026 anh Kha bỏ dấu "//": không còn ở chữ, nhãn hay vạch ngắm
+    expect(await page.locator('main').innerText()).not.toContain('//');
     expect(await page.locator('#heroTitle').evaluate((h) => getComputedStyle(h).fontFamily)).toMatch(/Lora/);
     // Menu: nút "Liên hệ hợp tác" là nút viền (không tranh nút vàng của hero)
     expect(await page.locator('#navLinks .nav-cta').evaluate((a) => getComputedStyle(a).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
@@ -926,7 +933,7 @@ test('AC-7 trang đại lý: hero 1 h1 + ≤ 1 câu ≤ 12 từ + Gọi (vàng) 
     const hero = page.locator('main > section').first();
     await expect(hero).toHaveAttribute('data-hide-fab', '');
     await expect(page.locator('h1')).toHaveCount(1);
-    const sentences = await hero.locator('p').allInnerTexts();
+    const sentences = await hero.locator('p:not(.page-kicker)').allInnerTexts();
     expect(sentences.length).toBeLessThanOrEqual(1);
     for (const p of sentences) expect(countWords(p), p).toBeLessThanOrEqual(12);
     const btns = hero.locator('a.btn');

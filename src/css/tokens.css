@@ -89,6 +89,7 @@
 
   /* --- Chuyển động --- */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1); /* hiện tiêu đề, mở rèm ảnh: nhanh đầu, chậm đuôi, rất mượt */
   --transition-fast: 0.15s ease;
   --transition-base: 0.3s var(--ease-out);
   --transition-reveal: 0.9s var(--ease-out); /* một kiểu hiện cho cả site */

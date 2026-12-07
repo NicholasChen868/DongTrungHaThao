@@ -154,6 +154,11 @@ main:focus {
   padding-block: var(--section-y);
 }
 
+/* Dòng phụ → hàng nút (dải liên hệ cuối trang): cách 32px, không dính */
+.section-lead + .btn-row {
+  margin-top: var(--space-6);
+}
+
 /* Khối đầu mục: tiêu đề → dòng phụ */
 .section-head {
   max-width: 44rem;
@@ -222,6 +227,28 @@ main:focus {
   background: linear-gradient(to bottom, var(--gold-light), var(--gold-primary));
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 40%, transparent),
     0 10px 24px -14px color-mix(in srgb, var(--gold-primary) 80%, transparent);
+}
+
+/* Ánh vàng lướt qua nút chính khi rê chuột (một lần mỗi lần rê) */
+.btn-primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--text-primary) 55%, transparent) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.btn-primary:hover::after {
+  transform: translateX(120%);
+  transition: transform 0.9s var(--ease-expo);
 }
 
 .btn-primary:hover {
@@ -313,6 +340,50 @@ main:focus {
   clip-path: inset(0 0 0 0);
 }
 
+/* Tiêu đề h2: hiện kiểu "mở màn" — chữ trồi lên sau một mép mờ (mask dịch từ dưới lên + trượt), nhịp chậm mượt.
+   Dùng mask (không dùng clip-path) để IntersectionObserver vẫn thấy tiêu đề lúc đang ẩn. */
+.reveal-ready h2.reveal {
+  opacity: 1;
+  -webkit-mask-image: linear-gradient(to bottom, var(--bg-primary) 45%, transparent 55%);
+  mask-image: linear-gradient(to bottom, var(--bg-primary) 45%, transparent 55%);
+  -webkit-mask-size: 100% 220%;
+  mask-size: 100% 220%;
+  -webkit-mask-position: 0 100%;
+  mask-position: 0 100%;
+  transform: translateY(0.5em);
+  transition: mask-position 1.2s var(--ease-expo), -webkit-mask-position 1.2s var(--ease-expo), transform 1.1s var(--ease-expo);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.reveal-ready h2.reveal.is-visible {
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  transform: none;
+}
+
+/* Ảnh sân khấu: hiện kiểu "mở rèm" — khung mở từ giữa ra, ảnh trong thu từ 1.08 về cỡ thật */
+.reveal-ready .stage.reveal-media {
+  opacity: 0;
+  clip-path: inset(10% 8% 10% 8% round var(--radius-lg));
+  transition: opacity 0.6s var(--ease-out), clip-path 1.3s var(--ease-expo);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.reveal-ready .stage.reveal-media.is-visible {
+  opacity: 1;
+  clip-path: inset(-20% -20% -20% -20% round 0);
+}
+
+.reveal-ready .stage.reveal-media > img {
+  scale: 1.08;
+  transition: scale 1.6s var(--ease-expo);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.reveal-ready .stage.reveal-media.is-visible > img {
+  scale: 1;
+}
+
 /* --- Thông báo nhỏ (toast) --- */
 .toast {
   position: fixed;
@@ -380,10 +451,22 @@ main:focus {
   }
 
   .reveal-ready .reveal,
-  .reveal-ready .reveal-media > svg {
+  .reveal-ready .reveal-media > svg,
+  .reveal-ready .stage.reveal-media > img {
     opacity: 1;
     transform: none;
     clip-path: none;
+    scale: 1;
+  }
+
+  /* Chỉ bỏ mask "mở màn" của tiêu đề; mask mép mờ của ảnh nền (.scene-photo-bg) giữ nguyên */
+  .reveal-ready h2.reveal {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .btn-primary::after {
+    display: none;
   }
 
   /* Watermark của mục có icon: không dịch khi hover */
