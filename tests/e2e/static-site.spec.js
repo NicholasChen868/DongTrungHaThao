@@ -1760,3 +1760,31 @@ test('màn < 600px: chữ trong dấu niêm nằm gọn trong vòng trong; dòng
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${w}`).toBeLessThanOrEqual(0);
     }
 });
+
+// 07/12/2026 anh Kha: nút lên đầu trang
+test('nút lên đầu trang: ẩn ở đầu trang, hiện sau một màn (máy tính, lề trái), điện thoại chỉ ở chân trang; bấm là lên đầu + tiêu điểm về nội dung chính', async ({ page }) => {
+    for (const path of ['/', '/tuyen-dai-ly.html', '/cau-chuyen.html', '/chinh-sach-bao-mat.html']) {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto(path);
+        const btn = page.locator('#toTop');
+        await expect(btn).toHaveAttribute('aria-label', 'Lên đầu trang');
+        await expect(btn).toBeHidden();
+        await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, innerHeight * 2); });
+        await expect(btn).toBeVisible();
+        // Nằm trong lề trái (không đè nội dung container)
+        const box = await btn.boundingBox();
+        const contentLeft = await page.evaluate(() => { const c = document.querySelector('main .container'); return c.getBoundingClientRect().left + parseFloat(getComputedStyle(c).paddingLeft); });
+        expect(box.x + box.width, path).toBeLessThanOrEqual(contentLeft);
+        await btn.click();
+        await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+        expect(await page.evaluate(() => document.activeElement?.id)).toBe('main');
+    }
+    // Điện thoại: không hiện ở mục Liên hệ (khỏi lấn ô nhập), chỉ hiện khi tới chân trang
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; const p = document.getElementById('partnership'); scrollTo(0, p.getBoundingClientRect().top + scrollY + 300); });
+    await page.waitForTimeout(400);
+    await expect(page.locator('#toTop')).toBeHidden();
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.locator('#toTop')).toBeVisible();
+});

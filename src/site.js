@@ -190,7 +190,14 @@ function initFabAutoHide() {
     let covered = false;
     let pending = false;
 
-    const apply = () => fab.classList.toggle('is-hidden', visible.size > 0 || covered);
+    const apply = () => {
+        fab.classList.toggle('is-hidden', visible.size > 0 || covered);
+        // Lý do ẩn: "footer" = khách đã tới chân trang (nút lên đầu trang hiện vào chỗ trống, chân trang thoáng);
+        // "zone" = mục Liên hệ / vùng data-hide-fab (form, tờ Chi tiết: không hiện gì để khỏi lấn chữ, ô nhập);
+        // "text" = chữ đi qua chỗ nút
+        const atFooter = [...visible].some((t) => t.matches('.site-footer'));
+        fab.dataset.hiddenBy = atFooter ? 'footer' : visible.size > 0 ? 'zone' : covered ? 'text' : '';
+    };
     const check = () => {
         pending = false;
         covered = blocks.length > 0 && (!narrow || narrow.matches) && textHits(blocks, fabRect(fab));
@@ -295,7 +302,28 @@ function initPointerTilt() {
     });
 }
 
-for (const init of [initNav, initBackHome, initHeader, initShowReveal, () => observeReveal(), initReadingProgress, initFabAutoHide, initStageMotion, initPointerTilt]) {
+// Nút lên đầu trang: hiện khi đã cuộn hơn một màn; bấm thì cuộn mượt lên đầu (giảm chuyển động: nhảy thẳng),
+// rồi đưa tiêu điểm bàn phím về đầu nội dung chính để người dùng bàn phím / trình đọc màn hình không bị lạc.
+function initToTop() {
+    const btn = document.getElementById('toTop');
+    if (!btn) return;
+    // Chỉ đổi class khi trạng thái thật sự đổi (rẻ, không cần requestAnimationFrame)
+    let shown = null;
+    const update = () => {
+        const next = window.scrollY > window.innerHeight;
+        if (next !== shown) btn.classList.toggle('is-shown', (shown = next));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    btn.addEventListener('click', () => {
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        document.getElementById('main')?.focus({ preventScroll: true });
+    });
+}
+
+for (const init of [initNav, initBackHome, initHeader, initShowReveal, () => observeReveal(), initReadingProgress, initFabAutoHide, initStageMotion, initPointerTilt, initToTop]) {
     try {
         init();
     } catch (err) {
