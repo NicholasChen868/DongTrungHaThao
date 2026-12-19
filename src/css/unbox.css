@@ -233,8 +233,8 @@
   display: block;
   opacity: var(--o, 1);
   visibility: var(--vis, visible);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--et, 0) * 5%), #000 calc(100% - var(--eb, 0) * 24%), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--et, 0) * 5%), #000 calc(100% - var(--eb, 0) * 24%), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--et, 0) * var(--fade-t, 5%)), #000 calc(100% - var(--eb, 0) * var(--fade-b, 24%)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--et, 0) * var(--fade-t, 5%)), #000 calc(100% - var(--eb, 0) * var(--fade-b, 24%)), transparent);
 }
 
 /* Ảnh hộp mở và ảnh viên nang: ẩn cho tới khi unbox.js cho hiện (kể cả trước khi JS kịp chạy) */
@@ -487,8 +487,8 @@
   margin-top: var(--space-2);
 }
 
-@media (max-width: 599px) {
-  /* Điện thoại: hai nút một hàng, nhãn gọn (màn đầu và màn kết) */
+@media (max-width: 679px) {
+  /* Điện thoại và máy tính bảng nhỏ: hai nút một hàng bằng nhau, nhãn gọn (màn đầu và màn kết) */
   .motion .unbox-beat--hero .btn-row,
   .motion .unbox-beat--offer .btn-row {
     display: grid;
@@ -519,17 +519,6 @@
 }
 
 @media (min-width: 600px) {
-  /* Xếp dọc trên màn rộng (máy tính bảng dọc, cửa sổ máy tính cao): hai nút một hàng theo cỡ chữ, dấu niêm lớn hơn.
-     (#hero: thắng quy tắc "xếp nút dọc ở 960–1279px" của banner cũ trong home.css) */
-  .motion #hero .unbox-beat--hero .btn-row {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .motion .unbox-beat--hero .btn-row .btn {
-    flex: 0 0 auto;
-  }
-
   .motion .unbox-seal.hero-seal {
     --seal: 8rem;
   }
@@ -543,19 +532,33 @@
   }
 }
 
-/* Xếp dọc trên cửa sổ rộng (máy tính bảng, cửa sổ máy tính cao hơn rộng): khối chữ chia hai cột 8 : 5 cho khỏi trống
-   nửa phải — tiêu đề bên trái; câu mô tả (hoặc hai nút của màn đầu) bên phải, canh theo đáy tiêu đề. */
-@media (min-width: 768px) and (max-width: 959px), (min-width: 960px) and (not (min-aspect-ratio: 5/4)) {
-  .motion .unbox-beat {
-    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); /* tiêu đề cần chỗ rộng hơn câu mô tả */
-    column-gap: var(--grid-gap);
-    row-gap: 0;
+/* Giá luôn một dòng với đơn vị "/ hộp" */
+.offer-price {
+  white-space: nowrap;
+}
+
+/* Xếp dọc trên cửa sổ rộng (máy tính bảng, cửa sổ máy tính cao hơn rộng), từ 680px — một bố cục cho cả năm màn:
+   cột trái (8 phần) là nhãn + tiêu đề; cột phải (5 phần) là câu mô tả ngang hàng với tiêu đề (cùng đường chân chữ),
+   hoặc cột hành động của màn đầu và màn chào giá (hai nút cùng bề rộng, canh đáy). Màn nào ngắn thì nằm giữa dải chữ
+   chứ không dồn lên trên để trống bên dưới. */
+@media (min-width: 680px) and (max-width: 959px), (min-width: 960px) and (not (min-aspect-ratio: 5/4)) {
+  /* Bộ quà có lề hai bên, không tràn sát mép (khớp REST.tablet trong unbox.js) */
+  .motion .unbox-move:not(.is-driven):not([data-shot="vien"]) {
+    top: 8%;
+    left: 6%;
+    width: 88%;
+    height: 84%;
   }
 
-  /* Màn đầu: cột trái rộng đúng bằng tiêu đề lớn (không bị ép xuống ba dòng), hai nút nằm bên phải */
-  .motion .unbox-beat--hero {
-    grid-template-columns: max-content minmax(0, 1fr);
-    column-gap: var(--space-8);
+  .motion .unbox-copy {
+    align-items: center;
+  }
+
+  .motion .unbox-beat {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+    grid-template-rows: auto auto auto 1fr; /* hàng cuối co giãn: cột phải cao hơn thì cột trái vẫn xếp sát nhau */
+    column-gap: var(--grid-gap);
+    row-gap: 0;
   }
 
   .motion .unbox-beat > * {
@@ -566,15 +569,57 @@
     margin-top: var(--space-3);
   }
 
-  .motion .unbox-beat > .unbox-desc,
+  /* Nhãn của màn đầu dài ("Cordyceps sinensis · Tây Tạng"): chạy hết bề ngang, không gãy dòng ở cửa sổ 680–760px */
+  .motion .unbox-beat--hero > .hero-kicker {
+    grid-column: 1 / -1;
+    grid-row: 1; /* đặt hàng rõ ràng: nếu để tự xếp, nhãn sẽ bị đẩy xuống dưới cột nút (cột nút chiếm hết các hàng) */
+  }
+
+  .motion .unbox-beat > h2,
+  .motion .unbox-beat > .unbox-desc {
+    align-self: baseline;
+  }
+
+  .motion .unbox-beat > .unbox-desc {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .motion .unbox-beat[data-beat="2"] > .unbox-desc {
+    grid-row: 3; /* màn Lọ có thêm con số lớn phía trên tiêu đề */
+  }
+
   .motion .unbox-beat--hero > .btn-row,
   .motion .unbox-beat--offer > .product-buy {
     grid-column: 2;
-    grid-row: 1 / span 8;
+    grid-row: 1 / -1;
     align-self: end;
-    justify-self: start;
     margin-top: 0;
-    margin-bottom: 0.35em;
+  }
+
+  /* Hai nút xếp dọc, cùng bề rộng (#hero: thắng quy tắc nút của banner cũ trong home.css) */
+  .motion #hero .unbox-beat--hero .btn-row,
+  .motion #hero .unbox-beat--offer .btn-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    width: 100%;
+    max-width: 20rem;
+  }
+
+  .motion .unbox-beat--hero .btn-row .btn,
+  .motion .unbox-beat--offer .btn-row .btn {
+    width: 100%;
+    padding-inline: var(--space-4);
+  }
+
+  .motion .unbox-beat--offer .product-buy {
+    gap: var(--space-3);
+    width: 100%;
+  }
+
+  .motion .unbox-beat--offer .offer-price {
+    font-size: clamp(1.75rem, 4.4vw, 2.25rem); /* vừa cột phải, không rớt "/ hộp" xuống dòng */
   }
 }
 
@@ -606,12 +651,12 @@
 
   .motion .unbox-layer {
     -webkit-mask-image:
-      linear-gradient(to right, transparent, #000 calc(var(--el, 0) * 30%)),
-      linear-gradient(to bottom, transparent, #000 calc(var(--et, 0) * 9%), #000 calc(100% - var(--eb, 0) * 14%), transparent);
+      linear-gradient(to right, transparent, #000 calc(var(--el, 0) * var(--fade-l, 30%))),
+      linear-gradient(to bottom, transparent, #000 calc(var(--et, 0) * var(--fade-ts, 9%)), #000 calc(100% - var(--eb, 0) * var(--fade-bs, 14%)), transparent);
     -webkit-mask-composite: source-in;
     mask-image:
-      linear-gradient(to right, transparent, #000 calc(var(--el, 0) * 30%)),
-      linear-gradient(to bottom, transparent, #000 calc(var(--et, 0) * 9%), #000 calc(100% - var(--eb, 0) * 14%), transparent);
+      linear-gradient(to right, transparent, #000 calc(var(--el, 0) * var(--fade-l, 30%))),
+      linear-gradient(to bottom, transparent, #000 calc(var(--et, 0) * var(--fade-ts, 9%)), #000 calc(100% - var(--eb, 0) * var(--fade-bs, 14%)), transparent);
     mask-composite: intersect;
   }
 
@@ -647,8 +692,29 @@
     margin-top: var(--space-4);
   }
 
+  /* Hai nút một hàng (#hero: thắng quy tắc "xếp nút dọc ở 960–1279px" của banner cũ trong home.css) */
+  .motion #hero .unbox-beat--hero .btn-row {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .motion .unbox-beat--hero .btn-row .btn {
+    flex: 0 0 auto;
+  }
+
   .motion .unbox-beat--hero .hero-title-brand {
     margin-top: var(--space-4);
+  }
+
+  /* Màn chào giá: hai nút luôn một hàng (lưới theo cỡ chữ, không tự rớt dòng thành hai nút lệch cỡ) */
+  .motion #hero .unbox-beat--offer .btn-row {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: var(--space-3);
+  }
+
+  .motion .unbox-beat--offer .btn-row .btn {
+    padding-inline: var(--space-5);
   }
 
   /* Khung ngắm 4 góc + vạch đáy: vạch vàng chạy theo tiến độ mở hộp; nhãn "Cuộn để mở" tan khi đã mở xong */
@@ -682,10 +748,17 @@
     height: 70%;
   }
 
-  /* Hai nút một hàng sẽ chạm dấu niêm ở cỡ này → xếp dọc có chủ đích (như banner cũ) */
-  .motion #hero .unbox-beat--hero .btn-row {
-    flex-direction: column;
-    align-items: flex-start;
+  /* Hai nút một hàng sẽ chạm dấu niêm ở cỡ này → xếp dọc có chủ đích, hai nút cùng bề rộng (bằng nút dài hơn) */
+  .motion #hero .unbox-beat--hero .btn-row,
+  .motion #hero .unbox-beat--offer .btn-row {
+    display: grid;
+    grid-template-columns: max-content;
+    gap: var(--space-3);
+  }
+
+  .motion .unbox-beat--hero .btn-row .btn,
+  .motion .unbox-beat--offer .btn-row .btn {
+    width: 100%;
   }
 }
 

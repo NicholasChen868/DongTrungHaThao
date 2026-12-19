@@ -30,7 +30,8 @@ export const SHOTS = {
 
 // Khung đặt ảnh đầu (tỉ lệ so với khung nhìn) — phải khớp .unbox-move trong css/unbox.css để lúc JS vào không giật
 export const REST = {
-    mobile: { cx: 0.5, w: 0.94, h: 0.8 }, // bố cục xếp dọc
+    mobile: { cx: 0.5, w: 0.94, h: 0.8 }, // bố cục xếp dọc, điện thoại
+    tablet: { cx: 0.5, w: 0.88, h: 0.84 }, // bố cục xếp dọc từ 680px: bộ quà có lề hai bên, dấu niêm không chạm mép
     laptop: { cx: 0.56, w: 0.74, h: 0.7 }, // bố cục ngang 960–1279px: khung nhìn hẹp, bộ quà lùi sang phải
     desktop: { cx: 0.53, w: 0.8, h: 0.74 }, // bố cục ngang từ 1280px
 };
@@ -127,6 +128,8 @@ export function initUnbox() {
     const H = SHOTS.hop;
     const side = window.matchMedia(SIDE_QUERY);
     const wide = window.matchMedia('(min-width: 1280px)');
+    const tablet = window.matchMedia('(min-width: 680px)');
+    const gutterBox = stage.querySelector('.container');
     let wV = 0;
     let hV = 0;
     let tl = [];
@@ -146,7 +149,7 @@ export function initUnbox() {
         header = parseFloat(getComputedStyle(stage).top) || 0;
         top = docTop(root);
         run = Math.max(1, root.offsetHeight - stage.offsetHeight);
-        const rest = side.matches ? (wide.matches ? REST.desktop : REST.laptop) : REST.mobile;
+        const rest = side.matches ? (wide.matches ? REST.desktop : REST.laptop) : (tablet.matches ? REST.tablet : REST.mobile);
         const cx = side.matches ? 0.56 : 0.5;
         tl = timeline(wV, hV, cx, rest);
         const K = keyframes(wV, hV, cx, rest);
@@ -162,7 +165,9 @@ export function initUnbox() {
         if (seal) {
             const s0 = tl[0].U / T.u;
             const size = seal.offsetWidth;
-            const left = Math.max(4, tl[0].x - T.ax * s0 - size * 0.3);
+            // Xếp dọc: mép trái dấu niêm không ra ngoài lề chữ quá 6px (hình tròn nhô nhẹ để nhìn thẳng hàng với chữ)
+            const gutter = side.matches || !gutterBox ? 10 : parseFloat(getComputedStyle(gutterBox).paddingLeft) || 10;
+            const left = Math.max(gutter - 6, tl[0].x - T.ax * s0 - size * 0.3);
             const y = Math.min(hV - size - 4, tl[0].y - T.ay * s0 + T.h * s0 - size * 0.62);
             seal.style.setProperty('--sx', `${left.toFixed(1)}px`);
             seal.style.setProperty('--sy', `${y.toFixed(1)}px`);

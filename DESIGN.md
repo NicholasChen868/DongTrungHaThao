@@ -85,6 +85,10 @@ Trang chủ mở đầu bằng **một lần mở hộp**, nói với người m
 - **Đường lùi:** máy bật "giảm chuyển động" hoặc tắt JS → không có `.motion`, năm khối chữ + ảnh xếp dọc. JS chính không chạy được (bị chặn, mất mạng) → `chuyen-dong.js` tự bỏ `.motion` sau 2,5 giây. JS lỗi khi dựng cảnh → `main.js` bỏ `.motion`.
 - **Thứ tự trang chủ:** Mở hộp → tờ Chi tiết → Vòng đời 4 bước (đếm "01 / 04"; thanh tiến trình 5 nút = 4 bước + Cách dùng) → Cách dùng → Đại lý → Liên hệ. Việc còn lại: TASKS.md.
 
+## Nút nổi Gọi / Zalo (cập nhật 19/12/2026)
+- Cụm hai nút tròn ở góc phải dưới, chỉ dưới 960px (máy tính có số điện thoại trên header). Gọi: nền vàng, biểu tượng điện thoại tối, viền mảnh để tách khỏi mục nền vàng.
+- **Zalo: biểu tượng Zalo đúng màu thương hiệu** (anh Kha yêu cầu): nền xanh Zalo #0068FF, bong bóng trắng, chữ "Zalo" xanh — ngoại lệ duy nhất ngoài bảng màu, token `--zalo-blue` / `--zalo-white`, chỉ dùng ở nút này. Biểu tượng vẽ bằng SVG ngay trong trang (không tải file ngoài).
+
 ## Giao diện Sáng / Tối (19/12/2026)
 - **Nút** (`.theme-toggle`, header mọi trang; điện thoại đứng trước nút ☰, máy tính sau số điện thoại): theo mẫu reel anh Kha gửi — rãnh bo góc, núm vuông trượt, quầng vàng dưới núm, biểu tượng vàng vẽ nét liền: trăng lưỡi liềm đặc (giao diện Tối) ↔ mặt trời có 8 tia (giao diện Sáng); bấm thì hình cũ xoay nhỏ lại và mờ đi, hình mới xoay vào. Mẫu gốc dùng quầng tím – xanh và biểu tượng ghép bằng chấm; ở đây đổi sang vàng của bảng màu, và vẽ nét liền vì kiểu chấm khó nhìn ở cỡ nhỏ (anh Kha góp ý 19/12/2026). `role="switch"`, `aria-checked`, vùng bấm 44px, dùng được bằng phím cách. Đổi giao diện thì cả trang mờ dần (View Transition), riêng nút giữ nguyên để thấy núm trượt.
 - **Mặc định Tối** (đúng nhận diện hộp đỏ – lụa vàng, ảnh sản phẩm dựng trên nền tối). Lựa chọn nhớ trên máy (`localStorage` khóa `giao-dien`), `public/giao-dien.js` gắn `data-theme="light"` trước lần vẽ đầu nên không chớp. Màu thanh trình duyệt điện thoại (`theme-color`) đổi theo nền.

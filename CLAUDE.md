@@ -99,6 +99,10 @@ Bảng màu lấy từ **packaging sản phẩm thật**:
 
 **Quy tắc**: KHÔNG dùng màu mới ngoài palette. Nếu cần, đề xuất trước.
 
+**Ngoại lệ duy nhất — màu Zalo** (anh Kha yêu cầu 19/12/2026): nút tròn Zalo ở góc màn hình dùng đúng màu thương hiệu Zalo
+(xanh `--zalo-blue` #0068FF, bong bóng trắng `--zalo-white`, chữ "Zalo" xanh) để khách nhận ra ngay, không lẫn với nút Gọi vàng.
+Hai màu này chỉ dùng cho nút đó, không dùng ở chỗ khác.
+
 **Giao diện Sáng / Tối** (19/12/2026, anh Kha yêu cầu): nút đổi ở header mọi trang, mặc định **Tối**; lựa chọn nhớ trên máy
 người xem (localStorage, khóa `giao-dien`). Giao diện Sáng chỉ dùng 5 màu trên và màu pha từ chúng (`color-mix`): nền ngà
 `--text-primary` cũ thành nền, chữ tối `--bg-primary` cũ thành chữ. Khi viết CSS mới: màu chữ vàng dùng `--accent-text` /

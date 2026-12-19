@@ -420,6 +420,7 @@
 
 .footer-logo {
   display: inline-block;
+  white-space: nowrap; /* tên thương hiệu không bao giờ gãy đôi */
   padding-block: var(--space-2); /* vùng bấm ≥ 44px (chữ Lora dòng 1.2 thấp hơn chữ cũ) */
   margin-bottom: var(--space-2);
   font-family: var(--font-quote);
@@ -486,9 +487,47 @@
   color: var(--text-secondary);
 }
 
-@media (min-width: 768px) {
+/* Màn vừa (600–959px): thương hiệu một hàng riêng phía trên (tên + câu giới thiệu bên trái, liên hệ bên phải),
+   ba cột link chia đều bên dưới — không cột nào hẹp tới mức gãy chữ */
+@media (min-width: 600px) and (max-width: 959px) {
   .footer-grid {
-    grid-template-columns: 1.6fr repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-6);
+    align-items: end;
+  }
+
+  .footer-logo,
+  .footer-tagline {
+    grid-column: 1 / span 2;
+  }
+
+  .footer-tagline {
+    margin-bottom: 0;
+  }
+
+  .footer-contact,
+  .footer-legal {
+    grid-column: 3;
+  }
+
+  .footer-contact {
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .footer-legal {
+    grid-row: 2;
+    margin-top: 0;
+  }
+
+  .footer-col a {
+    white-space: nowrap;
   }
 }
 
@@ -548,6 +587,7 @@
 .fab-btn--call {
   color: var(--text-on-gold);
   background: var(--gold-primary);
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); /* viền mảnh: nút vẫn tách khỏi nền khi đi qua mục nền vàng */
 }
 
 .fab-btn--call:hover {
@@ -556,14 +596,34 @@
 }
 
 .fab-btn--zalo {
-  color: var(--text-primary);
-  background: color-mix(in srgb, var(--crimson) 82%, transparent);
-  border: 1px solid var(--border-gold);
+  /* Biểu tượng Zalo đúng màu thương hiệu (xanh Zalo, bong bóng trắng, chữ "Zalo" xanh) — anh Kha yêu cầu 19/12/2026
+     để khách nhận ra ngay, không lẫn với nút Gọi màu vàng. Màu lấy từ --zalo-blue / --zalo-white (tokens.css). */
+  color: var(--zalo-blue);
+  background: var(--zalo-blue);
+  border: 1px solid color-mix(in srgb, var(--zalo-white) 28%, transparent);
 }
 
 .fab-btn--zalo:hover {
-  color: var(--paper);
-  background: var(--crimson-deep);
+  background: color-mix(in srgb, var(--zalo-blue) 86%, var(--ink));
+}
+
+.zalo-icon {
+  display: block;
+  width: 72%;
+  height: auto;
+  overflow: visible;
+}
+
+.zalo-bubble {
+  fill: var(--zalo-white);
+}
+
+.zalo-word {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.02em;
+  fill: var(--zalo-blue);
 }
 
 @media (min-width: 768px) {
@@ -736,7 +796,7 @@
 
 .scene-gold {
   --stage-ink: var(--ink);
-  --stage-glow: var(--crimson);
+  --stage-glow: var(--paper); /* quầng sáng ngà sau vật thể (trước là đỏ thẫm: nhìn xuyên qua ly thủy tinh thành một vết nâu) */
   color: var(--text-on-gold);
   background-color: var(--gold-primary);
 }
@@ -1093,6 +1153,20 @@
   height: 87.4%;
 }
 
+/* Dưới 960px (một cột): khung của ảnh ngang dẹt theo ảnh (3 : 2) và ảnh gần kín khung — trước đây khung 5 : 4 để lại
+   một khoảng trống lớn giữa hàng nút và ảnh */
+@media (max-width: 959px) {
+  .stage.hero-stage--wide {
+    aspect-ratio: 3 / 2;
+  }
+
+  .hero-stage--wide.stage-photo > img {
+    inset: 2% 3% 8.6%;
+    width: 94%;
+    height: 89.4%;
+  }
+}
+
 /* Máy tính: ảnh ngang dịch về bên phải khung, chừa vùng trống bên trái cho dòng tiêu đề nới sang */
 @media (min-width: 960px) {
   .hero-stage--wide.stage-photo > img {
@@ -1325,16 +1399,10 @@
     column-gap: var(--grid-gap);
   }
 
-  /* Danh sách thẻ trong phần 8 cột: một cột ở màn vừa, hai cột từ 960px (4 thẻ = 2 × 2, không thẻ lẻ) */
-  .cards.split-side {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (min-width: 960px) {
+  /* Danh sách bốn thẻ: 2 × 2 từ 720px (không thẻ lẻ, không thẻ trải dài cả hàng), hai hàng cao bằng nhau */
   .cards.split-side {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 1fr; /* hai hàng thẻ cao bằng nhau */
+    grid-auto-rows: 1fr;
   }
 }
 

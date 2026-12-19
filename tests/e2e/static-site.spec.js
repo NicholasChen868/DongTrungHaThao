@@ -788,11 +788,12 @@ test('lưới 390: không tràn ngang, cùng lề, mọi sân khấu cùng bề 
         const halves = await page.locator('.unbox .btn-row').evaluateAll((rows) => rows.map((r) => [...r.querySelectorAll('.btn')].map((x) => Math.round(x.getBoundingClientRect().width))));
         for (const h of halves) expect(new Set(h).size, `${path}: nút Mở hộp ${h}`).toBe(1);
         await waitAnimations(page);
-        const stages = await page.locator('main .stage:not(.life-live)').evaluateAll((els) => els.filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.width, r.width / r.height]; }));
-        for (const [l, w, ratio] of stages) {
+        // Sân khấu 5 : 4; riêng banner ảnh ngang (túi + hộp + lọ, trang Đại lý) dẹt theo ảnh 3 : 2 (19/12/2026: hết khoảng trống)
+        const stages = await page.locator('main .stage:not(.life-live)').evaluateAll((els) => els.filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.width, r.width / r.height, e.classList.contains('hero-stage--wide')]; }));
+        for (const [l, w, ratio, wide] of stages) {
             expect(Math.abs(l - stages[0][0]), path).toBeLessThanOrEqual(2);
             expect(Math.abs(w - stages[0][1]), path).toBeLessThanOrEqual(2);
-            expect(Math.abs(ratio - 1.25), path).toBeLessThanOrEqual(0.01);
+            expect(Math.abs(ratio - (wide ? 1.5 : 1.25)), path).toBeLessThanOrEqual(0.01);
         }
     }
 });
@@ -2325,7 +2326,7 @@ test('Sáng: chữ chính, chữ phụ, chữ mờ, chữ vàng, "Duy Đức", n
     await ctx.close();
 });
 
-test('Sáng: các mục màu không còn mảng tối — cảnh đỏ thẫm thành ngà ửng đỏ, cảnh vàng giữ vàng với chữ tối; Tối không đổi', async ({ browser }) => {
+test('Sáng: các mục màu không còn mảng tối — cảnh đỏ thẫm thành dải kem lụa, cảnh vàng giữ vàng với chữ tối; Tối không đổi', async ({ browser }) => {
     for (const theme of ['dark', 'light']) {
         const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
         if (theme === 'light') await ctx.addInitScript(() => { try { localStorage.setItem('giao-dien', 'sang'); } catch (e) { /* */ } });
@@ -2347,4 +2348,79 @@ test('Sáng: các mục màu không còn mảng tối — cảnh đỏ thẫm th
         expect(r.label, `${theme}: nhãn form trên nền mục Liên hệ`).toBeGreaterThanOrEqual(4.5);
         await ctx.close();
     }
+});
+
+// ===================================
+// 19/12/2026 — NÚT NỔI ZALO: biểu tượng Zalo đúng màu thương hiệu (anh Kha yêu cầu), phân biệt rõ với nút Gọi
+// ===================================
+test('nút nổi Zalo: nền xanh Zalo #0068FF, bong bóng trắng có chữ "Zalo", khác hẳn nút Gọi vàng; hai giao diện như nhau', async ({ browser }) => {
+    for (const theme of ['toi', 'sang']) {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        await ctx.addInitScript((t) => { try { localStorage.setItem('giao-dien', t); } catch (e) { /* */ } }, theme);
+        const page = await ctx.newPage();
+        await page.route(/fonts\.(googleapis|gstatic)\.com|\/_vercel\//, (route) => route.fulfill({ status: 200, body: '' }));
+        for (const path of ['/', '/tuyen-dai-ly.html', '/cau-chuyen.html']) {
+            await page.goto(path);
+            const zalo = page.locator('#cwZalo');
+            await expect(zalo).toHaveAttribute('href', 'https://zalo.me/0903940171');
+            await expect(zalo).toHaveAttribute('aria-label', 'Nhắn Zalo 0903.940.171');
+            await expect(zalo.locator('svg.zalo-icon text')).toHaveText('Zalo');
+            const c = await page.evaluate(() => {
+                const z = document.getElementById('cwZalo');
+                return {
+                    bg: getComputedStyle(z).backgroundColor,
+                    bubble: getComputedStyle(z.querySelector('.zalo-bubble')).fill,
+                    word: getComputedStyle(z.querySelector('.zalo-word')).fill,
+                    call: getComputedStyle(document.getElementById('cwCall')).backgroundColor,
+                };
+            });
+            expect(c.bg, `${theme} ${path}`).toBe('rgb(0, 104, 255)');
+            expect(c.bubble).toBe('rgb(255, 255, 255)');
+            expect(c.word).toBe('rgb(0, 104, 255)');
+            expect(c.call).not.toBe(c.bg);
+        }
+        await ctx.close();
+    }
+    // Màu Zalo chỉ dùng cho nút này (ngoại lệ ngoài bảng màu, CLAUDE.md)
+    const fs = await import('node:fs');
+    for (const f of fs.readdirSync('src/css')) {
+        const css = fs.readFileSync(`src/css/${f}`, 'utf8');
+        const uses = [...css.matchAll(/var\(--zalo-(blue|white)\)/g)].length;
+        if (f === 'layout.css') expect(uses).toBeGreaterThan(0);
+        else expect(uses, f).toBe(0);
+    }
+});
+
+test('19/12 polish cảnh Mở hộp: cỡ trung — nhãn trên tiêu đề, hai nút cùng bề rộng, giá một dòng, bộ quà có lề; 1280 — hai nút màn chào giá một hàng', async ({ page }) => {
+    for (const [w, h] of [[680, 960], [813, 1122], [768, 1024], [1026, 1071]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        await waitAnimations(page);
+        const a = await page.evaluate(() => {
+            const r = (s) => document.querySelector(s).getBoundingClientRect();
+            const btns = [...document.querySelectorAll('.unbox-beat--hero .btn-row .btn')].map((b) => b.getBoundingClientRect());
+            const tui = r('.unbox-move[data-shot="tui"] img');
+            return { kicker: r('.unbox-beat--hero .hero-kicker').bottom, title: r('#heroTitle').top, kickerH: r('.unbox-beat--hero .hero-kicker').height, widths: btns.map((b) => Math.round(b.width)), left: tui.left, right: innerWidth - tui.right };
+        });
+        expect(a.kicker, `${w}: nhãn nằm trên tiêu đề`).toBeLessThanOrEqual(a.title + 1);
+        expect(a.kickerH, `${w}: nhãn một dòng`).toBeLessThan(30);
+        expect(new Set(a.widths).size, `${w}: hai nút ${a.widths}`).toBe(1);
+        expect(a.left, `${w}: lề trái bộ quà`).toBeGreaterThanOrEqual(16);
+        expect(a.right, `${w}: lề phải bộ quà`).toBeGreaterThanOrEqual(16);
+        await scrollUnbox(page, 1);
+        const o = await page.evaluate(() => {
+            const p = document.querySelector('.unbox-beat--offer .offer-price');
+            const btns = [...document.querySelectorAll('.unbox-beat--offer .btn-row .btn')].map((b) => Math.round(b.getBoundingClientRect().width));
+            return { lines: Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).fontSize)), widths: btns };
+        });
+        expect(o.lines, `${w}: giá một dòng`).toBeLessThanOrEqual(1);
+        expect(new Set(o.widths).size, `${w}: hai nút màn chào giá ${o.widths}`).toBe(1);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await scrollUnbox(page, 1);
+    const tops = await page.locator('.unbox-beat--offer .btn-row .btn').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
+    expect(new Set(tops).size, `1280: hai nút một hàng ${tops}`).toBe(1);
 });

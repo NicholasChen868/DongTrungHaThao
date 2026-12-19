@@ -634,10 +634,10 @@
   transition: opacity var(--transition-base);
 }
 
-/* Điện thoại: thanh sát mép trái, hẹp hơn để nút + sợi không chạm chữ (chữ bắt đầu ở lề 20px) */
+/* Dưới 960px: thanh hẹp hơn, nằm giữa lề trái (không dính mép màn hình, không chạm chữ) */
 @media (max-width: 959px) {
   .life-bar {
-    left: 1px;
+    left: calc((var(--gutter) - 12px) / 2);
     width: 12px;
   }
 }

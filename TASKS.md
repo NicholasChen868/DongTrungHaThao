@@ -116,6 +116,23 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 
 ---
 
+## Polish 9,5đ toàn web — 19/12/2026 (anh Kha yêu cầu, duyệt và cho push)
+
+Soi ở đúng cỡ khung Browser của anh (813 × 1122) + 9 cỡ khác, cả hai giao diện, quay phim lúc cuộn.
+
+- [x] Cảnh Mở hộp cỡ trung (680–960px, cửa sổ cao hơn rộng): hai nút cùng bề rộng (trước rớt dòng thành hai nút lệch cỡ),
+      giá một dòng, câu mô tả ngang hàng tiêu đề, màn ngắn nằm giữa dải chữ, bộ quà có lề, dấu niêm thẳng lề chữ.
+- [x] Màn chào giá ở 1280px: hai nút luôn một hàng (trước nút Zalo rớt xuống dòng). Laptop 960–1279: hai nút xếp dọc cùng bề rộng.
+- [x] Giao diện Sáng: mảng hồng đục (đỏ thẫm pha ngà) đổi sang kem lụa (ngà pha vàng) ở mục Liên hệ, tờ Chi tiết, cảnh chẵn
+      vòng đời, trang Đại lý / Câu chuyện; thẻ / form là giấy ngà nổi trên dải kem; ảnh cắt gọn ở mép khung (hết sương hồng);
+      menu kính đặc hơn (hết vệt hồng loang).
+- [x] Mục Cách dùng: quầng sáng sau ly đổi sang ngà (hết vết nâu đỏ nhìn xuyên qua ly).
+- [x] Nút nổi Zalo: **biểu tượng Zalo đúng màu thương hiệu** (anh Kha yêu cầu; ngoại lệ màu ghi trong CLAUDE.md).
+      Nút Gọi thêm viền mảnh để tách khỏi nền vàng.
+- [x] Chân trang 600–959px: tên thương hiệu không gãy đôi, ba cột link đều. Bốn thẻ Quyền lợi trang Đại lý 2 × 2 từ 720px.
+- [x] Banner trang Đại lý dưới 960px: khung ảnh dẹt theo ảnh (hết khoảng trống giữa nút và ảnh).
+- [x] Thanh tiến trình vòng đời dưới 960px nằm giữa lề trái (không dính mép).
+
 ## Giao diện Sáng / Tối — 19/12/2026 (xong, anh Kha duyệt và cho push)
 
 Anh Kha gửi reel "Switch Button Animation" (Code XR): nút gạt sáng / tối có núm vuông, biểu tượng ghép bằng chấm.

@@ -97,6 +97,11 @@
   --ink: #080505;
   --paper: #F5EFE6;
 
+  /* Màu thương hiệu Zalo (xanh #0068FF + trắng) — NGOẠI LỆ duy nhất ngoài bảng màu, anh Kha yêu cầu 19/12/2026:
+     chỉ dùng cho nút tròn Zalo ở góc màn hình, để khách nhận ra ngay là Zalo. Không dùng ở chỗ nào khác. */
+  --zalo-blue: #0068FF;
+  --zalo-white: #FFFFFF;
+
   /* --- Màu suy ra từ 5 màu gốc ---
      Tương phản trên nền chính: chữ phụ 10.8:1, chữ mờ 6.5:1, vàng 7.5:1. */
   --bg-card: #13100F;        /* Thẻ */
@@ -236,9 +241,12 @@
   --gold-soft: color-mix(in srgb, var(--gold-primary) 16%, transparent);
   --overlay: color-mix(in srgb, var(--paper) 82%, transparent);
   --header-bg: color-mix(in srgb, var(--paper) 86%, transparent);
-  --glass-bg: color-mix(in srgb, var(--paper) 88%, transparent);
+  --glass-bg: color-mix(in srgb, var(--paper) 95%, transparent); /* kính gần đặc: vật màu đỏ phía sau menu không loang thành vệt hồng */
   --glass-highlight: color-mix(in srgb, var(--ink) 5%, transparent);
-  --glass-surface: color-mix(in srgb, var(--bg-card) 82%, transparent);
+  /* Kem lụa (ngà pha vàng): dải nền xen kẽ thay cho mảng đỏ thẫm của giao diện Tối — không pha đỏ vào ngà (ra hồng đục) */
+  --cream: color-mix(in srgb, var(--paper) 86%, var(--gold-primary));
+  /* Thẻ trên nền ngà: kem nhạt. Trong dải kem (.scene-crimson) thẻ đổi sang giấy ngà — xem theme.css */
+  --glass-surface: color-mix(in srgb, var(--cream) 55%, var(--paper));
   --shadow-md: 0 12px 32px color-mix(in srgb, var(--ink) 14%, transparent);
   --shadow-lg: 0 28px 64px color-mix(in srgb, var(--ink) 18%, transparent);
 }

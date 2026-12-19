@@ -190,15 +190,17 @@
 
 /* ---------- 2. Giao diện Sáng theo từng mục ---------- */
 
-/* Cảnh đỏ thẫm → ngà ửng đỏ (chữ tối đọc rõ, form nổi trên nền), mép tan về nền ngà */
+/* Cảnh đỏ thẫm → dải kem lụa (ngà pha vàng); thẻ / form trong dải là giấy ngà nên nổi rõ. Mép dải tan về nền ngà.
+   (Bản đầu pha đỏ thẫm vào ngà ra màu hồng đục, lệch khỏi cặp ngà – vàng; đổi 19/12/2026.) */
 [data-theme="light"] .scene-crimson {
-  background-color: color-mix(in srgb, var(--crimson) 9%, var(--paper));
+  --glass-surface: color-mix(in srgb, var(--paper) 82%, transparent);
+  background-color: var(--cream);
 }
 
 [data-theme="light"] .section.scene-crimson {
   background-image:
     linear-gradient(to bottom, var(--bg-primary), transparent var(--seam), transparent calc(100% - var(--seam)), var(--bg-primary)),
-    radial-gradient(60% 50% at 50% 45%, color-mix(in srgb, var(--gold-primary) 10%, transparent), transparent 70%);
+    radial-gradient(60% 50% at 50% 45%, color-mix(in srgb, var(--paper) 40%, transparent), transparent 70%);
 }
 
 /* Cảnh vàng (Cách dùng): vàng tan thẳng về nền ngà (không qua đỏ thẫm tối), giữ ánh lụa */
@@ -215,9 +217,24 @@
     linear-gradient(100deg, color-mix(in srgb, var(--crimson) 10%, transparent), transparent 38%, transparent 72%, color-mix(in srgb, var(--crimson) 8%, transparent));
 }
 
-/* Vòng đời: cảnh chẵn ửng đỏ nhẹ thay cho mảng đỏ thẫm (chữ vẫn tối), quầng sáng vàng dịu hơn */
+/* Vòng đời: cảnh chẵn là kem lụa (sáng ở giữa, đậm dần ra mép) thay cho mảng đỏ thẫm */
 [data-theme="light"] .life-wash {
-  background: radial-gradient(70% 60% at 50% 42%, color-mix(in srgb, var(--crimson) 10%, var(--paper)), color-mix(in srgb, var(--crimson) 16%, var(--paper)));
+  background: radial-gradient(70% 60% at 50% 42%, color-mix(in srgb, var(--cream) 60%, var(--paper)), var(--cream));
+}
+
+/* Tờ Chi tiết sản phẩm: giấy kem viền chỉ vàng */
+[data-theme="light"] .leaflet {
+  background: color-mix(in srgb, var(--cream) 55%, var(--paper));
+}
+
+/* Cảnh Mở hộp: ảnh tràn khung thì cắt gọn ở mép khung (không tan dần — trên nền ngà đoạn tan thành một lớp sương hồng);
+   bố cục ngang chỉ giữ một đoạn mờ ngắn ở mép trái, chỗ ảnh gặp cột chữ */
+[data-theme="light"] .unbox-layer {
+  --fade-t: 0%;
+  --fade-b: 0%;
+  --fade-ts: 0%;
+  --fade-bs: 0%;
+  --fade-l: 12%;
 }
 
 /* Quầng sáng sau ảnh (sân khấu, banner trang con, cảnh Mở hộp): vàng ấm nhiều hơn đỏ, không thành vệt hồng trên nền ngà */
@@ -254,7 +271,7 @@
 
 /* Dấu niêm "Hơn 15 năm": đĩa ngà viền vàng kép (thay đĩa tối) */
 [data-theme="light"] .hero-seal {
-  background: color-mix(in srgb, color-mix(in srgb, var(--paper) 88%, var(--crimson)) 86%, transparent);
+  background: color-mix(in srgb, var(--cream) 92%, transparent);
   box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--ink) 30%, transparent);
 }
 
