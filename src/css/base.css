@@ -15,6 +15,16 @@ html {
   scroll-padding-top: calc(var(--header-h) + var(--space-4));
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
+  /* Trang nền tối: thanh cuộn, danh sách thả của <select>, ô tự điền của trình duyệt cũng tối theo (không lóe trắng) */
+  color-scheme: dark;
+  scrollbar-color: color-mix(in srgb, var(--gold-primary) 45%, var(--bg-primary)) var(--bg-primary);
+  -webkit-tap-highlight-color: transparent; /* điện thoại: không chớp ô xám khi chạm; nút đã có trạng thái nhấn riêng */
+}
+
+/* Bôi chọn chữ: vàng của thương hiệu thay cho xanh mặc định */
+::selection {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--gold-primary) 42%, transparent);
 }
 
 body {
@@ -40,9 +50,10 @@ h3 {
   font-family: var(--font-body);
   letter-spacing: -0.015em;
   text-wrap: balance;
+  text-rendering: optimizeLegibility; /* kerning + chữ ghép cho chữ lớn */
 }
 
-/* h1: Lora 600 (serif cổ điển như chữ trên nắp hộp) — chất "nhà làm lâu năm"; mọi chữ khác Be Vietnam Pro */
+/* h1 + h2: Lora 600 (serif cổ điển như chữ trên nắp hộp) — chất "nhà làm lâu năm"; chữ thân, h3, nút: Be Vietnam Pro */
 h1 {
   font-family: var(--font-quote);
   font-size: var(--fs-display);
@@ -51,11 +62,13 @@ h1 {
   letter-spacing: -0.02em;
 }
 
+/* h2: cùng giọng Lora với h1 (19/12/2026) — cả trang một giọng tiêu đề, không đổi từ serif sang sans giữa chừng */
 h2 {
+  font-family: var(--font-quote);
   font-size: var(--fs-2xl);
   font-weight: var(--fw-semibold);
-  line-height: 1.08;
-  letter-spacing: -0.028em;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
 }
 
 h3 {
@@ -234,7 +247,7 @@ main:focus {
   color: var(--text-on-gold);
   background: linear-gradient(to bottom, var(--gold-light), var(--gold-primary));
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 40%, transparent),
-    0 10px 24px -14px color-mix(in srgb, var(--gold-primary) 80%, transparent);
+    0 10px 20px -14px color-mix(in srgb, var(--bg-primary) 90%, transparent);
 }
 
 /* Ánh vàng lướt qua nút chính khi rê chuột (một lần mỗi lần rê) */
@@ -263,7 +276,7 @@ main:focus {
   color: var(--text-on-gold);
   background: var(--gold-light);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 50%, transparent),
-    0 16px 32px -14px color-mix(in srgb, var(--gold-light) 85%, transparent);
+    0 16px 28px -16px color-mix(in srgb, var(--bg-primary) 95%, transparent);
   transform: translateY(-2px);
 }
 
@@ -444,8 +457,24 @@ main:focus {
   background: var(--crimson);
 }
 
+/* --- Chuyển trang: trang cũ mờ dần sang trang mới (trình duyệt hỗ trợ thì chạy, không thì chuyển thường).
+   Một dòng CSS, không JS, không cần bảo trì. --- */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+  animation-timing-function: var(--ease-out);
+}
+
 /* --- Giảm chuyển động: mọi thứ đứng yên ở trạng thái cuối --- */
 @media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
   html {
     scroll-behavior: auto;
   }

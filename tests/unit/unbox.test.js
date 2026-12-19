@@ -1,0 +1,56 @@
+// Cảnh "Mở hộp" (bản thử): phép tính máy quay là hàm thuần nên kiểm được không cần trình duyệt.
+import { describe, it, expect } from 'vitest';
+import { SHOTS, REST, keyframes, timeline, cameraAt, BEATS, beatAt } from '../../src/modules/unbox.js';
+
+describe('Mở hộp: tư thế máy quay', () => {
+    for (const [name, wV, hV, cx, rest] of [['máy tính', 893, 832, 0.56, REST.desktop], ['laptop nhỏ', 635, 700, 0.56, REST.laptop], ['điện thoại', 390, 479, 0.5, REST.mobile], ['điện thoại thấp', 360, 275, 0.5, REST.mobile]]) {
+        it(`${name}: bộ quà nằm trọn khung ở màn đầu; cái lọ nằm trọn khung khi cận cảnh`, () => {
+            const [K0, K1, K2, K3] = keyframes(wV, hV, cx, rest);
+            const T = SHOTS.tui; const H = SHOTS.hop;
+            // màn đầu: ảnh túi + hộp + lọ nằm trong khung
+            const s0 = K0.U / T.u; const x0 = K0.x - T.ax * s0; const y0 = K0.y - T.ay * s0;
+            expect(x0).toBeGreaterThanOrEqual(0); expect(y0).toBeGreaterThanOrEqual(0);
+            expect(x0 + T.w * s0).toBeLessThanOrEqual(wV + 0.5); expect(y0 + T.h * s0).toBeLessThanOrEqual(hV + 0.5);
+            // cận cảnh trên ảnh túi (K1) và ảnh hộp mở (K3): lọ không tràn hai bên, đỉnh nắp không chui lên trên khung
+            for (const [K, S] of [[K1, T], [K3, H]]) {
+                const s = K.U / S.u;
+                expect(K.x - S.half * s).toBeGreaterThanOrEqual(0); expect(K.x + S.half * s).toBeLessThanOrEqual(wV);
+                expect(K.y - (S.ay - S.top) * s).toBeGreaterThanOrEqual(0);
+            }
+            // lùi ra: trọn chiếc hộp mở nằm trong khung
+            const s2 = K2.U / H.u;
+            expect(K2.x - H.ax * s2).toBeGreaterThanOrEqual(0); expect(K2.y - H.ay * s2 + H.h * s2).toBeLessThanOrEqual(hV + 0.5);
+            // nhịp của cú máy: tiến vào (K1 > K0), lùi ra thấy hộp (K2 < K1), tiến lại gần lọ (K3 > K2)
+            expect(K1.U).toBeGreaterThan(K0.U); expect(K2.U).toBeLessThan(K1.U); expect(K3.U).toBeGreaterThan(K2.U);
+        });
+    }
+
+    it('máy quay đi liền mạch: tiến độ tăng đều thì tư thế đổi từ từ, hai đầu đứng yên', () => {
+        const tl = timeline(893, 832, 0.56, REST.desktop);
+        expect(tl[0].p).toBe(0); expect(tl.at(-1).p).toBe(1);
+        for (let i = 1; i < tl.length; i += 1) expect(tl[i].p).toBeGreaterThan(tl[i - 1].p);
+        expect(cameraAt(tl, 0)).toEqual({ U: tl[0].U, x: tl[0].x, y: tl[0].y });
+        let prev = cameraAt(tl, 0);
+        for (let p = 0.005; p <= 1.0001; p += 0.005) {
+            const c = cameraAt(tl, Math.min(1, p));
+            expect(Math.abs(Math.log(c.U / prev.U)), `bước phóng ở p=${p.toFixed(3)}`).toBeLessThan(0.12);
+            expect(Math.hypot(c.x - prev.x, c.y - prev.y), `bước dời ở p=${p.toFixed(3)}`).toBeLessThan(30);
+            prev = c;
+        }
+        const end = cameraAt(tl, 1);
+        expect(end.U).toBeCloseTo(tl.at(-1).U, 6);
+    });
+});
+
+describe('Mở hộp: màn chữ', () => {
+    it('năm màn theo thứ tự, không chồng nhau; đầu trang là màn 0, cuối là màn Thành phẩm (giá + Gọi / Zalo)', () => {
+        expect(BEATS).toHaveLength(5);
+        for (let i = 1; i < BEATS.length; i += 1) expect(BEATS[i][0]).toBeGreaterThan(BEATS[i - 1][1]);
+        expect(beatAt(0)).toBe(0);
+        expect(beatAt(0.3)).toBe(1);
+        expect(beatAt(0.55)).toBe(2);
+        expect(beatAt(0.8)).toBe(3);
+        expect(beatAt(1)).toBe(4);
+        expect(beatAt(0.115)).toBe(-1); // giữa hai màn: chữ cũ tan trước khi chữ mới hiện
+    });
+});

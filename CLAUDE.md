@@ -106,13 +106,13 @@ Bảng màu lấy từ **packaging sản phẩm thật**:
 | Loại | Quy tắc |
 |------|---------|
 | **Ảnh thật** (do anh upload) | Hiển thị bình thường, KHÔNG gắn nhãn |
-| **Ảnh AI-generated / mẫu** | BẮT BUỘC gắn `<span class="sample-badge">Ảnh mẫu</span>` |
+| **Ảnh AI-generated / mẫu** | Từ 19/12/2026 **KHÔNG gắn nhãn "Ảnh mẫu" nữa** (anh Kha quyết định). Trong mã vẫn đánh dấu `data-photo="mau"` để biết ảnh nào là ảnh AI |
 
 ### Khi thêm ảnh mới
 
 1. **KHÔNG BAO GIỜ thay thế ảnh gốc** đã upload bằng ảnh AI
 2. Ảnh AI chỉ dùng làm **ảnh phụ, minh họa, placeholder**
-3. Mọi ảnh AI PHẢI có nhãn "Ảnh mẫu" để phân biệt
+3. Ảnh AI không còn nhãn "Ảnh mẫu" trên web (anh Kha bỏ 19/12/2026), nhưng phải đánh dấu `data-photo="mau"` trong mã và ghi vào danh sách "Ảnh AI" bên dưới
 4. Vị trí ảnh: đặt trong `/public/images/`
 5. Format: `.png` hoặc `.webp`, tối ưu dung lượng
 
@@ -124,9 +124,17 @@ Bảng màu lấy từ **packaging sản phẩm thật**:
 ├── that-hop-mo-*.webp       ← hộp mở (hero trang chủ, đầu trang Câu chuyện). Ảnh thật đã được AI PHỤC CHẾ độ nét,
 │                              chữ trên bao bì đã đối chiếu ảnh gốc. Thay bằng ảnh chụp gốc
 │                              độ phân giải cao khi Bố có.
-├── that-tui-hop-lo-*.webp   ← túi + hộp + lọ (cảnh Thành phẩm, hero trang Đại lý)
-├── that-lo-*.webp           ← lọ (tờ Chi tiết sản phẩm, trang Câu chuyện)
-└── that-vien-nang-*.webp    ← viên nang thật trên lụa vàng, in chữ DUY DUC / Maldala (gốc 850px).
+├── that-tui-hop-lo-*.webp   ← túi + hộp + lọ (cảnh Thành phẩm, hero trang Đại lý). 19/12/2026: ảnh thật được AI PHỤC CHẾ
+│                              độ nét (Real-ESRGAN chạy trên máy anh Kha, anh Kha duyệt). Chữ lớn đã đối chiếu từng chữ với
+│                              ảnh gốc. Các dòng chữ li ti (khẩu hiệu trên hộp, chữ nhỏ trên lọ, dòng dưới logo) GIỮ ảnh gốc
+│                              vì AI vẽ sai chữ ở cỡ đó — xem DESIGN.md mục "Hình ảnh".
+│                              Nắp lọ trong ảnh này đã được NẮN THẲNG (ảnh gốc nắp lệch ~1,8 độ; anh Kha yêu cầu 19/12/2026):
+│                              chỉ xoay lại vùng nắp bằng phép biến hình, không AI, không vẽ thêm
+│                              Cỡ 2700 (19/12/2026): cùng quy trình, cảnh Mở hộp dùng cho lúc máy quay tiến gần trên màn hình nét cao
+├── that-lo-*.webp           ← lọ (tờ Chi tiết sản phẩm, trang Câu chuyện). Cỡ 1068 (19/12/2026) phục chế bằng AI cho màn hình
+│                              nét cao; chữ thương hiệu và dòng "Cordyceps Sinensis" giữ nguyên điểm ảnh gốc
+└── that-vien-nang-*.webp    ← viên nang thật trên lụa vàng, in chữ DUY DUC / Maldala (gốc 850px). 19/12/2026: phục chế bằng AI,
+                               thêm cỡ 1700 cho màn hình nét cao, chữ in trên viên đã đối chiếu ảnh gốc.
                                Ảnh nền lớn (.scene-photo): mục Đại lý trang chủ + mục "Bắt đầu thế nào" trang Đại lý
 ```
 Nguồn gốc: tin đăng "Đông Trùng Hạ Thảo Maldala Duy Đức" (shop "Maldala Duy Đức") trên dropship.thitruongsi.com/product/2107075; anh Kha cho phép tải và dùng (06/12/2026).
@@ -136,7 +144,7 @@ Nguồn gốc: tin đăng "Đông Trùng Hạ Thảo Maldala Duy Đức" (shop "
 
 **Biểu tượng web** (`icon-192.png`, `icon-512.png`): chữ **M** Lora vàng trong vòng vàng kép trên nền đỏ thẫm – tối, cùng họ con dấu "15 năm" (anh Kha chọn 07/12/2026, thay hình cây nấm AI cũ). Nền tràn mép để hệ điều hành tự bo góc. Khi Bố có file logo "DUY DUC" thật thì thay bằng logo thật.
 
-**Ảnh AI** (BẮT BUỘC nhãn "Ảnh mẫu"):
+**Ảnh AI** (không gắn nhãn trên web từ 19/12/2026; trong mã là `data-photo="mau"`):
 ```
 ├── vong-doi-*.webp          ← 5 ảnh vòng đời viên nang (Gemini, anh Kha tạo theo viên nang thật)
 └── (ảnh AI cũ không dùng đã xóa khỏi public/images ngày 06/12/2026, còn trong lịch sử git)
@@ -147,7 +155,9 @@ KHÔNG dùng mặt người do AI tạo làm "khách hàng thật". Ảnh nào c
 
 ```
 DongTrungHaThao/
-├── index.html              ← Trang chủ: Hero → Vòng đời viên nang (#process) → Thành phẩm (#product) → Cách dùng (#use) → Đại lý (#dealer) → Form liên hệ (#partnership)
+├── index.html              ← Trang chủ (từ 19/12/2026): cảnh Mở hộp (#hero, 5 màn: mở đầu → Hộp → Lọ → Viên nang → chào giá + Gọi / Zalo)
+│                             → tờ Chi tiết sản phẩm (#product) → Vòng đời 4 bước (#process) → Cách dùng (#use) → Đại lý (#dealer)
+│                             → Form liên hệ (#partnership). Cảnh Mở hộp: src/modules/unbox.js + src/css/unbox.css + public/chuyen-dong.js
 ├── cau-chuyen.html         ← Câu chuyện thương hiệu
 ├── tuyen-dai-ly.html       ← Chương trình đại lý (liên hệ bằng Gọi / Zalo / form hợp tác ở trang chủ)
 ├── chinh-sach-*.html, dieu-khoan-su-dung.html  ← sinh từ generate_policies.cjs
@@ -157,13 +167,13 @@ DongTrungHaThao/
 ├── src/
 │   ├── config.js           ← SĐT, Zalo, key Web3Forms cho JS (form, toast); số hiển thị đã chép trong HTML — đổi số xem TASKS.md
 │   ├── site.js             ← Dùng chung mọi trang: menu mobile, header, hiện dần, ẩn/hiện nút nổi Gọi/Zalo
-│   ├── main.js             ← Trang chủ: hiển thị nội dung từ data/ + form Web3Forms
-│   ├── modules/            ← render-sections.js (sản phẩm, lợi ích, quy trình), lifecycle.js (cuộn vòng đời viên nang)
+│   ├── main.js             ← Trang chủ: hiển thị nội dung từ data/ (cả giá theo ngày) + cảnh Mở hộp + vòng đời + form Web3Forms
+│   ├── modules/            ← render-sections.js (sản phẩm, giá theo ngày), unbox.js (cảnh Mở hộp), lifecycle.js (cuộn vòng đời viên nang)
 │   ├── utils/              ← sanitize
 │   ├── style.css           ← Nạp toàn bộ CSS — mọi trang link file này
 │   └── css/                ← tokens.css (màu, font, khoảng cách — nguồn duy nhất), base.css,
-│                             layout.css (header / footer / nút nổi), home.css, pages.css
-├── public/                 ← Ảnh, manifest, sitemap, robots, sw.js (tự gỡ cache cũ)
+│                             layout.css (header / footer / nút nổi), home.css, unbox.css (cảnh Mở hộp), pages.css
+├── public/                 ← Ảnh, manifest, sitemap, robots, sw.js (tự gỡ cache cũ), chuyen-dong.js (gắn lớp .motion trước lần vẽ đầu)
 └── tests/                  ← Vitest (unit) + Playwright (e2e/static-site.spec.js)
 ```
 
@@ -173,7 +183,7 @@ DongTrungHaThao/
 - **Form liên hệ**: Web3Forms (gửi email, miễn phí) — key trong `src/config.js`
 - **Hosting**: Vercel (auto-deploy from `main`), Vercel Analytics
 - **CSS**: Vanilla CSS với CSS Variables (KHÔNG Tailwind)
-- **Font**: Be Vietnam Pro (chữ thân, h2, nút), Lora (h1 và tên sản phẩm, câu trích; cùng giọng chữ trên bao bì) — xem DESIGN.md
+- **Font**: Be Vietnam Pro (chữ thân, h3, nhãn, nút), Lora (tiêu đề h1 + h2, số lớn, tên sản phẩm, câu trích; cùng giọng chữ trên bao bì; h2 đổi sang Lora 19/12/2026) — xem DESIGN.md
 - **Test**: Vitest + Playwright
 
 ## 📐 CODE CONVENTIONS

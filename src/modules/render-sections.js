@@ -46,6 +46,14 @@ function renderFigure(id, num, unit, pre) {
 
 const norm = (t) => cleanText(t).replace(/\s+/g, ' ').trim();
 
+// Giá tính theo ngày (màn kết của cảnh Mở hộp): giá một hộp ÷ số ngày dùng hết hộp (ngày 2 viên), làm tròn nghìn đồng.
+// Thiếu giá hoặc số viên → 0 (không hiện dòng này).
+export function pricePerDay(product, perDayCapsules = 2) {
+    const price = Number(product?.price) || 0;
+    const days = (Number(product?.capsuleCount) || 0) / perDayCapsules;
+    return price > 0 && days > 0 ? Math.round(price / days / 1000) * 1000 : 0;
+}
+
 export function renderProduct(product) {
     if (!product) return;
     // Tên sản phẩm trong HTML có "Duy Đức" tô màu thương hiệu: chỉ ghi đè khi chữ khác data
@@ -61,6 +69,8 @@ export function renderProduct(product) {
 
     const price = Number(product.price) || 0;
     setText('productPrice', price ? `${price.toLocaleString('vi-VN')}₫` : 'Liên hệ');
+    const perDay = pricePerDay(product);
+    if (perDay) setText('productPerDay', `Khoảng ${perDay.toLocaleString('vi-VN')}đ mỗi ngày`);
 
     const list = document.getElementById('productIngredients');
     if (list) {

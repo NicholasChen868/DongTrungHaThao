@@ -40,10 +40,11 @@
 
 .nav-logo {
   display: inline-block;
-  padding-block: 0.6rem; /* vùng bấm ≥ 44px, giữ khoảng trắng giữa "Maldala" và "Duy Đức" */
-  font-size: 1.125rem;
-  font-weight: var(--fw-bold);
-  letter-spacing: -0.01em;
+  padding-block: 0.5rem; /* vùng bấm ≥ 44px, giữ khoảng trắng giữa "Maldala" và "Duy Đức" */
+  font-family: var(--font-quote); /* tên thương hiệu cùng giọng serif với chữ trên nắp hộp */
+  font-size: 1.3125rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.005em;
   color: var(--text-primary);
   text-decoration: none;
   white-space: nowrap;
@@ -70,6 +71,34 @@
 .nav-logo-back:hover .nav-back-icon,
 .nav-logo-back:focus-visible .nav-back-icon {
   transform: translateX(-3px);
+}
+
+/* Số điện thoại ở góc phải header (chỉ máy tính: điện thoại đã có cụm nút nổi Gọi / Zalo) — lối gọi luôn thấy */
+.nav-phone {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .nav-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .nav-phone svg {
+    color: var(--gold-primary);
+  }
+
+  .nav-phone:hover {
+    color: var(--gold-light);
+  }
 }
 
 /* Nút ☰: viên kính tròn, cùng chất liệu với khung menu */
@@ -391,10 +420,12 @@
 
 .footer-logo {
   display: inline-block;
-  padding-block: var(--space-1); /* vùng bấm ≥ 44px */
+  padding-block: var(--space-2); /* vùng bấm ≥ 44px (chữ Lora dòng 1.2 thấp hơn chữ cũ) */
   margin-bottom: var(--space-2);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-bold);
+  font-family: var(--font-quote);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: 1.2;
   color: var(--text-primary);
   text-decoration: none;
 }
@@ -419,6 +450,7 @@
 
 .footer-heading {
   margin-bottom: var(--space-3);
+  font-family: var(--font-body);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   letter-spacing: 0;
@@ -460,23 +492,21 @@
   }
 }
 
-/* Màn rộng: footer cùng lưới 12 cột với nội dung (thương hiệu cột 1–5, ba cột link 7–12) */
+/* Màn rộng: footer cùng cách chia 5 : 8 với nội dung (thương hiệu = cột chữ, ba cột link chia đều phần 8 cột).
+   Lưới 39 phần = 13 cột × 3 để phần 8 cột chia được làm ba: thương hiệu 15 phần, mỗi cột link 8 phần. */
 @media (min-width: 960px) {
   .footer-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
+    grid-template-columns: repeat(39, minmax(0, 1fr));
+    column-gap: 0;
   }
 
   .footer-brand {
-    grid-column: 1 / span 5;
+    grid-column: 1 / span 15;
+    padding-right: var(--grid-gap);
   }
 
   .footer-col {
-    grid-column: span 2;
-  }
-
-  .footer-brand + .footer-col {
-    grid-column: 7 / span 2;
+    grid-column: span 8;
   }
 }
 
@@ -644,7 +674,8 @@
 }
 
 /* ===================================
-   LƯỚI 12 CỘT — khối hai cột: chữ cột 1–5, hình / form cột 7–12 (không đảo bên).
+   LƯỚI TỶ LỆ VÀNG (19/12/2026) — 13 cột, khối hai cột chia 5 : 8 (hai số Fibonacci liền nhau ≈ 1 : 1,618):
+   chữ cột 1–5 (38%), hình / form / danh sách cột 6–13 (62%); không đảo bên. Mọi trang, mọi mục dùng đúng một cách chia này.
    Dưới 960px: một cột; hình (.split-media) đứng trước chữ, form / danh sách (.split-side) đứng sau.
    =================================== */
 .split {
@@ -659,7 +690,7 @@
 
 @media (min-width: 960px) {
   .split {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: repeat(13, minmax(0, 1fr));
     column-gap: var(--grid-gap);
   }
 
@@ -670,7 +701,7 @@
 
   .split-media,
   .split-side {
-    grid-column: 7 / span 6;
+    grid-column: 6 / span 8;
     grid-row: 1;
     order: 0;
   }
@@ -716,22 +747,29 @@
   --seam: calc(var(--section-y) * 0.85);
   background-image:
     linear-gradient(to bottom, var(--bg-primary), transparent var(--seam), transparent calc(100% - var(--seam)), var(--bg-primary)),
-    radial-gradient(60% 50% at 50% 50%, color-mix(in srgb, var(--gold-primary) 8%, transparent), transparent 70%);
+    radial-gradient(60% 50% at 50% 45%, color-mix(in srgb, var(--gold-primary) 10%, transparent), transparent 70%),
+    /* chiều sâu như sân khấu vòng đời: giữa đỏ thẫm, ra mép tối dần về đỏ thẫm tối */
+    radial-gradient(110% 85% at 50% 45%, transparent 30%, var(--crimson-deep) 100%);
 }
 
+/* Nền vàng (19/12/2026): mép tan về nền tối qua màu đỏ thẫm tối của thân hộp (vàng → hổ phách → nâu đỏ → tối),
+   không pha đen thẳng vào vàng nên không ra dải màu bùn; mặt vàng có ánh lụa (sáng ở giữa, sẫm dần về hai bên) thay cho mảng phẳng. */
 .section.scene-gold {
-  --seam: calc(var(--section-y) * 0.8);
+  --seam: calc(var(--section-y) * 0.9);
   background-image:
     linear-gradient(to bottom,
       var(--bg-primary) 0,
-      color-mix(in srgb, var(--bg-primary) 55%, transparent) calc(var(--seam) * 0.3),
-      color-mix(in srgb, var(--bg-primary) 18%, transparent) calc(var(--seam) * 0.65),
+      color-mix(in srgb, var(--crimson-deep) 88%, transparent) calc(var(--seam) * 0.3),
+      color-mix(in srgb, var(--crimson-deep) 52%, transparent) calc(var(--seam) * 0.56),
+      color-mix(in srgb, var(--crimson-deep) 18%, transparent) calc(var(--seam) * 0.8),
       transparent var(--seam),
       transparent calc(100% - var(--seam)),
-      color-mix(in srgb, var(--bg-primary) 18%, transparent) calc(100% - var(--seam) * 0.65),
-      color-mix(in srgb, var(--bg-primary) 55%, transparent) calc(100% - var(--seam) * 0.3),
+      color-mix(in srgb, var(--crimson-deep) 18%, transparent) calc(100% - var(--seam) * 0.8),
+      color-mix(in srgb, var(--crimson-deep) 52%, transparent) calc(100% - var(--seam) * 0.56),
+      color-mix(in srgb, var(--crimson-deep) 88%, transparent) calc(100% - var(--seam) * 0.3),
       var(--bg-primary) 100%),
-    radial-gradient(70% 60% at 70% 45%, color-mix(in srgb, var(--gold-light) 40%, transparent), transparent 70%);
+    radial-gradient(60% 55% at 68% 48%, color-mix(in srgb, var(--gold-light) 55%, transparent), transparent 72%),
+    linear-gradient(100deg, color-mix(in srgb, var(--crimson-deep) 26%, transparent), transparent 38%, transparent 72%, color-mix(in srgb, var(--crimson-deep) 20%, transparent));
 }
 
 /* Trên nền đỏ thẫm: chữ mờ nâng lên chữ phụ để đủ tương phản */
@@ -924,6 +962,10 @@
 
 .page-title-line {
   display: block;
+  margin-top: 0.2em;
+  font-size: 0.5em;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   color: var(--gold-primary);
 }
 
@@ -1051,6 +1093,14 @@
   height: 87.4%;
 }
 
+/* Máy tính: ảnh ngang dịch về bên phải khung, chừa vùng trống bên trái cho dòng tiêu đề nới sang */
+@media (min-width: 960px) {
+  .hero-stage--wide.stage-photo > img {
+    inset: 4% 3% 8.6% 21%;
+  }
+
+}
+
 /* Dấu niêm "Hơn 15 năm · Một sản phẩm" — cùng họ con dấu GMP của tờ Chi tiết, đè góc dưới-trái khung */
 .hero-seal {
   --seal: 8rem;
@@ -1087,6 +1137,13 @@
   line-height: 1.3;
   white-space: nowrap;
   color: var(--text-secondary);
+}
+
+/* Máy tính: phần hình rộng 8 cột, hộp đứng giữa → dấu niêm dịch vào sát góc dưới-trái của hộp */
+@media (min-width: 960px) {
+  .hero-seal {
+    left: 13%;
+  }
 }
 
 /* Màn hẹp: dấu to hơn một chút so với chữ để "Một sản phẩm" nằm gọn trong vòng trong */
@@ -1138,6 +1195,13 @@
   border-radius: 50%;
   filter: blur(3px);
   pointer-events: none;
+}
+
+/* Máy tính: khung sân khấu là hình chữ nhật vàng (rộng : cao = 1,618 : 1). Điện thoại giữ 5 : 4 để vật thể đủ to. */
+@media (min-width: 960px) {
+  .stage {
+    aspect-ratio: var(--phi);
+  }
 }
 
 /* Ảnh trên sân khấu (.stage-photo): ảnh tách nền đặt trọn khung, bóng đổ mềm (ảnh đã mất bóng khi tách nền),
@@ -1261,10 +1325,48 @@
     column-gap: var(--grid-gap);
   }
 
-  /* Danh sách thẻ ở cột 7–12: một cột, không thẻ lẻ */
+  /* Danh sách thẻ trong phần 8 cột: một cột ở màn vừa, hai cột từ 960px (4 thẻ = 2 × 2, không thẻ lẻ) */
   .cards.split-side {
     grid-template-columns: 1fr;
   }
+}
+
+@media (min-width: 960px) {
+  .cards.split-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr; /* hai hàng thẻ cao bằng nhau */
+  }
+}
+
+/* ===================================
+   DANH SÁCH TRƠN — số Lora vàng + một câu, chia bằng đường kẻ mảnh, không thẻ, không icon
+   (mục "Chúng tôi tìm ai" trang Đại lý: ba câu ngắn không cần đóng hộp)
+   =================================== */
+.plain-list {
+  display: grid;
+  list-style: none;
+  border-top: 1px solid var(--border-strong);
+}
+
+.plain-item {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--space-4);
+  padding-block: var(--space-5);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.plain-num {
+  font-family: var(--font-quote);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  color: var(--gold-light);
 }
 
 /* ===================================

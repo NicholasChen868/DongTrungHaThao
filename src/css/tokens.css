@@ -4,6 +4,85 @@
    Không khai báo :root ở nơi khác. Cần màu mới → đề xuất trước (CLAUDE.md).
    =================================== */
 
+/* ===================================
+   FONT DỰ PHÒNG KHỚP KÍCH THƯỚC (19/12/2026)
+   Lần đầu vào trang, chữ hiện bằng font có sẵn trên máy rồi mới đổi sang Lora / Be Vietnam Pro khi tải xong.
+   Hai font có bề rộng và độ cao khác nhau nên chữ "giật" một nhịp. Các khai báo dưới đây co giãn font có sẵn
+   (Georgia, Arial) cho bằng đúng kích thước font thật: lúc đổi font, dòng chữ gần như không xê dịch.
+   Số đo lấy bằng cách đo thật trong trình duyệt trên chính chữ của trang (bề rộng) và thông số của font (độ cao).
+   Không tải gì thêm: local() chỉ dùng font đã có trên máy; máy không có thì bỏ qua, về font kế tiếp trong danh sách.
+   =================================== */
+@font-face {
+  font-family: "Serif Du Phong";
+  font-weight: 400 500;
+  src: local("Georgia");
+  size-adjust: 104%;
+  ascent-override: 96.7%;
+  descent-override: 26.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Serif Du Phong";
+  font-weight: 400 500;
+  font-style: italic;
+  src: local("Georgia Italic"), local("Georgia-Italic");
+  size-adjust: 99.8%;
+  ascent-override: 100.8%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Serif Du Phong";
+  font-weight: 600 700;
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  size-adjust: 91.3%;
+  ascent-override: 110.2%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Sans Du Phong";
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 107.4%;
+  ascent-override: 93.1%;
+  descent-override: 24.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Sans Du Phong";
+  font-weight: 500;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 107.2%;
+  ascent-override: 93.3%;
+  descent-override: 24.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Sans Du Phong";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 103.6%;
+  ascent-override: 96.5%;
+  descent-override: 25.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Sans Du Phong";
+  font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 104%;
+  ascent-override: 96.2%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* --- Màu gốc (CLAUDE.md) --- */
   --crimson: #7A1B1B;        /* Hộp đỏ thẫm */
@@ -32,17 +111,19 @@
   --glass-surface: rgba(19, 16, 15, 0.6);      /* Kính tối cho thẻ, form: --bg-card trong suốt, nền cảnh hiện qua */
 
   /* --- Chữ --- */
-  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-quote: "Lora", Georgia, serif;
+  --font-body: "Be Vietnam Pro", "Sans Du Phong", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-quote: "Lora", "Serif Du Phong", Georgia, serif;
 
   --fs-xs: 0.8125rem;   /* 13px — huy hiệu */
   --fs-sm: 0.9375rem;   /* 15px — nhãn, chú thích */
   --fs-base: 1.0625rem; /* 17px — chữ thân, lên 18px từ 768px */
   --fs-md: 1.3125rem;   /* 21px — h3, dòng phụ */
   --fs-read: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); /* 17 → 20px — chữ thân bài đọc dài (trang Câu chuyện) */
-  --fs-xl: clamp(1.75rem, 1.35rem + 1.6vw, 2.25rem); /* giá, câu trích lớn */
-  --fs-2xl: clamp(2.125rem, 1.5rem + 2.6vw, 3.25rem); /* h2 */
-  --fs-display: clamp(2.75rem, 1.5rem + 5vw, 5.25rem); /* h1 */
+  /* Thang chữ theo dãy Fibonacci (mỗi nấc ≈ × 1,618 — tỷ lệ vàng) ở máy tính: 13 · 21 · 34 · 55 · 89px
+     (--fs-xs · --fs-md · --fs-xl · --fs-2xl · --fs-display). Điện thoại: 13 · 21 · 28 · 34 · 44 để vừa màn đầu. */
+  --fs-xl: clamp(1.75rem, 1.35rem + 1.6vw, 2.125rem); /* 28 → 34px — giá, số lớn, câu trích */
+  --fs-2xl: clamp(2.125rem, 1.5rem + 2.6vw, 3.4375rem); /* 34 → 55px — h2 */
+  --fs-display: clamp(2.75rem, 1.5rem + 5vw, 5.5625rem); /* 44 → 89px — h1 */
   /* Hạt sạn rất nhẹ cho nền sân khấu (ảnh SVG tĩnh, chỉ kênh alpha) */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
@@ -66,7 +147,8 @@
   --space-8: 4rem;
   --space-9: 6rem;
   --section-y: clamp(3.5rem, 2rem + 6vw, 7rem); /* đệm trên/dưới duy nhất của mọi section */
-  --grid-gap: 2rem;                            /* khe giữa 12 cột */
+  --grid-gap: 2rem;                            /* khe giữa các cột */
+  --phi: 1.618;                                /* tỷ lệ vàng: khung sân khấu (rộng : cao), các cặp cột 5 : 8 */
   --gutter: clamp(1.25rem, 0.8rem + 2vw, 2rem);
   --gutter-left: var(--gutter);                /* lề trái; máy tính hẹp thì rộng ra chừa chỗ thanh menu dọc */
 
@@ -78,9 +160,9 @@
   --rail-w-open: 15rem;        /* rộng khi mở */
 
   /* --- Bo góc: nút / thẻ / khối lớn --- */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 24px;
+  --radius-sm: 8px;   /* 8 · 13 · 21: ba số Fibonacci liền nhau */
+  --radius-md: 13px;
+  --radius-lg: 21px;
   --radius-full: 999px;
 
   /* --- Bóng: thẻ nổi / hình trên sân khấu --- */
@@ -105,6 +187,14 @@
 @media (min-width: 960px) and (max-width: 1383px) {
   :root {
     --gutter-left: calc(var(--rail-left) + var(--rail-w) + var(--space-4));
+  }
+}
+
+/* Màn hình lớn (từ 1680px, vd. 1920 × 1080): khung nội dung rộng thêm để bố cục không lọt thỏm giữa màn;
+   vẫn lưới 13 cột chia 5 : 8, mọi tỷ lệ giữ nguyên */
+@media (min-width: 1680px) {
+  :root {
+    --container: 1408px;
   }
 }
 

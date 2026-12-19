@@ -3,6 +3,8 @@
 
 <head>
   <meta charset="UTF-8" />
+  <!-- Gắn lớp .motion cho <html> trước lần vẽ đầu tiên (xem public/chuyen-dong.js) -->
+  <script src="/chuyen-dong.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#080505" />
   <link rel="icon" type="image/png" href="/images/icon-192.png" />
@@ -69,9 +71,9 @@
     </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="image" href="/images/that-hop-mo-800.webp" type="image/webp" fetchpriority="high"
-    imagesrcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
-    imagesizes="(min-width: 1280px) 350px, (min-width: 960px) 28vw, 52vw" />
+  <link rel="preload" as="image" href="/images/that-tui-hop-lo-1200.webp" type="image/webp" fetchpriority="high"
+    imagesrcset="/images/that-tui-hop-lo-640.webp 640w, /images/that-tui-hop-lo-1200.webp 1200w, /images/that-tui-hop-lo-1800.webp 1800w"
+    imagesizes="(min-width: 960px) 54vw, 86vw" />
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;1,400;1,500&display=swap" />
   <link rel="stylesheet" href="/src/style.css" />
@@ -108,162 +110,123 @@
         <li class="nav-sep" aria-hidden="true"></li>
         <li><a href="/#partnership" class="nav-link nav-cta"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9a1.5 1.5 0 0 1-1.5 1.5h-7.5l-4.5 4v-4H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5Z" /><path d="M7.5 9h9M7.5 12.5h5.5" /></svg><span class="nav-text">Liên hệ hợp tác</span></a></li>
       </ul>
+      <a class="nav-phone" href="tel:0903940171" aria-label="Gọi 0903.940.171"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>0903.940.171</a>
     </nav>
   </header>
 
   <main id="main" tabindex="-1" class="home-main">
-    <!-- Thanh tiến trình vòng đời: sợi sin đều, 6 nút = 6 cảnh (lifecycle.js dựng) -->
+    <!-- Thanh tiến trình vòng đời: sợi sin đều, 5 nút = 4 bước + Cách dùng (lifecycle.js dựng) -->
     <svg class="life-bar" aria-hidden="true" focusable="false"></svg>
 
-    <!-- HERO — kiểu "màn chiếu điện ảnh": cao một màn, khung ngắm vàng 4 góc + vạch ngắm đáy (trang trí, aria-hidden),
-         dòng nhãn (gạch vàng mảnh + chữ hoa giãn) trên tiêu đề lớn, hộp thật to giữa quầng sáng + bụi vàng bay lên một lần rồi đứng yên,
-         dấu niêm "Hơn 15 năm · Một sản phẩm", dòng thông tin dưới nút. Không vòng lặp. -->
-    <section class="hero scene-dark" id="hero" aria-labelledby="heroTitle" data-hide-fab>
-      <div class="hero-bg" aria-hidden="true"><svg class="hero-pattern" viewBox="0 0 600 600" focusable="false"><path d="M300 580C198 515 73 503 -11 441M300 580C199 484 63 435 -20 348M300 580C227 472 111 402 53 305M300 580C241 442 133 334 88 213M300 580C274 442 193 322 177 201M300 580C301 421 245 267 253 130M300 580C333 438 308 290 343 169M300 580C365 440 374 281 435 163M300 580C383 473 415 336 492 247M300 580C409 486 476 352 574 276M300 580C411 521 488 416 587 371M300 580C429 542 535 451 648 425M120 580A180 180 0 0 1 480 580M60 580A240 240 0 0 1 540 580" /></svg></div>
-      <div class="hero-hud" aria-hidden="true">
-        <span class="hud-corner hud-corner--tl"></span><span class="hud-corner hud-corner--tr"></span>
-        <span class="hud-corner hud-corner--bl"></span><span class="hud-corner hud-corner--br"></span>
-        <div class="hud-bar"><span class="hud-label">Quy trình</span><span class="hud-line"><span class="hud-tick"></span></span><span class="hud-label">Cuộn xuống ↓</span></div>
-      </div>
-      <div class="container split">
-        <div class="hero-media split-media">
-          <svg class="hero-dust" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><circle class="dust-dot" cx="462" cy="224" r="1.8"/><circle class="dust-dot hero-dust-glint" cx="428" cy="91" r="2.8"/><circle class="dust-dot" cx="396" cy="45" r="1.3"/><circle class="dust-dot hero-dust-glint" cx="71" cy="259" r="2.2"/><circle class="dust-dot" cx="32" cy="17" r="1.1"/><circle class="dust-dot" cx="98" cy="112" r="1.3"/><circle class="dust-dot hero-dust-glint" cx="499" cy="478" r="2.8"/><circle class="dust-dot hero-dust-glint" cx="42" cy="122" r="2.8"/><circle class="dust-dot" cx="115" cy="139" r="0.9"/><circle class="dust-dot" cx="282" cy="52" r="0.9"/><circle class="dust-dot" cx="423" cy="186" r="0.9"/><circle class="dust-dot" cx="424" cy="0" r="1.1"/><circle class="dust-dot" cx="464" cy="25" r="1.5"/><circle class="dust-dot" cx="490" cy="191" r="0.9"/><circle class="dust-dot hero-dust-glint" cx="283" cy="95" r="2.2"/><circle class="dust-dot" cx="135" cy="42" r="1.3"/><circle class="dust-dot" cx="8" cy="197" r="0.9"/><circle class="dust-dot" cx="67" cy="339" r="0.9"/><circle class="dust-dot" cx="30" cy="383" r="1.1"/><circle class="dust-dot" cx="341" cy="90" r="1.8"/><circle class="dust-dot" cx="95" cy="351" r="1.1"/><circle class="dust-dot" cx="197" cy="475" r="0.9"/><circle class="dust-dot hero-dust-glint" cx="135" cy="466" r="2.8"/><circle class="dust-dot" cx="296" cy="479" r="0.9"/><circle class="dust-dot hero-dust-glint" cx="105" cy="189" r="2.8"/><circle class="dust-dot" cx="21" cy="70" r="1.5"/><circle class="dust-dot" cx="129" cy="371" r="1.3"/><circle class="dust-dot" cx="415" cy="185" r="0.9"/><circle class="dust-dot" cx="45" cy="280" r="1.1"/><circle class="dust-dot" cx="8" cy="177" r="1.8"/><circle class="dust-dot" cx="227" cy="460" r="1.5"/><circle class="dust-dot" cx="416" cy="65" r="1.5"/><circle class="dust-dot" cx="91" cy="74" r="1.1"/><circle class="dust-dot" cx="409" cy="120" r="1.1"/><circle class="dust-dot" cx="79" cy="302" r="1.8"/><circle class="dust-dot" cx="98" cy="456" r="1.5"/><circle class="dust-dot" cx="52" cy="19" r="1.3"/><circle class="dust-dot" cx="119" cy="338" r="1.3"/><circle class="dust-dot" cx="210" cy="434" r="1.5"/><circle class="dust-dot hero-dust-glint" cx="147" cy="84" r="2.2"/><circle class="dust-dot" cx="489" cy="61" r="1.5"/><circle class="dust-dot" cx="459" cy="98" r="0.9"/><circle class="dust-dot" cx="35" cy="197" r="1.1"/><circle class="dust-dot" cx="30" cy="85" r="1.3"/><circle class="dust-dot" cx="266" cy="467" r="0.9"/><circle class="dust-dot hero-dust-glint" cx="490" cy="315" r="2.2"/><circle class="dust-dot" cx="261" cy="454" r="1.8"/><circle class="dust-dot" cx="18" cy="9" r="1.3"/><circle class="dust-dot" cx="350" cy="462" r="0.9"/><circle class="dust-dot" cx="299" cy="36" r="0.9"/><circle class="dust-dot" cx="500" cy="36" r="1.8"/><circle class="dust-dot hero-dust-glint" cx="184" cy="21" r="2.2"/><circle class="dust-dot" cx="369" cy="62" r="1.3"/><circle class="dust-dot" cx="450" cy="418" r="1.5"/><circle class="dust-dot" cx="472" cy="15" r="1.5"/><circle class="dust-dot hero-dust-glint" cx="304" cy="38" r="2.2"/><circle class="dust-dot" cx="58" cy="123" r="1.5"/><circle class="dust-dot" cx="42" cy="360" r="0.9"/><circle class="dust-dot" cx="155" cy="42" r="0.9"/><circle class="dust-dot" cx="115" cy="335" r="1.5"/><circle class="dust-dot" cx="390" cy="317" r="1.5"/><circle class="dust-dot" cx="128" cy="5" r="1.3"/><circle class="dust-dot" cx="72" cy="294" r="1.8"/><circle class="dust-dot hero-dust-glint" cx="85" cy="435" r="2.2"/></svg>
-          <figure class="stage stage-photo hero-stage" data-photo="that">
-            <img src="/images/that-hop-mo-800.webp"
-              srcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
-              sizes="(min-width: 1280px) 350px, (min-width: 960px) 28vw, 52vw" width="1144" height="1657" fetchpriority="high" decoding="async"
-              alt="Hộp Đông Trùng Hạ Thảo Maldala Duy Đức mở nắp, nắp ghi Cordyceps Sinensis, lọ thủy tinh mờ đặt trên lụa vàng" />
-          </figure>
-          <p class="hero-seal"><span class="hero-seal-small">Hơn</span> <span class="hero-seal-big">15 năm</span> <span class="hero-seal-small">Một sản phẩm</span></p>
+    <!-- MỞ HỘP (19/12/2026) — mở đầu trang chủ, thay banner cũ. Một sân khấu dính; cuộn tới đâu máy quay tiến tới đó,
+         qua bốn ảnh THẬT: túi + hộp + lọ → hộp mở → lọ → viên nang (unbox.js + css/unbox.css).
+         Không JS / giảm chuyển động: bốn khối chữ + ảnh xếp dọc. -->
+    <section class="unbox scene-dark" id="hero" aria-labelledby="heroTitle" data-hide-fab>
+      <div class="unbox-stage">
+        <div class="unbox-bg" aria-hidden="true"><svg class="hero-pattern" viewBox="0 0 600 600" focusable="false"><path d="M300 580C198 515 73 503 -11 441M300 580C199 484 63 435 -20 348M300 580C227 472 111 402 53 305M300 580C241 442 133 334 88 213M300 580C274 442 193 322 177 201M300 580C301 421 245 267 253 130M300 580C333 438 308 290 343 169M300 580C365 440 374 281 435 163M300 580C383 473 415 336 492 247M300 580C409 486 476 352 574 276M300 580C411 521 488 416 587 371M300 580C429 542 535 451 648 425M120 580A180 180 0 0 1 480 580M60 580A240 240 0 0 1 540 580" /></svg></div>
+        <div class="unbox-view">
+          <div class="unbox-glow" aria-hidden="true"></div>
+          <div class="unbox-layer" data-layer="tui"><div class="unbox-iris"><div class="unbox-move" data-shot="tui">
+            <img class="unbox-shot" src="/images/that-tui-hop-lo-1200.webp"
+              srcset="/images/that-tui-hop-lo-640.webp 640w, /images/that-tui-hop-lo-1200.webp 1200w, /images/that-tui-hop-lo-1800.webp 1800w, /images/that-tui-hop-lo-2700.webp 2700w"
+              sizes="(min-width: 960px) 54vw, 86vw" width="1800" height="1182" fetchpriority="high" decoding="async"
+              alt="Túi giấy, hộp và lọ Đông Trùng Hạ Thảo Maldala Duy Đức" />
+          </div></div></div>
+          <div class="unbox-layer" data-layer="hop"><div class="unbox-iris" data-iris><div class="unbox-move" data-shot="hop">
+            <img class="unbox-shot" data-src="/images/that-hop-mo-1144.webp"
+              data-srcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w, /images/that-hop-mo-1144.webp 1144w"
+              width="1144" height="1657" decoding="async"
+              alt="Hộp Đông Trùng Hạ Thảo Maldala Duy Đức mở nắp, lọ thủy tinh mờ đặt trên lụa vàng" />
+            <img class="unbox-patch" data-src="/images/that-lo-1068.webp"
+              data-srcset="/images/that-lo-534.webp 534w, /images/that-lo-1068.webp 1068w"
+              width="1068" height="1040" decoding="async" alt="" aria-hidden="true" />
+          </div></div></div>
+          <div class="unbox-layer" data-layer="vien"><div class="unbox-iris" data-iris><div class="unbox-move" data-shot="vien">
+            <img class="unbox-shot" data-src="/images/that-vien-nang-850.webp"
+              data-srcset="/images/that-vien-nang-480.webp 480w, /images/that-vien-nang-850.webp 850w, /images/that-vien-nang-1700.webp 1700w"
+              width="1700" height="1700" decoding="async"
+              alt="Viên nang Maldala Duy Đức màu đồng nâu, in tên thương hiệu, đặt trên lụa vàng" />
+          </div></div></div>
+          <div class="unbox-flash" aria-hidden="true"></div>
+          <div class="unbox-dust" aria-hidden="true"><svg class="hero-dust" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><circle class="dust-dot" cx="462" cy="224" r="1.8"/><circle class="dust-dot hero-dust-glint" cx="428" cy="91" r="2.8"/><circle class="dust-dot" cx="396" cy="45" r="1.3"/><circle class="dust-dot hero-dust-glint" cx="71" cy="259" r="2.2"/><circle class="dust-dot" cx="32" cy="17" r="1.1"/><circle class="dust-dot" cx="98" cy="112" r="1.3"/><circle class="dust-dot hero-dust-glint" cx="499" cy="478" r="2.8"/><circle class="dust-dot hero-dust-glint" cx="42" cy="122" r="2.8"/><circle class="dust-dot" cx="115" cy="139" r="0.9"/><circle class="dust-dot" cx="282" cy="52" r="0.9"/><circle class="dust-dot" cx="423" cy="186" r="0.9"/><circle class="dust-dot" cx="424" cy="0" r="1.1"/><circle class="dust-dot" cx="464" cy="25" r="1.5"/><circle class="dust-dot" cx="490" cy="191" r="0.9"/><circle class="dust-dot hero-dust-glint" cx="283" cy="95" r="2.2"/><circle class="dust-dot" cx="135" cy="42" r="1.3"/><circle class="dust-dot" cx="8" cy="197" r="0.9"/><circle class="dust-dot" cx="67" cy="339" r="0.9"/><circle class="dust-dot" cx="30" cy="383" r="1.1"/><circle class="dust-dot" cx="341" cy="90" r="1.8"/><circle class="dust-dot" cx="95" cy="351" r="1.1"/><circle class="dust-dot" cx="197" cy="475" r="0.9"/><circle class="dust-dot hero-dust-glint" cx="135" cy="466" r="2.8"/><circle class="dust-dot" cx="296" cy="479" r="0.9"/><circle class="dust-dot hero-dust-glint" cx="105" cy="189" r="2.8"/><circle class="dust-dot" cx="21" cy="70" r="1.5"/><circle class="dust-dot" cx="129" cy="371" r="1.3"/><circle class="dust-dot" cx="415" cy="185" r="0.9"/><circle class="dust-dot" cx="45" cy="280" r="1.1"/><circle class="dust-dot" cx="8" cy="177" r="1.8"/><circle class="dust-dot" cx="227" cy="460" r="1.5"/><circle class="dust-dot" cx="416" cy="65" r="1.5"/><circle class="dust-dot" cx="91" cy="74" r="1.1"/><circle class="dust-dot" cx="409" cy="120" r="1.1"/><circle class="dust-dot" cx="79" cy="302" r="1.8"/><circle class="dust-dot" cx="98" cy="456" r="1.5"/><circle class="dust-dot" cx="52" cy="19" r="1.3"/><circle class="dust-dot" cx="119" cy="338" r="1.3"/><circle class="dust-dot" cx="210" cy="434" r="1.5"/><circle class="dust-dot hero-dust-glint" cx="147" cy="84" r="2.2"/><circle class="dust-dot" cx="489" cy="61" r="1.5"/><circle class="dust-dot" cx="459" cy="98" r="0.9"/><circle class="dust-dot" cx="35" cy="197" r="1.1"/><circle class="dust-dot" cx="30" cy="85" r="1.3"/><circle class="dust-dot" cx="266" cy="467" r="0.9"/><circle class="dust-dot hero-dust-glint" cx="490" cy="315" r="2.2"/><circle class="dust-dot" cx="261" cy="454" r="1.8"/><circle class="dust-dot" cx="18" cy="9" r="1.3"/><circle class="dust-dot" cx="350" cy="462" r="0.9"/><circle class="dust-dot" cx="299" cy="36" r="0.9"/><circle class="dust-dot" cx="500" cy="36" r="1.8"/><circle class="dust-dot hero-dust-glint" cx="184" cy="21" r="2.2"/><circle class="dust-dot" cx="369" cy="62" r="1.3"/><circle class="dust-dot" cx="450" cy="418" r="1.5"/><circle class="dust-dot" cx="472" cy="15" r="1.5"/><circle class="dust-dot hero-dust-glint" cx="304" cy="38" r="2.2"/><circle class="dust-dot" cx="58" cy="123" r="1.5"/><circle class="dust-dot" cx="42" cy="360" r="0.9"/><circle class="dust-dot" cx="155" cy="42" r="0.9"/><circle class="dust-dot" cx="115" cy="335" r="1.5"/><circle class="dust-dot" cx="390" cy="317" r="1.5"/><circle class="dust-dot" cx="128" cy="5" r="1.3"/><circle class="dust-dot" cx="72" cy="294" r="1.8"/><circle class="dust-dot hero-dust-glint" cx="85" cy="435" r="2.2"/></svg></div>
+          <p class="hero-seal unbox-seal"><span class="hero-seal-small">Hơn</span> <span class="hero-seal-big">15 năm</span> <span class="hero-seal-small">Một sản phẩm</span></p>
         </div>
-        <div class="hero-copy split-text">
-          <p class="hero-kicker">Cordyceps sinensis · Tây Tạng</p>
-          <h1 id="heroTitle">
-            <span class="hero-title-main">Đông Trùng <span class="hero-title-line">Hạ Thảo</span></span>
-            <span class="hero-title-brand">Maldala <span class="brand-accent">Duy Đức</span></span>
-          </h1>
-          <div class="btn-row">
-            <a href="#partnership" class="btn btn-primary">Hợp tác cùng Maldala Duy Đức</a>
-            <a href="#product" class="btn btn-secondary">Xem sản phẩm</a>
-          </div>
-          <p class="hero-facts"><span class="hero-fact">GMP-WHO</span> <span class="hero-fact"><span class="hero-facts-dot" aria-hidden="true">·</span> 60 viên × 500mg</span></p>
+        <div class="hero-hud" aria-hidden="true">
+          <span class="hud-corner hud-corner--tl"></span><span class="hud-corner hud-corner--tr"></span>
+          <span class="hud-corner hud-corner--bl"></span><span class="hud-corner hud-corner--br"></span>
+          <div class="hud-bar"><span class="hud-label">Mở hộp</span><span class="hud-line"><span class="hud-tick"></span></span><span class="hud-label">Cuộn để mở ↓</span></div>
         </div>
-      </div>
-    </section>
-
-    <!-- VÒNG ĐỜI cảnh 1–4 (đúng 4 bước + số trong data/processSteps.js: chọn nguyên liệu Tây Tạng → sơ chế, kiểm định → sấy thăng hoa → đóng viên nang).
-         Có JS: sân khấu dính, tiến độ cuộn đổi tư thế viên nang. Không JS / giảm chuyển động: danh sách bước tĩnh. -->
-    <section class="lifecycle scene-dark" id="process" aria-labelledby="lifeKicker">
-      <div class="life-stage">
-        <div class="life-wash" aria-hidden="true"></div>
-        <div class="life-glow" aria-hidden="true"></div>
-        <!-- Lớp hạt phía sau vật thể (trôi chậm theo cuộn) -->
-        <svg class="life-dust life-dust--back" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="dust-dot" cx="238" cy="327" r="1.2"/><circle class="dust-dot" cx="604" cy="375" r="0.9"/><circle class="dust-dot" cx="13" cy="502" r="1.1"/><circle class="dust-dot" cx="234" cy="597" r="1.3"/><circle class="dust-dot" cx="836" cy="286" r="1.4"/><circle class="dust-dot" cx="151" cy="381" r="1.7"/><circle class="dust-dot" cx="523" cy="445" r="1.5"/><circle class="dust-dot" cx="64" cy="455" r="1.4"/><circle class="dust-dot" cx="301" cy="19" r="1.7"/><circle class="dust-dot" cx="473" cy="431" r="1.7"/><circle class="dust-dot" cx="714" cy="553" r="1.2"/><circle class="dust-dot" cx="801" cy="267" r="1.7"/><circle class="dust-dot" cx="879" cy="58" r="0.9"/><circle class="dust-dot" cx="217" cy="579" r="1.2"/><circle class="dust-dot" cx="627" cy="181" r="1.3"/><circle class="dust-dot" cx="386" cy="211" r="1.4"/><circle class="dust-dot" cx="584" cy="543" r="1.5"/><circle class="dust-dot" cx="929" cy="514" r="1.8"/><circle class="dust-dot" cx="671" cy="98" r="1.7"/><circle class="dust-dot" cx="965" cy="543" r="1.4"/><circle class="dust-dot" cx="714" cy="127" r="1.6"/><circle class="dust-dot" cx="574" cy="171" r="0.9"/><circle class="dust-dot" cx="854" cy="594" r="0.9"/><circle class="dust-dot" cx="801" cy="246" r="1.0"/><circle class="dust-dot" cx="294" cy="461" r="1.7"/><circle class="dust-dot" cx="44" cy="369" r="0.8"/><circle class="dust-dot" cx="718" cy="199" r="1.7"/><circle class="dust-dot" cx="981" cy="303" r="1.8"/><circle class="dust-dot" cx="310" cy="46" r="1.4"/><circle class="dust-dot" cx="31" cy="118" r="1.2"/><circle class="dust-dot" cx="610" cy="94" r="0.8"/><circle class="dust-dot" cx="868" cy="188" r="1.8"/><circle class="dust-dot" cx="897" cy="227" r="1.3"/><circle class="dust-dot" cx="520" cy="386" r="1.4"/><circle class="dust-dot" cx="559" cy="372" r="1.7"/><circle class="dust-dot" cx="507" cy="259" r="1.5"/></svg>
         <div class="container split">
-          <div class="split-text life-copy">
-            <p class="page-kicker" id="lifeKicker">Quy trình sản xuất</p>
-            <ol class="life-steps" id="processSteps">
-            <li class="life-step" data-scene="1">
-              <span class="step-num" aria-hidden="true">01</span>
-              <h2>Chọn nguyên liệu</h2>
-              <p class="life-desc">Đông Trùng Hạ Thảo nguyên con, nguồn gốc Tây Tạng.</p>
-              <figure class="stage stage-photo life-fig" data-photo="mau">
-                <img src="/images/vong-doi-1-nguyen-lieu-1200.webp" srcset="/images/vong-doi-1-nguyen-lieu-640.webp 640w, /images/vong-doi-1-nguyen-lieu-1200.webp 1200w"
-                  sizes="(min-width: 960px) 720px, 84vw" width="1200" height="949" loading="lazy" decoding="async"
-                  alt="Đông Trùng Hạ Thảo Tây Tạng nguyên con, thân nâu vàng có đốt, thân nấm sẫm màu" />
-                <span class="sample-badge">Ảnh mẫu</span>
-              </figure>
-            </li>
-            <li class="life-step" data-scene="2">
-              <span class="step-num" aria-hidden="true">02</span>
-              <h2>Sơ chế, kiểm định</h2>
-              <p class="life-desc">Làm sạch và kiểm tra trước khi chế biến.</p>
-              <figure class="stage stage-photo life-fig" data-photo="mau">
-                <img src="/images/vong-doi-2-kiem-dinh-1200.webp" srcset="/images/vong-doi-2-kiem-dinh-640.webp 640w, /images/vong-doi-2-kiem-dinh-1200.webp 1200w"
-                  sizes="(min-width: 960px) 720px, 84vw" width="1200" height="939" loading="lazy" decoding="async"
-                  alt="Ba con Đông Trùng Hạ Thảo trên đĩa thủy tinh để kiểm định" />
-                <span class="sample-badge">Ảnh mẫu</span>
-              </figure>
-            </li>
-            <li class="life-step" data-scene="3">
-              <span class="step-num" aria-hidden="true">03</span>
-              <h2>Sấy thăng hoa</h2>
-              <p class="life-desc">Sấy ở nhiệt độ thấp trong chân không, nghiền mịn.</p>
-              <figure class="stage stage-photo life-fig" data-photo="mau">
-                <img src="/images/vong-doi-3-say-thang-hoa-1200.webp" srcset="/images/vong-doi-3-say-thang-hoa-640.webp 640w, /images/vong-doi-3-say-thang-hoa-1200.webp 1200w"
-                  sizes="(min-width: 960px) 720px, 84vw" width="1200" height="786" loading="lazy" decoding="async"
-                  alt="Bột Đông Trùng Hạ Thảo sau sấy thăng hoa bên hai con nguyên con" />
-                <span class="sample-badge">Ảnh mẫu</span>
-              </figure>
-            </li>
-            <li class="life-step" data-scene="4">
-              <span class="step-num" aria-hidden="true">04</span>
-              <span class="life-num">500<span class="life-num-unit">mg</span></span>
-              <h2>Đóng viên nang</h2>
-              <p class="life-desc">Mỗi viên 500mg, mỗi hộp 60 viên.</p>
-              <figure class="stage stage-photo life-fig" data-photo="mau">
-                <img src="/images/vong-doi-4-dong-nang-1200.webp" srcset="/images/vong-doi-4-dong-nang-640.webp 220w, /images/vong-doi-4-dong-nang-1200.webp 413w"
-                  sizes="(min-width: 960px) 720px, 84vw" width="413" height="1200" loading="lazy" decoding="async"
-                  alt="Viên nang màu đồng mở nắp, thân đầy bột Đông Trùng Hạ Thảo" />
-                <span class="sample-badge">Ảnh mẫu</span>
-              </figure>
-            </li>
-            </ol>
-            <a href="/cau-chuyen.html" class="btn btn-secondary life-story">Đọc câu chuyện</a>
+          <div class="split-text unbox-copy">
+            <div class="unbox-beat unbox-beat--hero is-current" data-beat="0">
+              <p class="hero-kicker">Cordyceps sinensis · Tây Tạng</p>
+              <h1 id="heroTitle">
+                <span class="hero-title-main">Đông Trùng <span class="hero-title-line">Hạ Thảo</span></span>
+                <span class="hero-title-brand">Maldala <span class="brand-accent">Duy Đức</span></span>
+              </h1>
+              <div class="btn-row">
+              <a href="tel:0903940171" class="btn btn-primary" aria-label="Gọi 0903.940.171"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg> <span class="btn-long">Gọi 0903.940.171</span><span class="btn-short">Gọi điện</span></a>
+              <a href="https://zalo.me/0903940171" target="_blank" rel="noopener" class="btn btn-secondary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Nhắn Zalo</a>
+            </div>
+              <p class="hero-facts"><span class="hero-fact">GMP-WHO</span> <span class="hero-fact"><span class="hero-facts-dot" aria-hidden="true">·</span> 60 viên × 500mg</span></p>
+            </div>
+            <div class="unbox-beat" data-beat="1">
+              <p class="page-kicker">01 / 03 · Hộp</p>
+              <h2>Mở nắp</h2>
+              <p class="unbox-desc">Hộp đỏ lót lụa vàng. Lọ thủy tinh mờ, nắp&nbsp;vàng.</p>
+              <figure class="unbox-fig"><img src="/images/that-hop-mo-800.webp" srcset="/images/that-hop-mo-480.webp 480w, /images/that-hop-mo-800.webp 800w"
+                sizes="(min-width: 480px) 416px, 88vw" width="1144" height="1657" loading="lazy" decoding="async"
+                alt="Hộp Đông Trùng Hạ Thảo Maldala Duy Đức mở nắp, lọ thủy tinh mờ đặt trên lụa vàng" /></figure>
+            </div>
+            <div class="unbox-beat" data-beat="2">
+              <p class="page-kicker">02 / 03 · Lọ</p>
+              <span class="life-num">60<span class="life-num-unit"> viên</span></span>
+              <h2>Mỗi viên 500mg</h2>
+              <p class="unbox-desc">Đạt chuẩn GMP-WHO.</p>
+              <figure class="unbox-fig"><img src="/images/that-lo-534.webp" srcset="/images/that-lo-534.webp 534w, /images/that-lo-1068.webp 1068w"
+                sizes="(min-width: 480px) 416px, 88vw" width="1068" height="1040" loading="lazy" decoding="async"
+                alt="Lọ Đông Trùng Hạ Thảo Maldala Duy Đức nắp vàng đặt trong hộp lót lụa vàng" /></figure>
+            </div>
+            <div class="unbox-beat" data-beat="3">
+              <p class="page-kicker">03 / 03 · Viên nang</p>
+              <h2>Tên in trên từng&nbsp;viên</h2>
+              <p class="unbox-desc">Viên nang màu đồng nâu. Mỗi viên đều in tên thương&nbsp;hiệu.</p>
+              <figure class="unbox-fig"><img src="/images/that-vien-nang-850.webp" srcset="/images/that-vien-nang-480.webp 480w, /images/that-vien-nang-850.webp 850w"
+                sizes="(min-width: 480px) 416px, 88vw" width="1700" height="1700" loading="lazy" decoding="async"
+                alt="Viên nang Maldala Duy Đức màu đồng nâu, in tên thương hiệu, đặt trên lụa vàng" /></figure>
+            </div>
+            <div class="unbox-beat unbox-beat--offer" data-beat="4">
+              <p class="page-kicker">Thành phẩm</p>
+              <h2 id="productTitle">Một hộp, một&nbsp;tháng</h2>
+              <ul class="use-facts offer-facts">
+                <li class="use-fact"><span class="use-fact-figure">60 <span class="use-fact-unit">viên</span></span><span class="use-fact-label">mỗi hộp</span></li>
+                <li class="use-fact"><span class="use-fact-figure">2 <span class="use-fact-unit">viên</span></span><span class="use-fact-label">mỗi ngày</span></li>
+                <li class="use-fact"><span class="use-fact-figure">30 <span class="use-fact-unit">ngày</span></span><span class="use-fact-label">trọn hộp</span></li>
+              </ul>
+              <div class="product-buy product-buy--unbox">
+                <p class="product-price"><span class="offer-price"><span id="productPrice">1.450.000₫</span> <span class="product-price-unit">/ hộp</span></span>
+                  <span class="product-price-day" id="productPerDay">Khoảng 48.000đ mỗi ngày</span></p>
+                <div class="btn-row">
+              <a href="tel:0903940171" class="btn btn-primary" aria-label="Gọi 0903.940.171"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg> <span class="btn-long">Gọi 0903.940.171</span><span class="btn-short">Gọi điện</span></a>
+              <a href="https://zalo.me/0903940171" target="_blank" rel="noopener" class="btn btn-secondary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Nhắn Zalo</a>
+            </div>
+              </div>
+            </div>
           </div>
-          <!-- Sân khấu dính: 4 ảnh chồng nhau, lifecycle.js đổi ảnh theo tiến độ cuộn (chữ thay thế nằm ở danh sách bước).
-               Ảnh 1 tải sau ảnh hero (lazy + fetchpriority thấp); ảnh 2–4 chỉ tải khi khách đã cuộn và cảnh trước đang hiện
-               (data-src → src). Ảnh danh sách bước tĩnh (.life-fig) có src thật + lazy (JS lỗi vẫn hiện); cùng sizes với
-               sân khấu nên trình duyệt chọn đúng một file cho mỗi cảnh. -->
-          <figure class="stage stage-photo life-live split-media" data-photo="mau">
-            <img class="life-shot" src="/images/vong-doi-1-nguyen-lieu-1200.webp" fetchpriority="low" srcset="/images/vong-doi-1-nguyen-lieu-640.webp 640w, /images/vong-doi-1-nguyen-lieu-1200.webp 1200w"
-                sizes="(min-width: 960px) 720px, 84vw" width="1200" height="949" loading="lazy" decoding="async" data-shot="1" aria-hidden="true"
-                alt="" />
-            <img class="life-shot" data-src="/images/vong-doi-2-kiem-dinh-1200.webp" data-srcset="/images/vong-doi-2-kiem-dinh-640.webp 640w, /images/vong-doi-2-kiem-dinh-1200.webp 1200w"
-                sizes="(min-width: 960px) 720px, 84vw" width="1200" height="939" decoding="async" data-shot="2" aria-hidden="true"
-                alt="" />
-            <img class="life-shot" data-src="/images/vong-doi-3-say-thang-hoa-1200.webp" data-srcset="/images/vong-doi-3-say-thang-hoa-640.webp 640w, /images/vong-doi-3-say-thang-hoa-1200.webp 1200w"
-                sizes="(min-width: 960px) 720px, 84vw" width="1200" height="786" decoding="async" data-shot="3" aria-hidden="true"
-                alt="" />
-            <img class="life-shot" data-src="/images/vong-doi-4-dong-nang-1200.webp" data-srcset="/images/vong-doi-4-dong-nang-640.webp 220w, /images/vong-doi-4-dong-nang-1200.webp 413w"
-                sizes="(min-width: 960px) 720px, 84vw" width="413" height="1200" decoding="async" data-shot="4" aria-hidden="true"
-                alt="" />
-            <span class="sample-badge">Ảnh mẫu</span>
-          </figure>
         </div>
-        <!-- Lớp hạt phía trước vật thể (to, mờ, trôi nhanh hơn) -->
-        <svg class="life-dust life-dust--front" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="dust-dot" cx="623" cy="445" r="3.8"/><circle class="dust-dot" cx="942" cy="444" r="4.0"/><circle class="dust-dot" cx="29" cy="279" r="4.1"/><circle class="dust-dot" cx="649" cy="541" r="2.4"/><circle class="dust-dot" cx="469" cy="148" r="3.3"/><circle class="dust-dot" cx="574" cy="8" r="2.6"/><circle class="dust-dot" cx="279" cy="550" r="3.7"/><circle class="dust-dot" cx="160" cy="478" r="2.5"/><circle class="dust-dot" cx="617" cy="76" r="2.2"/><circle class="dust-dot" cx="871" cy="126" r="2.6"/><circle class="dust-dot" cx="982" cy="523" r="2.8"/><circle class="dust-dot" cx="961" cy="324" r="3.6"/><circle class="dust-dot" cx="205" cy="565" r="3.6"/><circle class="dust-dot" cx="967" cy="536" r="2.8"/></svg>
+        <p class="unbox-cue" aria-hidden="true">Cuộn để mở hộp ↓</p>
       </div>
     </section>
 
-    <!-- CẢNH 5: THÀNH PHẨM — ảnh thật túi + hộp + lọ; giá + một nút; "Chi tiết sản phẩm" là tờ thông tin gập -->
-    <section class="section scene-dark" id="product" aria-labelledby="productTitle">
-      <div class="container split">
-        <div class="split-text" data-fab-avoid>
-          <p class="page-kicker">05 / 06 · Sản phẩm</p>
-          <h2 id="productTitle">Thành phẩm</h2>
-          <p class="section-lead">100% Đông Trùng Hạ Thảo Tây Tạng nguyên&nbsp;con, đạt chuẩn&nbsp;GMP-WHO.</p>
-          <div class="product-buy">
-            <p class="product-price"><span id="productPrice">1.450.000₫</span> <span class="product-price-unit">/ hộp</span></p>
-            <a href="#partnership" class="btn btn-primary">Liên hệ lấy giá sỉ</a>
-          </div>
-        </div>
-        <figure class="stage stage-photo split-media" data-photo="that">
-          <img src="/images/that-tui-hop-lo-1200.webp"
-            srcset="/images/that-tui-hop-lo-640.webp 640w, /images/that-tui-hop-lo-1200.webp 1200w, /images/that-tui-hop-lo-1800.webp 1800w"
-            sizes="(min-width: 1280px) 600px, (min-width: 960px) 46vw, 90vw" width="1200" height="788" loading="lazy" decoding="async"
-            alt="Túi giấy, hộp và lọ Đông Trùng Hạ Thảo Maldala Duy Đức" />
-        </figure>
-
-        <!-- Thông số đầy đủ: bấm (hoặc Enter / Space) để mở, không cần JS.
-             Trình bày như tờ thông tin đi kèm hộp: một khung viền chỉ vàng kép, các mục chia bằng đường kẻ mảnh,
-             mỗi mục một icon nhỏ + một watermark to cùng hình (DESIGN.md "Mục có icon + watermark"). -->
+    <!-- CHI TIẾT SẢN PHẨM — tờ thông tin gập (giá và nút liên hệ nằm ở màn kết của cảnh Mở hộp phía trên) -->
+    <section class="section scene-dark section-details" id="product" aria-label="Chi tiết sản phẩm">
+      <div class="container">
         <details class="product-details">
           <summary>Chi tiết sản phẩm</summary>
           <div class="product-details-body" data-hide-fab>
             <article class="leaflet" aria-labelledby="productName">
               <figure class="leaflet-photo">
-                <img src="/images/that-lo-534.webp" srcset="/images/that-lo-320.webp 320w, /images/that-lo-534.webp 534w"
+                <img src="/images/that-lo-534.webp" srcset="/images/that-lo-320.webp 320w, /images/that-lo-534.webp 534w, /images/that-lo-1068.webp 1068w"
                   sizes="(min-width: 960px) 200px, 132px" width="534" height="520" loading="lazy" decoding="async"
                   alt="Lọ Đông Trùng Hạ Thảo Maldala Duy Đức nắp vàng đặt trong hộp lót lụa vàng" />
               </figure>
@@ -313,43 +276,125 @@
       </div>
     </section>
 
-    <!-- CẢNH 6: SỬ DỤNG — ảnh mẫu ly nước ấm + hai viên nang; chỉ cách dùng, không nói công dụng -->
+    <!-- VÒNG ĐỜI cảnh 1–4 (đúng 4 bước + số trong data/processSteps.js: chọn nguyên liệu Tây Tạng → sơ chế, kiểm định → sấy thăng hoa → đóng viên nang).
+         Có JS: sân khấu dính, tiến độ cuộn đổi tư thế viên nang. Không JS / giảm chuyển động: danh sách bước tĩnh. -->
+    <section class="lifecycle scene-dark" id="process" aria-labelledby="lifeKicker">
+      <div class="life-stage">
+        <div class="life-wash" aria-hidden="true"></div>
+        <div class="life-glow" aria-hidden="true"></div>
+        <!-- Lớp hạt phía sau vật thể (trôi chậm theo cuộn) -->
+        <svg class="life-dust life-dust--back" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="dust-dot" cx="238" cy="327" r="1.2"/><circle class="dust-dot" cx="604" cy="375" r="0.9"/><circle class="dust-dot" cx="13" cy="502" r="1.1"/><circle class="dust-dot" cx="234" cy="597" r="1.3"/><circle class="dust-dot" cx="836" cy="286" r="1.4"/><circle class="dust-dot" cx="151" cy="381" r="1.7"/><circle class="dust-dot" cx="523" cy="445" r="1.5"/><circle class="dust-dot" cx="64" cy="455" r="1.4"/><circle class="dust-dot" cx="301" cy="19" r="1.7"/><circle class="dust-dot" cx="473" cy="431" r="1.7"/><circle class="dust-dot" cx="714" cy="553" r="1.2"/><circle class="dust-dot" cx="801" cy="267" r="1.7"/><circle class="dust-dot" cx="879" cy="58" r="0.9"/><circle class="dust-dot" cx="217" cy="579" r="1.2"/><circle class="dust-dot" cx="627" cy="181" r="1.3"/><circle class="dust-dot" cx="386" cy="211" r="1.4"/><circle class="dust-dot" cx="584" cy="543" r="1.5"/><circle class="dust-dot" cx="929" cy="514" r="1.8"/><circle class="dust-dot" cx="671" cy="98" r="1.7"/><circle class="dust-dot" cx="965" cy="543" r="1.4"/><circle class="dust-dot" cx="714" cy="127" r="1.6"/><circle class="dust-dot" cx="574" cy="171" r="0.9"/><circle class="dust-dot" cx="854" cy="594" r="0.9"/><circle class="dust-dot" cx="801" cy="246" r="1.0"/><circle class="dust-dot" cx="294" cy="461" r="1.7"/><circle class="dust-dot" cx="44" cy="369" r="0.8"/><circle class="dust-dot" cx="718" cy="199" r="1.7"/><circle class="dust-dot" cx="981" cy="303" r="1.8"/><circle class="dust-dot" cx="310" cy="46" r="1.4"/><circle class="dust-dot" cx="31" cy="118" r="1.2"/><circle class="dust-dot" cx="610" cy="94" r="0.8"/><circle class="dust-dot" cx="868" cy="188" r="1.8"/><circle class="dust-dot" cx="897" cy="227" r="1.3"/><circle class="dust-dot" cx="520" cy="386" r="1.4"/><circle class="dust-dot" cx="559" cy="372" r="1.7"/><circle class="dust-dot" cx="507" cy="259" r="1.5"/></svg>
+        <div class="container split">
+          <div class="split-text life-copy">
+            <p class="page-kicker" id="lifeKicker">Quy trình sản xuất</p>
+            <ol class="life-steps" id="processSteps">
+            <li class="life-step" data-scene="1">
+              <span class="step-num" aria-hidden="true">01</span>
+              <h2>Chọn nguyên liệu</h2>
+              <p class="life-desc">Đông Trùng Hạ Thảo nguyên con, nguồn gốc Tây Tạng.</p>
+              <figure class="stage stage-photo life-fig" data-photo="mau">
+                <img src="/images/vong-doi-1-nguyen-lieu-1200.webp" srcset="/images/vong-doi-1-nguyen-lieu-640.webp 640w, /images/vong-doi-1-nguyen-lieu-1200.webp 1200w"
+                  sizes="(min-width: 960px) 720px, 84vw" width="1200" height="949" loading="lazy" decoding="async"
+                  alt="Đông Trùng Hạ Thảo Tây Tạng nguyên con, thân nâu vàng có đốt, thân nấm sẫm màu" />
+              </figure>
+            </li>
+            <li class="life-step" data-scene="2">
+              <span class="step-num" aria-hidden="true">02</span>
+              <h2>Sơ chế, kiểm định</h2>
+              <p class="life-desc">Làm sạch và kiểm tra trước khi chế biến.</p>
+              <figure class="stage stage-photo life-fig" data-photo="mau">
+                <img src="/images/vong-doi-2-kiem-dinh-1200.webp" srcset="/images/vong-doi-2-kiem-dinh-640.webp 640w, /images/vong-doi-2-kiem-dinh-1200.webp 1200w"
+                  sizes="(min-width: 960px) 720px, 84vw" width="1200" height="939" loading="lazy" decoding="async"
+                  alt="Ba con Đông Trùng Hạ Thảo trên đĩa thủy tinh để kiểm định" />
+              </figure>
+            </li>
+            <li class="life-step" data-scene="3">
+              <span class="step-num" aria-hidden="true">03</span>
+              <h2>Sấy thăng hoa</h2>
+              <p class="life-desc">Sấy ở nhiệt độ thấp trong chân không, nghiền mịn.</p>
+              <figure class="stage stage-photo life-fig" data-photo="mau">
+                <img src="/images/vong-doi-3-say-thang-hoa-1200.webp" srcset="/images/vong-doi-3-say-thang-hoa-640.webp 640w, /images/vong-doi-3-say-thang-hoa-1200.webp 1200w"
+                  sizes="(min-width: 960px) 720px, 84vw" width="1200" height="786" loading="lazy" decoding="async"
+                  alt="Bột Đông Trùng Hạ Thảo sau sấy thăng hoa bên hai con nguyên con" />
+              </figure>
+            </li>
+            <li class="life-step" data-scene="4">
+              <span class="step-num" aria-hidden="true">04</span>
+              <span class="life-num">500<span class="life-num-unit">mg</span></span>
+              <h2>Đóng viên nang</h2>
+              <p class="life-desc">Mỗi viên 500mg, mỗi hộp 60 viên.</p>
+              <figure class="stage stage-photo life-fig" data-photo="mau">
+                <img src="/images/vong-doi-4-dong-nang-1200.webp" srcset="/images/vong-doi-4-dong-nang-640.webp 220w, /images/vong-doi-4-dong-nang-1200.webp 413w"
+                  sizes="(min-width: 960px) 720px, 84vw" width="413" height="1200" loading="lazy" decoding="async"
+                  alt="Viên nang màu đồng mở nắp, thân đầy bột Đông Trùng Hạ Thảo" />
+              </figure>
+            </li>
+            </ol>
+            <a href="/cau-chuyen.html" class="btn btn-secondary life-story">Đọc câu chuyện</a>
+          </div>
+          <!-- Sân khấu dính: 4 ảnh chồng nhau, lifecycle.js đổi ảnh theo tiến độ cuộn (chữ thay thế nằm ở danh sách bước).
+               Ảnh 1 tải sau ảnh hero (lazy + fetchpriority thấp); ảnh 2–4 chỉ tải khi khách đã cuộn và cảnh trước đang hiện
+               (data-src → src). Ảnh danh sách bước tĩnh (.life-fig) có src thật + lazy (JS lỗi vẫn hiện); cùng sizes với
+               sân khấu nên trình duyệt chọn đúng một file cho mỗi cảnh. -->
+          <figure class="stage stage-photo life-live split-media" data-photo="mau">
+            <img class="life-shot" src="/images/vong-doi-1-nguyen-lieu-1200.webp" fetchpriority="low" srcset="/images/vong-doi-1-nguyen-lieu-640.webp 640w, /images/vong-doi-1-nguyen-lieu-1200.webp 1200w"
+                sizes="(min-width: 960px) 720px, 84vw" width="1200" height="949" loading="lazy" decoding="async" data-shot="1" aria-hidden="true"
+                alt="" />
+            <img class="life-shot" data-src="/images/vong-doi-2-kiem-dinh-1200.webp" data-srcset="/images/vong-doi-2-kiem-dinh-640.webp 640w, /images/vong-doi-2-kiem-dinh-1200.webp 1200w"
+                sizes="(min-width: 960px) 720px, 84vw" width="1200" height="939" decoding="async" data-shot="2" aria-hidden="true"
+                alt="" />
+            <img class="life-shot" data-src="/images/vong-doi-3-say-thang-hoa-1200.webp" data-srcset="/images/vong-doi-3-say-thang-hoa-640.webp 640w, /images/vong-doi-3-say-thang-hoa-1200.webp 1200w"
+                sizes="(min-width: 960px) 720px, 84vw" width="1200" height="786" decoding="async" data-shot="3" aria-hidden="true"
+                alt="" />
+            <img class="life-shot" data-src="/images/vong-doi-4-dong-nang-1200.webp" data-srcset="/images/vong-doi-4-dong-nang-640.webp 220w, /images/vong-doi-4-dong-nang-1200.webp 413w"
+                sizes="(min-width: 960px) 720px, 84vw" width="413" height="1200" decoding="async" data-shot="4" aria-hidden="true"
+                alt="" />
+          </figure>
+        </div>
+        <!-- Lớp hạt phía trước vật thể (to, mờ, trôi nhanh hơn) -->
+        <svg class="life-dust life-dust--front" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle class="dust-dot" cx="623" cy="445" r="3.8"/><circle class="dust-dot" cx="942" cy="444" r="4.0"/><circle class="dust-dot" cx="29" cy="279" r="4.1"/><circle class="dust-dot" cx="649" cy="541" r="2.4"/><circle class="dust-dot" cx="469" cy="148" r="3.3"/><circle class="dust-dot" cx="574" cy="8" r="2.6"/><circle class="dust-dot" cx="279" cy="550" r="3.7"/><circle class="dust-dot" cx="160" cy="478" r="2.5"/><circle class="dust-dot" cx="617" cy="76" r="2.2"/><circle class="dust-dot" cx="871" cy="126" r="2.6"/><circle class="dust-dot" cx="982" cy="523" r="2.8"/><circle class="dust-dot" cx="961" cy="324" r="3.6"/><circle class="dust-dot" cx="205" cy="565" r="3.6"/><circle class="dust-dot" cx="967" cy="536" r="2.8"/></svg>
+      </div>
+    </section>
+
     <section class="section scene-gold" id="use" aria-labelledby="useTitle" data-fab-avoid>
       <div class="container split">
         <div class="split-text">
-          <p class="page-kicker">06 / 06 · Cách dùng</p>
+          <p class="page-kicker">Cách dùng</p>
           <h2 id="useTitle">Ngày hai viên</h2>
           <p class="section-lead">Sáng 1, tối 1, uống với nước ấm.</p>
+          <ul class="use-facts">
+            <li class="use-fact"><span class="use-fact-figure">2 <span class="use-fact-unit">viên</span></span><span class="use-fact-label">mỗi ngày</span></li>
+            <li class="use-fact"><span class="use-fact-figure">30 <span class="use-fact-unit">phút</span></span><span class="use-fact-label">trước bữa ăn</span></li>
+            <li class="use-fact"><span class="use-fact-figure">2–3 <span class="use-fact-unit">tháng</span></span><span class="use-fact-label">dùng đều</span></li>
+          </ul>
         </div>
         <figure class="stage stage-photo split-media" data-photo="mau">
           <img src="/images/vong-doi-6-su-dung-1200.webp" srcset="/images/vong-doi-6-su-dung-640.webp 595w, /images/vong-doi-6-su-dung-1200.webp 1115w"
             sizes="(min-width: 960px) 600px, 90vw" width="1115" height="1200" loading="lazy" decoding="async"
             alt="Ly nước ấm và hai viên nang màu đồng" />
-          <span class="sample-badge">Ảnh mẫu</span>
         </figure>
       </div>
     </section>
 
-    <!-- ĐẠI LÝ — cảnh ảnh nền lớn: viên nang thật trên lụa vàng (ảnh thật, không nhãn), chữ đè vùng tối bên trái -->
-    <section class="section scene-dark scene-photo" id="dealer" aria-labelledby="dealerTitle" data-fab-avoid>
-      <figure class="scene-photo-bg reveal reveal-media" data-photo="that">
-        <img src="/images/that-vien-nang-850.webp" srcset="/images/that-vien-nang-480.webp 480w, /images/that-vien-nang-850.webp 850w"
-          sizes="(min-width: 960px) 62vw, 100vw" width="850" height="850" loading="lazy" decoding="async"
-          alt="Viên nang Maldala Duy Đức màu đồng nâu, in tên thương hiệu, đặt trên lụa vàng" />
-      </figure>
+    <section class="section scene-dark" id="dealer" aria-labelledby="dealerTitle" data-fab-avoid>
       <div class="container split">
         <div class="split-text">
           <p class="page-kicker">Hợp tác · Đại lý</p>
-          <h2 id="dealerTitle">Tìm người đã dùng, tin sản phẩm</h2>
+          <h2 id="dealerTitle">Tìm người đã&nbsp;dùng, tin&nbsp;sản&nbsp;phẩm</h2>
+          <p class="section-lead">Không thu phí tham gia, không áp doanh số.</p>
           <div class="btn-row">
             <a href="#partnership" class="btn btn-primary">Liên hệ hợp tác</a>
             <a href="/tuyen-dai-ly.html" class="btn btn-secondary">Xem chương trình đại lý</a>
           </div>
         </div>
+        <ol class="plain-list split-side">
+          <li class="plain-item"><span class="plain-num" aria-hidden="true">01</span><p>Đã dùng sản phẩm và muốn giới thiệu cho người thân.</p></li>
+          <li class="plain-item"><span class="plain-num" aria-hidden="true">02</span><p>Muốn xây một kênh phân phối lâu dài từ sản phẩm thật.</p></li>
+          <li class="plain-item"><span class="plain-num" aria-hidden="true">03</span><p>Hiểu vì sao chúng tôi làm một sản phẩm suốt 15 năm.</p></li>
+        </ol>
       </div>
     </section>
 
-    <!-- LIÊN HỆ — cảnh nền đỏ thẫm: thẻ Gọi / Zalo + form -->
     <section class="section section-contact scene-crimson" id="partnership" aria-labelledby="contactTitle">
       <div class="container split">
         <div class="split-text">
@@ -367,7 +412,6 @@
                 <span class="contact-line-value">0903.940.171</span>
               </span>
             </a>
-            <p class="note contact-hours">Thứ 2 đến Thứ 7, 8:00–17:30</p>
             <a class="contact-line" href="https://zalo.me/0903940171" target="_blank" rel="noopener">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -378,6 +422,7 @@
                 <span class="contact-line-value">0903.940.171</span>
               </span>
             </a>
+            <p class="note contact-hours">Thứ 2 đến Thứ 7, 8:00–17:30</p>
           </div>
         </div>
 
@@ -405,7 +450,7 @@
               <p class="form-error" id="partnerEmailError" hidden>Email chưa đúng dạng</p>
             </div>
             <div class="form-group">
-              <label class="form-label" for="partnerLocation">Tỉnh / Thành phố <span class="form-optional">(không bắt buộc)</span></label>
+              <label class="form-label" for="partnerLocation">Tỉnh thành <span class="form-optional">(không bắt buộc)</span></label>
               <input type="text" id="partnerLocation" placeholder="VD: Đà Nẵng" autocomplete="address-level1" />
             </div>
           </div>

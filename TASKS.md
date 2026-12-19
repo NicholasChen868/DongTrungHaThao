@@ -116,6 +116,79 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 
 ---
 
+## Trang chủ "Mở hộp" — 19/12/2026 (anh Kha duyệt, đã thay trang chủ)
+
+Anh Kha duyệt hướng mới: trang chủ là một lần mở hộp, nói với người mua trước, đại lý sau. Em dựng bản thử thành một
+trang riêng để so với trang chủ đang chạy (`thu-mo-hop.html`, đã xóa sau khi chuyển vào trang chủ).
+Trang này không nằm trong build nên không lên web; `index.html` chưa đổi bố cục.
+
+- [x] Cảnh Mở hộp (sân khấu dính, 4 màn chữ): túi + hộp + lọ → tiến sát lọ → hộp đã mở ("Mở nắp") → cầm lọ ("Một lọ · 60 viên")
+      → xuyên thủy tinh thấy viên nang ("Tên in trên từng viên"). Chỉ dùng bốn ảnh thật, không video, không thư viện ngoài.
+- [x] Thành phẩm đưa lên ngay sau: "Dùng trọn 30 ngày", giá 1.450.000₫ / hộp, "Khoảng 48.000đ mỗi ngày" (tính từ `data/products.js`),
+      nút Gọi + Nhắn Zalo thay cho "Liên hệ lấy giá sỉ".
+- [x] Vòng đời sản xuất (4 bước) dời xuống sau Thành phẩm, giữ nguyên hiệu ứng; đếm "01 / 04"; rồi tới Cách dùng, Đại lý, Liên hệ.
+- [x] Bỏ nhãn "Ảnh mẫu" (anh Kha quyết định 19/12/2026): áp dụng cho cả trang chủ đang dùng và bản thử; CLAUDE.md đã ghi.
+- [x] Điện thoại: ảnh trên, chữ dưới, không đè nhau; máy bật "giảm chuyển động" hoặc không chạy JS: bốn khối chữ + ảnh xếp dọc.
+- [x] **Vòng hai của bản thử (anh Kha chấm 4đ, yêu cầu 7đ):** em quay phim bản thử ở đúng cỡ khung Browser của anh (1026 × 1071) và thấy:
+      lúc tải trang chớp bản tĩnh rồi chữ của bốn màn chồng lên nhau; ảnh đè lên chữ khi máy tiến; khung cao thì bộ quà nhỏ xíu giữa nền đen;
+      cuộn chuột từng nấc thì hình giật. Đã sửa: không còn chớp lúc tải; máy quay có quán tính; thêm bố cục xếp dọc cho cửa sổ cao;
+      chữ và ảnh tách vùng; chữ từng màn hiện lần lượt; ánh sáng lóe che chỗ nối; nền có bụi vàng, mặt bàn, hạt sạn như banner cũ.
+- [x] **Vòng ba của bản thử (anh Kha yêu cầu 8đ về thiết kế):** khối giá Thành phẩm thành lời chào giá ("Một hộp, một tháng",
+      ba con số 60 viên · 2 viên mỗi ngày · 30 ngày, giá lớn, giá theo ngày màu vàng); nhãn từng màn theo đúng kiểu nhãn mục của site
+      ("01 / 03 · Hộp"); chữ "Mở nắp" hiện sớm hơn nên bên trái không còn trống lúc máy tiến; cửa sổ rộng xếp dọc thì chữ chia hai cột;
+      nền sân khấu có lại hoa văn nét mảnh của banner cũ; bộ quà ở màn đầu trên điện thoại to hơn; chỗ nối cảnh đầu bớt bóng mờ.
+- [x] **Vòng bốn của bản thử (anh Kha hỏi lên 9đ):** cảnh Mở hộp thành một câu chuyện trọn vẹn năm màn: sau viên nang, màn trập khép lại
+      vào cái lọ, máy lùi ra bộ quà nguyên vẹn và hiện lời chào giá ("Một hộp, một tháng", ba con số, giá, giá theo ngày, Gọi / Zalo).
+      Mục Thành phẩm phía dưới chỉ còn tờ "Chi tiết sản phẩm" (hết lặp ảnh bộ quà). Mục Đại lý bỏ ảnh nền viên nang (ảnh này đã là màn 3),
+      thay bằng ba ý "chúng tôi tìm ai" chép từ trang Đại lý. Máy chỉ tiến tới mức lọ cao 44% khung trên ảnh túi rồi đổi sang ảnh hộp
+      (nhãn nét) mới tiến tiếp, nên không còn thấy nhãn lọ mờ phóng to. Thêm ảnh túi + hộp + lọ cỡ 2700px cho màn hình nét cao.
+- [x] **Nắn thẳng nắp lọ** trong ảnh túi + hộp + lọ (ảnh gốc nắp lệch ~1,8 độ; anh Kha yêu cầu): xem DESIGN.md mục "Hình ảnh".
+- [x] **Thành trang chủ thật** (anh Kha: "Ổn rồi", rồi duyệt chuyển + push): mã chuyển vào `index.html` / `main.js` / `style.css`,
+      xóa trang thử; menu "Sản phẩm" dừng ở màn chào giá; ảnh phụ tải khi bắt đầu cuộn; viết lại 25 test trang chủ + thêm test cho cảnh.
+      Ngân sách chữ trang chủ nâng 200 → 280 (đếm cả chữ các màn chưa hiện: 276).
+- [ ] Muốn "wow" thật: một đoạn phim 20 giây bàn tay Bố mở hộp (vải đen, cạnh cửa sổ) để thay bốn ảnh tĩnh bằng chuỗi ảnh quay thật.
+
+File của cảnh: `src/modules/unbox.js`, `src/css/unbox.css`, `public/chuyen-dong.js`, `tests/unit/unbox.test.js`.
+`src/modules/lifecycle.js` tự đếm cảnh theo thứ tự mục trên trang (trang chủ: 4 bước + Cách dùng = 5).
+- [ ] **Rà chữ mới với Bố:** "Hộp đỏ lót lụa vàng. Lọ thủy tinh mờ, nắp vàng.", "Tên in trên từng viên", "Khoảng 48.000đ mỗi ngày",
+      ba ý "chúng tôi tìm ai" ở mục Đại lý trang chủ.
+
+## Đợt nâng độ hoàn thiện — 19/12/2026 (xong, chờ anh Kha xem rồi mới commit)
+
+Anh Kha chấm web 6đ, yêu cầu lên 8đ: tinh xảo hơn, nội dung đủ, không "mùi AI". Danh sách "xong là gì" của đợt này:
+
+- [x] **Một giọng tiêu đề:** h2 mọi trang + số lớn (500mg, giá, thông số) đổi sang Lora như h1. Trước đó banner serif, các mục dưới sans.
+- [x] **Nền có chất:** cảnh đỏ thẫm có chiều sâu (không còn mảng đỏ phẳng); cảnh vàng có ánh lụa, mép không còn màu bùn;
+      rời cảnh 4 vòng đời sang Thành phẩm không còn đường cắt ngang.
+- [x] **Thành phẩm:** "Chi tiết sản phẩm" là một thanh mở trọn bề ngang có nút tròn + / –, thay cho dòng chữ nhỏ kèm ký tự "+".
+- [x] **Cách dùng:** thêm hàng ba con số (2 viên mỗi ngày · 30 phút trước bữa ăn · 2–3 tháng dùng đều), chữ lấy từ hướng dẫn đã có.
+- [x] **Header máy tính:** có số điện thoại bấm gọi được ở góc phải trên cả 7 trang (trước đây máy tính không có lối gọi nhanh).
+- [x] **Liên hệ:** hai thẻ Gọi / Zalo gọn, giờ làm việc nằm dưới cả hai; nhãn "Tỉnh thành" không còn rớt hai dòng làm lệch hàng ô nhập.
+- [x] **Trang Đại lý + Câu chuyện:** tiêu đề lớn ngắt dòng theo nghĩa ("Tìm đối tác / đi cùng Maldala Duy Đức", "Mười lăm năm / làm một sản phẩm").
+- [x] **Chuyển trang mượt** (mờ dần giữa hai trang); nút vàng bỏ quầng sáng vàng dưới nút.
+- [x] **Vòng hai:** trang Đại lý mục "Chúng tôi tìm ai" thành danh sách đánh số gọn (bỏ 3 thẻ icon, trang còn 8 thẻ);
+      tên thương hiệu trên header + chân trang dùng chữ serif như nắp hộp; mục Đại lý trang chủ thêm dòng
+      "Không thu phí tham gia, không áp doanh số." (câu này vẫn nằm trong danh sách cần rà với Bố).
+- [x] **Vòng ba (anh Kha: lên 8,5đ, tăng chất ảnh + tỷ lệ vàng):**
+      ảnh túi + hộp + lọ và ảnh viên nang xử lý lại cho nét (không AI tạo sinh, chữ trên bao bì không đổi);
+      bố cục mọi trang theo tỷ lệ vàng: cột chữ : cột hình = 5 : 8, khung ảnh là hình chữ nhật vàng,
+      cỡ chữ 13 · 21 · 34 · 55 · 89, bo góc 8 · 13 · 21 (chi tiết: DESIGN.md mục "Tỷ lệ vàng").
+- [x] **Vòng bốn (anh Kha: lên 9đ):** rà mọi cỡ màn hình từ 960 tới 1920 (banner không chạm header / dấu niêm, màn lớn không lọt thỏm);
+      rà trang 404, chính sách, tờ Chi tiết, bản điện thoại; chi tiết hoàn thiện: ô tick vẽ riêng, điều khiển gốc nền tối,
+      màu bôi chọn chữ + thanh cuộn theo thương hiệu.
+- [x] **Vòng năm (anh Kha: lên 9,5đ, phục chế ảnh bằng AI):**
+      ba ảnh thật (túi + hộp + lọ, viên nang, lọ) phục chế bằng Real-ESRGAN chạy trên máy; chữ lớn đối chiếu từng chữ,
+      chữ li ti giữ ảnh gốc vì AI vẽ sai (chi tiết: DESIGN.md mục "Hình ảnh"); thêm cỡ ảnh cho màn hình nét cao;
+      ảnh Thành phẩm có quầng sáng + mặt bàn như banner (hết cảnh treo trên nền đen);
+      chữ không giật khi font tải xong (font dự phòng khớp kích thước); tiêu đề bước quy trình không còn nằm sát mép cột;
+      bốn thẻ Quyền lợi cao bằng nhau; hiệu ứng chuyển trang đã kiểm bằng máy (chạy thật, khoảng 0,35 giây).
+- [x] Build + unit + e2e xanh; DESIGN.md cập nhật.
+
+Không làm trong đợt này (cần ảnh / thông tin từ Bố, không phải code): ảnh chụp gốc độ phân giải cao (ảnh hiện tại là ảnh nhỏ
+đã phục chế bằng AI, chữ li ti trên hộp và lọ vẫn mờ như ảnh gốc), ảnh thật thay 5 ảnh mẫu AI.
+**Cần Bố / anh Kha nhìn lọ thật:** trên ảnh cận lọ (`that-lo-*`, có từ 06/12), chữ thứ ba của "Maldala" trong kiểu chữ trang trí
+trông gần giống chữ "i". Em không sửa điểm ảnh nào ở chữ này. Nếu nhãn thật in rõ chữ "l" thì nên thay bằng ảnh chụp lọ thật.
+
 ## Đợt nâng cấp UI/UX — 06/12/2026 (đã xong)
 
 Theo bộ quy tắc UX của UI UX Pro Max (github.com/nextlevelbuilder/ui-ux-pro-max-skill):
@@ -156,7 +229,7 @@ Sửa nội dung: sửa file → `npm run build` → `git push origin main` → 
 
 | Muốn sửa | File |
 | -------- | ---- |
-| Số điện thoại / Zalo / key form | `src/config.js` + các link `tel:` / `zalo.me` trong HTML (nút nổi, chân trang, mục Liên hệ, trang đại lý) |
+| Số điện thoại / Zalo / key form | `src/config.js` + các link `tel:` / `zalo.me` trong HTML (số ở góc phải header của 7 trang + `generate_policies.cjs`, nút nổi, chân trang, mục Liên hệ, trang đại lý) |
 | Sản phẩm: giá, thành phần, cách dùng, lợi ích | `data/products.js` |
 | Quy trình sản xuất (câu tóm tắt + chi tiết) | `data/processSteps.js` |
 | Màu, font, khoảng cách toàn website | `src/css/tokens.css` (chỉ sửa ở đây) |

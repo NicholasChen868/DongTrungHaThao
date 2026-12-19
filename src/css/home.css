@@ -49,9 +49,30 @@
   letter-spacing: 0;
 }
 
+/* Hero: cột chữ nới sang 2 cột của phần hình (vùng trống bên trái vật thể) để tiêu đề lớn + hàng nút nằm một hàng.
+   Mỗi khối chữ chỉ rộng bằng chữ của nó (fit-content), nên khung của khối không lấn sang vật thể. */
 @media (min-width: 960px) {
   .hero .split-text {
-    grid-column: 1 / span 6;
+    grid-column: 1 / span 7;
+  }
+
+  .hero .split-text > * {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  /* Câu dẫn của hero nằm gọn trong cột chữ 5 cột (hai dòng cân), không chạy dài tới sát vật thể */
+  .hero .split-text > .hero-lead {
+    max-width: 24rem;
+  }
+}
+
+/* Laptop nhỏ (960–1279px): hai nút hero trang chủ một hàng sẽ chạm dấu niêm → xếp dọc có chủ đích,
+   hàng nút chỉ rộng bằng nút dài nhất. Từ 1280px: một hàng. */
+@media (min-width: 960px) and (max-width: 1279px) {
+  #hero .btn-row {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
@@ -101,6 +122,13 @@
 
 .hero-title-line {
   display: block;
+}
+
+/* Cụm chữ không ngắt giữa chừng ở máy tính ("Mười lăm năm") */
+@media (min-width: 960px) {
+  .hero-title-nowrap {
+    white-space: nowrap;
+  }
 }
 
 /* Vạch ngắm đáy (chỉ máy tính): nhãn – đường mảnh có vạch vàng quét vào một lần – nhãn */
@@ -157,6 +185,21 @@
   inset: -24% -3% 8.6%;
   width: 106%;
   height: 115.4%;
+}
+
+/* Máy tính (khung sân khấu là hình chữ nhật vàng, thấp hơn 5 : 4): hộp cao hơn khung để giữ cỡ hộp */
+@media (min-width: 960px) {
+  #hero .hero-stage.stage-photo > img {
+    inset: -29% -3% 8.6%;
+    height: 120.4%;
+  }
+
+  /* Màn hình thấp (laptop 1366 × 768, 1280 × 720): khung thu theo chiều cao màn để nắp hộp không chui dưới header
+     (nắp nhô 29% chiều cao khung lên trên; khung vẫn là hình chữ nhật vàng, đứng giữa phần hình) */
+  #hero .hero-stage {
+    width: min(100%, calc((100svh - var(--header-h) - 2.5rem) / 1.56 * var(--phi)));
+    margin-inline: auto;
+  }
 }
 
 /* Bụi vàng quanh hộp: bay lên rồi đứng yên (một lần); giảm chuyển động thì hiện sẵn */
@@ -250,7 +293,7 @@
 
 /* Một dòng mô tả bước (≤ 10 từ, lấy từ tờ Chi tiết + hộp) */
 .life-desc {
-  max-width: 26rem;
+  max-width: 28rem; /* câu dài nhất ("Làm sạch và kiểm tra trước khi chế biến.") còn dư ~8% bề rộng, không nằm sát mép */
   margin: 0;
   font-size: var(--fs-md);
   line-height: 1.5;
@@ -261,10 +304,11 @@
 .life-num {
   display: block;
   white-space: nowrap;
+  font-family: var(--font-quote);
   font-size: var(--fs-display);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-semibold);
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--gold-light);
 }
 
@@ -406,6 +450,18 @@
   display: none;
 }
 
+/* Tiêu đề bước luôn MỘT dòng ở điện thoại và ở máy tính từ 1280px (19/12/2026).
+   Trước đây "Sơ chế, kiểm định" và "Chọn nguyên liệu" rộng đúng bằng cột (277 / 277px ở màn 390, 446 / 446px ở màn 1440):
+   trình duyệt nào dựng chữ rộng hơn 1% là rớt thành hai dòng. Giữ nguyên cỡ chữ của thang chữ chung, chỉ cấm xuống dòng:
+   điện thoại thì tiêu đề được lấn sang phần lề phải chừa cho nút nổi (nút nổi nằm sát đáy màn hình, không cùng hàng với tiêu đề);
+   máy tính thì lấn sang khe 32px giữa cột chữ và sân khấu. 960–1279px cột hẹp: để tự xuống hai dòng cân như cũ.
+   Thêm bước mới có tên dài hơn "Sơ chế, kiểm định" thì kiểm lại (có test canh). */
+@media (max-width: 959px), (min-width: 1280px) {
+  .lifecycle.is-live .life-step h2 {
+    white-space: nowrap;
+  }
+}
+
 /* Số cảnh "01 / 06": chữ hoa giãn, số vàng, "/ 06" mờ (đếm cả 2 cảnh Thành phẩm, Cách dùng phía dưới) */
 .lifecycle.is-live .life-step .step-num {
   display: block;
@@ -420,7 +476,7 @@
 }
 
 .lifecycle.is-live .life-step .step-num::after {
-  content: " / 06";
+  content: " / 04"; /* 4 bước của vòng đời (Thành phẩm nằm trong cảnh Mở hộp phía trên, Cách dùng không đánh số) */
   color: var(--text-muted);
 }
 
@@ -433,20 +489,40 @@
     --glow-x: 64%;
   }
 
+  /* Cùng cách chia 5 : 8 với mọi mục khác (trước 19/12 vòng đời chia riêng 4 : 7) */
   .lifecycle.is-live .life-live {
     --obj-w: min(100%, calc((100svh - var(--header-h) - 6rem) * 1.2));
-    grid-column: 6 / span 7;
+    grid-column: 6 / span 8;
     grid-row: 1;
   }
 
   .lifecycle.is-live .life-copy {
-    grid-column: 1 / span 4;
+    grid-column: 1 / span 5;
     grid-row: 1;
+    /* Khối chữ (nhãn + bước) đứng giữa; nút "Đọc câu chuyện" ghim ở một chỗ cố định gần đáy sân khấu,
+       nên bước ngắn hay dài (có / không có số 500mg, tiêu đề 1 hay 2 dòng) không còn để hở khoảng trống trên nút */
+    align-self: stretch;
+    grid-template-rows: 1fr auto auto 1fr;
+  }
+
+  .lifecycle.is-live .life-copy .page-kicker {
+    grid-row: 2;
+  }
+
+  .lifecycle.is-live .life-steps {
+    grid-row: 3;
+  }
+
+  .lifecycle.is-live .life-story {
+    grid-row: 4;
+    align-self: end;
+    margin: 0 0 var(--space-8);
   }
 }
 
 /* Đơn vị (mg) nhỏ hơn, dính ngay sau con số trong cùng một khối */
 .life-num-unit {
+  margin-left: 0.06em;
   font-size: 0.5em;
   letter-spacing: 0;
 }
@@ -488,6 +564,17 @@
   background-size: 180px 180px;
   opacity: 0.07;
   mix-blend-mode: overlay;
+}
+
+/* Mép dưới sân khấu tan hẳn về nền tối: rời cảnh 4 (đỏ thẫm) sang Thành phẩm không còn đường cắt cứng */
+.lifecycle.is-live .life-stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 0;
+  height: 28%;
+  background: linear-gradient(to top, var(--bg-primary), color-mix(in srgb, var(--bg-primary) 62%, transparent) 38%, transparent);
+  pointer-events: none;
 }
 
 /* Hai lớp hạt: sau (nhỏ, chậm) và trước (to, mờ, nhanh). Trôi theo cuộn (--life-p) */
@@ -623,12 +710,15 @@
 }
 
 .product-price {
+  font-family: var(--font-quote);
   font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-semibold);
   line-height: 1.1;
+  font-variant-numeric: lining-nums;
 }
 
 .product-price-unit {
+  font-family: var(--font-body);
   font-size: var(--fs-sm);
   font-weight: var(--fw-regular);
   color: var(--text-secondary);
@@ -642,15 +732,24 @@
   grid-column: 1 / -1;
 }
 
+.product-details {
+  border-top: 1px solid var(--border);
+}
+
+/* Thanh mở: trọn bề ngang, nhãn trái, nút tròn + / – bên phải (vẽ bằng hai nét, nét dọc xoay nằm khi mở) */
 .product-details summary {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  font-weight: var(--fw-semibold);
-  color: var(--gold-light);
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 72px;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
   cursor: pointer;
   list-style: none;
+  border-bottom: 1px solid var(--border);
+  transition: color var(--transition-fast), border-color var(--transition-base);
 }
 
 .product-details summary::-webkit-details-marker {
@@ -658,22 +757,41 @@
 }
 
 .product-details summary::after {
-  content: "+";
-  font-size: var(--fs-md);
-  line-height: 1;
+  content: "";
+  flex: none;
+  width: 44px;
+  height: 44px;
+  background:
+    linear-gradient(currentColor, currentColor) 50% 50% / 14px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 50% / 1.5px 14px no-repeat;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  color: var(--gold-light);
+  transition: transform var(--transition-base), border-color var(--transition-base), background-color var(--transition-base);
 }
 
 .product-details[open] summary::after {
-  content: "\2013";
+  transform: rotate(180deg);
+  background:
+    linear-gradient(currentColor, currentColor) 50% 50% / 14px 1.5px no-repeat;
+}
+
+.product-details[open] summary {
+  border-bottom-color: transparent;
 }
 
 .product-details summary:hover {
-  color: var(--text-primary);
+  color: var(--gold-light);
+}
+
+.product-details summary:hover::after {
+  border-color: var(--gold-primary);
+  background-color: var(--gold-soft);
 }
 
 /* Mở ra: đặt xuống như tấm kính (một lần) */
 .product-details-body {
-  margin-top: var(--space-4);
+  margin-top: var(--space-2);
 }
 
 .product-details[open] .product-details-body {
@@ -888,15 +1006,18 @@
 
 /* Hàng thông số: số + đơn vị nổi, một khối */
 .spec-figure {
+  font-family: var(--font-quote);
   font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-semibold);
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums;
   color: var(--gold-light);
 }
 
 .spec-figure-pre,
 .spec-figure-unit {
+  font-family: var(--font-body);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   letter-spacing: 0;
@@ -1020,30 +1141,99 @@
   }
 }
 
-/* Từ 960px: Thành phần (7 cột) cạnh Cách dùng (5 cột); hàng thông số 3 cột */
+/* Từ 960px: Thành phần cạnh Cách dùng theo tỷ lệ vàng 8 : 5 (lưới 39 phần = 13 × 3: 24 + 15); hàng thông số 3 cột đều (13 phần) */
 @media (min-width: 960px) {
   .leaflet-specs {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: repeat(39, minmax(0, 1fr));
   }
 
   .leaf-item--main {
-    grid-column: 1 / span 7;
+    grid-column: 1 / span 24;
     padding-right: var(--space-6);
   }
 
   .leaf-item--usage {
-    grid-column: 8 / span 5;
+    grid-column: 25 / span 15;
     padding-left: var(--space-6);
     border-left: 1px solid var(--leaf-rule);
   }
 
   .leaf-item--stat {
-    grid-column: span 4;
+    grid-column: span 13;
   }
 
   .leaf-item--stat:nth-child(3) {
     padding-left: 0;
     border-left: 0;
+  }
+}
+
+/* ---------- CẢNH 6: CÁCH DÙNG — hàng ba con số (chữ đã có trong tờ Chi tiết / data.usage) ----------
+   Cùng quy tắc "số luôn đi kèm đơn vị": số Lora to, đơn vị nhỏ ngay cạnh, nhãn bên dưới.
+   Màn hẹp: mỗi mục một hàng (số trái, nhãn phải) như hàng thông số của tờ Chi tiết. */
+.use-facts {
+  display: grid;
+  margin-top: var(--space-6);
+  list-style: none;
+  border-top: 1px solid color-mix(in srgb, var(--text-on-gold) 28%, transparent);
+}
+
+.use-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-on-gold) 28%, transparent);
+}
+
+.use-fact-figure {
+  font-family: var(--font-quote);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+
+.use-fact-unit {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.use-fact-label {
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  text-align: right;
+}
+
+@media (min-width: 600px) {
+  .use-facts {
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    border-top: 0;
+  }
+
+  /* Khe giữa ba cột co theo bề ngang để hàng luôn nằm gọn trong cột chữ (1024px: cột chữ ~350px) */
+  .use-fact {
+    --fact-gap: clamp(var(--space-4), 1.6vw, var(--space-6));
+    display: grid;
+    align-content: start;
+    justify-content: start;
+    gap: var(--space-1);
+    padding: 0 var(--fact-gap) 0 0;
+    border-bottom: 0;
+  }
+
+  .use-fact + .use-fact {
+    padding-left: var(--fact-gap);
+    border-left: 1px solid color-mix(in srgb, var(--text-on-gold) 28%, transparent);
+  }
+
+  .use-fact-label {
+    text-align: left;
+    white-space: nowrap;
   }
 }
 
@@ -1107,9 +1297,60 @@
   line-height: 1.3;
 }
 
-/* Giờ làm việc: một dòng nhỏ ngay dưới số điện thoại */
+/* ===================================
+   SÂN KHẤU THÀNH PHẨM (19/12/2026)
+   Ảnh túi + hộp + lọ phủ gần kín khung nên quầng sáng chung của sân khấu bị che, ảnh trông như treo trên nền đen.
+   Dùng lại công thức của banner: quầng đỏ thẫm – vàng rộng hơn khung, bóng tiếp xúc sát đáy và đường sáng mặt bàn.
+   =================================== */
+#product {
+  overflow-x: clip; /* quầng sáng rộng hơn khung sân khấu: cắt ở mép mục, trang không cuộn ngang */
+}
+
+#product .stage {
+  overflow: visible;
+}
+
+#product .stage::before {
+  inset: -4% 0 0;
+  background:
+    radial-gradient(40% 46% at 50% 50%, color-mix(in srgb, var(--gold-light) 20%, transparent), transparent 70%),
+    radial-gradient(58% 62% at 50% 56%, color-mix(in srgb, var(--crimson) 60%, transparent), transparent 72%);
+  filter: blur(4px);
+}
+
+#product .stage::after {
+  left: 2%;
+  right: 2%;
+  bottom: 13%;
+  height: 8%;
+  z-index: 1;
+  background:
+    radial-gradient(48% 34% at 50% 58%, color-mix(in srgb, var(--bg-primary) 88%, transparent), transparent 100%),
+    linear-gradient(to right, transparent, color-mix(in srgb, var(--gold-light) 50%, transparent), transparent) 50% 62% / 100% 1px no-repeat;
+  border: 0;
+  border-radius: 0;
+  filter: none;
+}
+
+@media (min-width: 960px) {
+  #product .stage::before {
+    inset: -8% -8% -4%;
+  }
+
+  #product .stage::after {
+    bottom: 7.9%;
+  }
+}
+
+/* Câu dẫn mục Đại lý: ở màn 1366–1536 câu này rộng đúng bằng cột (446 / 448px) → cho hẹp lại để luôn hai dòng cân
+   ("Không thu phí tham gia, / không áp doanh số."), giống trên điện thoại */
+#dealer .section-lead {
+  max-width: 22rem;
+}
+
+/* Giờ làm việc: một dòng nhỏ dưới hai thẻ Gọi / Zalo (áp dụng cho cả hai) */
 .contact-hours {
-  margin: calc(-1 * var(--space-1)) 0 var(--space-2) var(--space-5);
+  margin-top: var(--space-2);
 }
 
 .section-contact .split {
@@ -1139,6 +1380,22 @@
 
   .section-contact .contact-line-value {
     font-size: var(--fs-xl);
+  }
+}
+
+/* Laptop nhỏ (960–1199px): cột chữ 5/13 hẹp → thẻ Gọi / Zalo gọn lại để số điện thoại nằm trọn trong thẻ */
+@media (min-width: 960px) and (max-width: 1199px) {
+  .section-contact .contact-line {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .section-contact .contact-line svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .section-contact .contact-line-value {
+    font-size: var(--fs-md);
   }
 }
 
@@ -1252,12 +1509,44 @@
   color: var(--text-secondary);
 }
 
+/* Ô tick: cùng chất với các ô nhập (nền tối, viền mảnh); tick rồi thì vàng đặc + dấu tích tối */
 .form-consent input {
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
-  accent-color: var(--gold-primary);
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-gold);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.form-consent input::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--text-on-gold);
+  clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 10%, 37% 70%);
+  transform: scale(0);
+  transition: transform var(--transition-fast);
+}
+
+.form-consent input:hover {
+  border-color: var(--gold-primary);
+}
+
+.form-consent input:checked {
+  background: var(--gold-primary);
+  border-color: var(--gold-primary);
+}
+
+.form-consent input:checked::before {
+  transform: scale(1);
 }
 
 .form-error {
@@ -1410,7 +1699,7 @@
   .scene-photo-bg {
     position: absolute;
     inset: 0 0 0 auto;
-    width: min(62vw, 900px);
+    width: min(61.8vw, 900px); /* phần lớn của tỷ lệ vàng */
     max-height: none;
     aspect-ratio: auto;
     margin: 0;

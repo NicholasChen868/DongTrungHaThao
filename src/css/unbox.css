@@ -1,0 +1,779 @@
+/* ===================================
+   MỞ HỘP (19/12/2026) — mở đầu trang chủ (anh Kha duyệt). Nạp qua style.css như mọi CSS khác; mọi quy tắc đều nằm
+   dưới .unbox / .motion hoặc lớp riêng của cảnh nên không ảnh hưởng trang khác.
+   Ý tưởng: trang chủ là một lần mở hộp. Một sân khấu dính cao một màn; người xem cuộn tới đâu, máy quay tiến tới đó:
+   túi + hộp → tiến sát cái lọ → lùi ra thấy hộp đã mở → cầm lọ → xuyên qua thủy tinh thấy viên nang.
+   Cái lọ luôn nằm đúng một chỗ trên màn hình, cảnh quanh nó đổi (unbox.js tính vị trí từng ảnh theo tiến độ cuộn).
+   Chỉ dùng bốn ảnh THẬT của sản phẩm. Không thư viện ngoài, không video.
+
+   Hai trạng thái:
+   - Bản cuộn: <html class="motion"> (lớp này do /chuyen-dong.js gắn ngay ở đầu trang, TRƯỚC lần vẽ đầu tiên,
+     nên trang không chớp bản tĩnh rồi mới nhảy sang bản cuộn).
+   - Bản tĩnh (không có .motion: máy bật "giảm chuyển động", hoặc trình duyệt không chạy JS): bốn khối chữ + ảnh xếp dọc.
+
+   Hai bố cục của bản cuộn:
+   - Xếp dọc (mặc định: điện thoại, máy tính bảng dọc, cửa sổ cao hơn rộng): ảnh ở trên, chữ ở dưới.
+   - Ngang (từ 960px VÀ cửa sổ rộng hơn cao, tỉ lệ ≥ 5:4): chữ 5 cột bên trái, ảnh 62% bên phải (tỷ lệ vàng).
+   Trong cả hai, chữ và ảnh nằm ở hai vùng riêng: ảnh không bao giờ đè lên chữ.
+   =================================== */
+
+/* ---------- Bản tĩnh ---------- */
+#hero.unbox {
+  position: relative;
+  display: block;
+  min-height: 0;
+  isolation: isolate;
+  background-color: var(--bg-primary);
+}
+
+.unbox-stage {
+  position: relative;
+  padding-block: var(--section-y);
+}
+
+.unbox-view {
+  position: relative;
+  max-width: 40rem;
+  margin: 0 auto var(--space-6);
+  padding-inline: var(--gutter);
+}
+
+.unbox-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.unbox-layer[data-layer="hop"],
+.unbox-layer[data-layer="vien"],
+.unbox-bg,
+.unbox-glow,
+.unbox-dust,
+.unbox-flash,
+.unbox-patch,
+.unbox-cue,
+.unbox .hero-hud {
+  display: none;
+}
+
+.unbox-copy {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.unbox-beat {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  align-content: start;
+}
+
+.unbox-beat h1 {
+  line-height: 1;
+}
+
+.unbox-beat .hero-title-brand {
+  margin-top: var(--space-4);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.unbox-beat h2 {
+  margin: 0;
+}
+
+.unbox-beat .btn-row {
+  margin-top: var(--space-4);
+}
+
+.unbox-beat .hero-facts {
+  margin-top: var(--space-4);
+}
+
+/* Nhãn từng màn ("01 / 03 · Hộp"): đúng kiểu nhãn mục của cả site (.page-kicker), chỉ bỏ lề dưới vì khối đã có khe */
+.unbox-beat .page-kicker {
+  margin: 0;
+}
+
+.unbox-desc {
+  max-width: 26rem;
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Số lớn "60 viên" của màn Một lọ: cùng kiểu số 500mg của vòng đời */
+.unbox-beat .life-num {
+  font-size: var(--fs-2xl);
+}
+
+.unbox-fig {
+  width: min(100%, 26rem);
+  margin: var(--space-3) 0 0;
+}
+
+.unbox-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+/* Dấu niêm "Hơn 15 năm": bản tĩnh đặt dưới ảnh đầu */
+.unbox-seal.hero-seal {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  margin: calc(var(--seal) * -0.5) 0 0 var(--space-4);
+}
+
+/* Nhãn nút hai cỡ: bình thường ghi cả số điện thoại; điện thoại (bản cuộn) ghi gọn "Gọi điện" để hai nút nằm một hàng */
+.btn-short {
+  display: none;
+}
+
+/* ===================================
+   BẢN CUỘN — bố cục xếp dọc (mặc định)
+   =================================== */
+.motion #hero.unbox {
+  --unbox-run: 480svh; /* quãng cuộn của cú máy (năm màn); cộng một màn của sân khấu dính */
+  --bar: calc(100lvh - 100svh); /* phần màn hình mà thanh công cụ của Safari điện thoại che khi nó đang hiện (máy tính: 0) */
+  height: calc(100lvh - var(--header-h) + var(--unbox-run));
+}
+
+/* Sân khấu cao bằng màn hình LỚN NHẤT (lúc thanh công cụ Safari thu lại) để nền phủ kín, không lộ một dải khác màu ở đáy;
+   nội dung thì chỉ xếp trong phần màn hình NHỎ NHẤT (đệm đáy = --bar) nên lúc thanh công cụ hiện ra không che mất gì. */
+.motion .unbox-stage {
+  position: sticky;
+  top: var(--header-h);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: calc(100lvh - var(--header-h));
+  padding-block: 0 var(--bar);
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* Nền sân khấu: cùng công thức nền banner (ánh vàng rất nhẹ góc trên, vũng đỏ thẫm, viền tối) + hạt sạn tĩnh */
+.motion .unbox-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 55% at 12% 0%, color-mix(in srgb, var(--gold-light) 6%, transparent), transparent 62%),
+    radial-gradient(130% 100% at 50% 40%, transparent 58%, color-mix(in srgb, var(--bg-primary) 88%, transparent) 100%);
+}
+
+/* Hoa văn nét mảnh hình đông trùng (của banner cũ), rất mờ, ở góc phải dưới */
+.motion .unbox-bg .hero-pattern {
+  right: -6%;
+  bottom: -10%;
+}
+
+.motion .unbox-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  opacity: 0.035; /* không dùng chế độ hòa trộn: nhẹ máy hơn khi cuộn */
+}
+
+/* Khung nhìn của máy quay: hàng trên của sân khấu, cao bằng phần còn lại sau khối chữ */
+.motion .unbox-view {
+  position: relative;
+  grid-row: 1;
+  z-index: 1;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  animation: hero-in 0.9s var(--ease-out) backwards;
+}
+
+/* Quầng sáng sân khấu sau vật thể: vàng nhạt ở tâm, đỏ thẫm lan rộng (công thức banner) */
+.motion .unbox-glow {
+  position: absolute;
+  inset: 4% -10% 0;
+  display: block;
+  background:
+    radial-gradient(34% 40% at 50% 54%, color-mix(in srgb, var(--gold-light) 24%, transparent), transparent 70%),
+    radial-gradient(56% 58% at 50% 58%, color-mix(in srgb, var(--crimson) 72%, transparent), transparent 72%);
+  filter: blur(4px);
+  opacity: var(--glow, 1);
+  pointer-events: none;
+}
+
+/* Bụi vàng quanh bộ quà ở màn đầu (bay lên một lần rồi đứng yên như banner cũ), tan khi máy bắt đầu tiến */
+.motion .unbox-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  opacity: var(--b0, 1);
+  pointer-events: none;
+}
+
+.motion .unbox-dust .hero-dust {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Mỗi ảnh có hai lớp bọc đứng yên: lớp ngoài làm mờ mép khi ảnh tràn khung (--el trái, --et trên, --eb dưới: 0 … 1),
+   lớp trong là "màn trập tròn" mở từ cái lọ ra (--ix, --iy tâm; --ir bán kính). Ảnh bên trong mới là thứ di chuyển. */
+.motion .unbox-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: var(--o, 1);
+  visibility: var(--vis, visible);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--et, 0) * 5%), #000 calc(100% - var(--eb, 0) * 24%), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--et, 0) * 5%), #000 calc(100% - var(--eb, 0) * 24%), transparent);
+}
+
+/* Ảnh hộp mở và ảnh viên nang: ẩn cho tới khi unbox.js cho hiện (kể cả trước khi JS kịp chạy) */
+.motion .unbox-layer[data-layer="hop"],
+.motion .unbox-layer[data-layer="vien"] {
+  --o: 0;
+  --vis: hidden;
+}
+
+.motion .unbox-iris {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+
+.motion .unbox-iris[data-iris] {
+  -webkit-mask-image: radial-gradient(circle at var(--ix, 50%) var(--iy, 50%), #000 calc(var(--ir, 99999px) * 0.68), transparent var(--ir, 99999px));
+  mask-image: radial-gradient(circle at var(--ix, 50%) var(--iy, 50%), #000 calc(var(--ir, 99999px) * 0.68), transparent var(--ir, 99999px));
+}
+
+/* Trước khi unbox.js đặt vị trí: ảnh đầu nằm gọn giữa khung, đúng tư thế mở đầu của cú máy (khớp REST trong unbox.js)
+   nên lúc JS vào không giật */
+.motion .unbox-move {
+  position: absolute;
+  top: 10%;
+  left: 3%;
+  width: 94%;
+  height: 80%;
+}
+
+.motion .unbox-move > .unbox-shot {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Khi unbox.js đã nắm: mỗi ảnh là một khối đặt ở góc trên-trái khung, dời + co giãn bằng transform */
+.motion .unbox-move.is-driven {
+  top: 0;
+  left: 0;
+  width: var(--w, 100%);
+  height: auto;
+  transform-origin: 0 0;
+  transform: translate3d(var(--x, 0), var(--y, 0), 0) scale(var(--s, 1));
+  will-change: transform;
+}
+
+.motion .unbox-move.is-driven > .unbox-shot {
+  height: auto;
+  object-fit: fill;
+}
+
+/* Bộ quà đứng trên mặt bàn: bóng tiếp xúc sát đáy + đường sáng mảnh (công thức banner), đi theo ảnh khi máy tiến */
+.motion .unbox-move[data-shot="tui"]::after {
+  content: "";
+  position: absolute;
+  left: -7%;
+  right: -7%;
+  bottom: -2.2%;
+  height: 9%;
+  background:
+    radial-gradient(46% 36% at 50% 46%, color-mix(in srgb, var(--bg-primary) 86%, transparent), transparent 100%),
+    linear-gradient(to right, transparent, color-mix(in srgb, var(--gold-light) 46%, transparent), transparent) 50% 52% / 100% 1px no-repeat;
+  opacity: max(var(--b0, 1), var(--b4, 0)); /* có ở màn đầu và màn kết */
+  pointer-events: none;
+}
+
+/* Ảnh hộp mở + miếng ảnh cận lọ nét hơn đặt đúng chỗ của nó trong ảnh hộp (cùng một ảnh gốc, khớp từng điểm ảnh) */
+.unbox-move[data-shot="hop"] {
+  aspect-ratio: 1144 / 1657;
+}
+
+.motion .unbox-patch {
+  position: absolute;
+  top: calc(782 / 1657 * 100%);
+  left: calc(318 / 1144 * 100%);
+  display: block;
+  width: calc(534 / 1144 * 100%);
+  height: auto;
+  opacity: var(--patch, 0);
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+}
+
+/* Ảnh viên nang: phủ kín khung */
+.motion .unbox-move[data-shot="vien"] {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  transform: scale(var(--s, 1));
+  will-change: transform;
+}
+
+.motion .unbox-move[data-shot="vien"] > .unbox-shot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Ánh sáng lóe nhẹ đúng lúc đổi cảnh (từ cái lọ tỏa ra): che chỗ nối giữa hai ảnh chụp khác góc */
+.motion .unbox-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  background: radial-gradient(circle var(--fr, 240px) at var(--fx, 50%) var(--fy, 50%),
+      color-mix(in srgb, var(--gold-light) 72%, var(--text-primary)) 0,
+      color-mix(in srgb, var(--gold-primary) 46%, transparent) 42%,
+      transparent 100%);
+  opacity: var(--flash, 0);
+  pointer-events: none;
+}
+
+/* Dấu niêm: chỉ ở màn đầu, tan khi máy bắt đầu tiến; unbox.js cho nó bám góc dưới-trái của bộ quà (--sx, --sy) */
+.motion .unbox-seal.hero-seal {
+  --seal: 7.5rem;
+  position: absolute;
+  left: 3%;
+  bottom: 4%;
+  z-index: 4;
+  margin: 0;
+  opacity: var(--b0, 1);
+  transform: translateY(calc((1 - var(--b0, 1)) * 12px));
+  animation: hero-in 0.9s var(--ease-out) 0.35s backwards;
+}
+
+.motion .unbox-seal.hero-seal[style*="--sx"] {
+  top: var(--sy);
+  bottom: auto;
+  left: var(--sx);
+}
+
+/* Khối chữ: hàng dưới của sân khấu. Mọi màn chồng một chỗ; khối cao bằng màn dài nhất nên ảnh không bao giờ đè chữ */
+.motion .unbox-stage > .container {
+  position: relative;
+  z-index: 2;
+  grid-row: 2;
+  width: 100%;
+  padding-block: var(--space-5) 2.75rem;
+}
+
+/* Vạch tiến độ mảnh giữa ảnh và chữ (bố cục xếp dọc): vàng chạy theo tiến độ mở hộp (--unbox-p: 0 … 1) */
+.motion .unbox-stage > .container::before,
+.motion .unbox-stage > .container::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--gutter-left);
+  right: var(--gutter);
+  height: 1px;
+  background: var(--border);
+}
+
+.motion .unbox-stage > .container::after {
+  background: var(--gold-primary);
+  transform: scaleX(var(--unbox-p, 0));
+  transform-origin: 0 50%;
+}
+
+.motion .unbox-copy {
+  grid-column: 1 / -1; /* xếp dọc: khối chữ dùng trọn bề ngang (kể cả khi cửa sổ rộng từ 960px mà cao hơn rộng) */
+  grid-template-columns: minmax(0, 1fr); /* cột đúng bằng khối chữ: màn đầu rộng theo tiêu đề không kéo các màn khác rộng theo */
+  grid-template-areas: "beat";
+  gap: 0;
+  align-items: start;
+}
+
+/* Chữ từng màn: màn đang xem hiện lần lượt từng dòng (số → tiêu đề → mô tả), màn cũ tan nhanh và trôi lên */
+.motion .unbox-beat {
+  grid-area: beat;
+  visibility: hidden;
+  transition: visibility 0s linear 0.32s;
+}
+
+.motion .unbox-beat.is-current {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.motion .unbox-beat > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.28s var(--ease-out), transform 0.4s var(--ease-out);
+}
+
+.motion .unbox-beat.is-past > * {
+  transform: translateY(-12px);
+}
+
+.motion .unbox-beat.is-current > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s var(--ease-out) calc(var(--i, 0) * 80ms + 60ms),
+    transform 0.9s var(--ease-expo) calc(var(--i, 0) * 80ms + 60ms);
+}
+
+.unbox-beat > :nth-child(2) {
+  --i: 1;
+}
+
+.unbox-beat > :nth-child(3) {
+  --i: 2;
+}
+
+.unbox-beat > :nth-child(4) {
+  --i: 3;
+}
+
+/* Màn đầu hiện dần một lần khi vào trang (backwards: xong thì trả quyền cho các quy tắc ở trên) */
+.motion .unbox-beat--hero > * {
+  animation: hero-rise 0.8s var(--ease-out) calc(var(--i, 0) * 90ms + 0.1s) backwards;
+}
+
+.motion .unbox-fig {
+  display: none;
+}
+
+/* Lời mời cuộn: một dòng nhỏ giữa đáy màn, chỉ ở màn đầu */
+.motion .unbox-cue {
+  position: absolute;
+  left: 50%;
+  bottom: calc(0.75rem + var(--bar));
+  z-index: 3;
+  display: block;
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-muted);
+  opacity: var(--b0, 1);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+/* Xếp dọc: dòng thông tin của màn đầu để dành cho màn "Một lọ" (cùng nội dung), nhường chỗ cho ảnh */
+.motion .unbox-beat--hero .hero-facts {
+  display: none;
+}
+
+.motion .unbox-beat--hero .btn-row {
+  margin-top: var(--space-2);
+}
+
+.motion .unbox-beat--hero .hero-title-brand {
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 599px) {
+  /* Điện thoại: hai nút một hàng, nhãn gọn (màn đầu và màn kết) */
+  .motion .unbox-beat--hero .btn-row,
+  .motion .unbox-beat--offer .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    width: 100%;
+  }
+
+  .motion .unbox-beat--hero .btn,
+  .motion .unbox-beat--offer .btn {
+    width: auto;
+    padding-inline: var(--space-3);
+  }
+
+  .motion .unbox-beat--hero .btn-long,
+  .motion .unbox-beat--offer .btn-long {
+    display: none;
+  }
+
+  .motion .unbox-beat--hero .btn-short,
+  .motion .unbox-beat--offer .btn-short {
+    display: inline;
+  }
+
+  .motion .unbox-beat--offer .product-buy {
+    width: 100%;
+  }
+}
+
+@media (min-width: 600px) {
+  /* Xếp dọc trên màn rộng (máy tính bảng dọc, cửa sổ máy tính cao): hai nút một hàng theo cỡ chữ, dấu niêm lớn hơn.
+     (#hero: thắng quy tắc "xếp nút dọc ở 960–1279px" của banner cũ trong home.css) */
+  .motion #hero .unbox-beat--hero .btn-row {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .motion .unbox-beat--hero .btn-row .btn {
+    flex: 0 0 auto;
+  }
+
+  .motion .unbox-seal.hero-seal {
+    --seal: 8rem;
+  }
+
+  .motion .unbox-stage > .container {
+    padding-block: var(--space-6) 3.25rem;
+  }
+
+  .motion .unbox-beat .life-num {
+    font-size: var(--fs-display);
+  }
+}
+
+/* Xếp dọc trên cửa sổ rộng (máy tính bảng, cửa sổ máy tính cao hơn rộng): khối chữ chia hai cột 8 : 5 cho khỏi trống
+   nửa phải — tiêu đề bên trái; câu mô tả (hoặc hai nút của màn đầu) bên phải, canh theo đáy tiêu đề. */
+@media (min-width: 768px) and (max-width: 959px), (min-width: 960px) and (not (min-aspect-ratio: 5/4)) {
+  .motion .unbox-beat {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); /* tiêu đề cần chỗ rộng hơn câu mô tả */
+    column-gap: var(--grid-gap);
+    row-gap: 0;
+  }
+
+  /* Màn đầu: cột trái rộng đúng bằng tiêu đề lớn (không bị ép xuống ba dòng), hai nút nằm bên phải */
+  .motion .unbox-beat--hero {
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--space-8);
+  }
+
+  .motion .unbox-beat > * {
+    grid-column: 1;
+  }
+
+  .motion .unbox-beat > * + * {
+    margin-top: var(--space-3);
+  }
+
+  .motion .unbox-beat > .unbox-desc,
+  .motion .unbox-beat--hero > .btn-row,
+  .motion .unbox-beat--offer > .product-buy {
+    grid-column: 2;
+    grid-row: 1 / span 8;
+    align-self: end;
+    justify-self: start;
+    margin-top: 0;
+    margin-bottom: 0.35em;
+  }
+}
+
+/* ===================================
+   BẢN CUỘN — bố cục ngang: từ 960px VÀ cửa sổ rộng hơn cao (≥ 5:4)
+   =================================== */
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  .motion #hero.unbox {
+    --unbox-run: 520svh;
+  }
+
+  .motion .unbox-stage {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .motion .unbox-view {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 62%;
+  }
+
+  /* Ảnh đầu: nhỏ hơn một chút và lệch phải cho tiêu đề lớn bên trái thoáng (khớp REST.desktop trong unbox.js) */
+  .motion .unbox-move:not(.is-driven):not([data-shot="vien"]) {
+    top: 13%;
+    left: 13%;
+    width: 80%;
+    height: 74%;
+  }
+
+  .motion .unbox-layer {
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 calc(var(--el, 0) * 30%)),
+      linear-gradient(to bottom, transparent, #000 calc(var(--et, 0) * 9%), #000 calc(100% - var(--eb, 0) * 14%), transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 calc(var(--el, 0) * 30%)),
+      linear-gradient(to bottom, transparent, #000 calc(var(--et, 0) * 9%), #000 calc(100% - var(--eb, 0) * 14%), transparent);
+    mask-composite: intersect;
+  }
+
+  .motion .unbox-stage > .container {
+    grid-row: 1;
+    align-self: center;
+    padding-block: 0;
+  }
+
+  .motion .unbox-stage > .container::before,
+  .motion .unbox-stage > .container::after {
+    display: none; /* bố cục ngang: tiến độ nằm trên vạch đáy của khung ngắm */
+  }
+
+  /* Chữ nằm trọn trong 5 cột bên trái (ảnh bắt đầu sau đó) nên không bao giờ bị ảnh đè.
+     Riêng màn đầu được rộng theo chữ của nó (tiêu đề lớn + hai nút một hàng): lúc đó bộ quà còn nằm xa bên phải. */
+  .motion .unbox-copy {
+    grid-column: 1 / span 5;
+    align-items: center;
+  }
+
+  .motion .unbox-beat--hero {
+    width: max-content;
+    max-width: 46vw;
+  }
+
+  .motion .unbox-beat--hero .hero-facts {
+    display: flex;
+    margin-top: var(--space-5);
+  }
+
+  .motion .unbox-beat--hero .btn-row {
+    margin-top: var(--space-4);
+  }
+
+  .motion .unbox-beat--hero .hero-title-brand {
+    margin-top: var(--space-4);
+  }
+
+  /* Khung ngắm 4 góc + vạch đáy: vạch vàng chạy theo tiến độ mở hộp; nhãn "Cuộn để mở" tan khi đã mở xong */
+  .motion .unbox .hero-hud {
+    display: block;
+    z-index: 3;
+  }
+
+  .motion .unbox .hud-tick {
+    left: 0;
+    width: calc(var(--unbox-p, 0) * 100%);
+    min-width: 6%;
+    animation: none;
+  }
+
+  .motion .unbox .hud-bar .hud-label:last-child {
+    opacity: calc(1 - var(--end, 0));
+  }
+
+  .motion .unbox-cue {
+    display: none;
+  }
+}
+
+/* Laptop nhỏ (960–1279px, bố cục ngang): khung nhìn hẹp → bộ quà lùi sang phải (khớp REST.laptop) */
+@media (min-width: 960px) and (max-width: 1279px) and (min-aspect-ratio: 5/4) {
+  .motion .unbox-move:not(.is-driven):not([data-shot="vien"]) {
+    top: 15%;
+    left: 19%;
+    width: 74%;
+    height: 70%;
+  }
+
+  /* Hai nút một hàng sẽ chạm dấu niêm ở cỡ này → xếp dọc có chủ đích (như banner cũ) */
+  .motion #hero .unbox-beat--hero .btn-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion .unbox-beat--hero > *,
+  .motion .unbox-view,
+  .motion .unbox-seal.hero-seal {
+    animation: none;
+  }
+}
+
+/* ---------- Các mục phía dưới của trang chủ ---------- */
+/* Màn kết của cảnh Mở hộp = lời chào giá: "Một hộp, một tháng" → ba con số (cùng component hàng ba con số của mục
+   Cách dùng, đổi màu cho nền tối, luôn một hàng ba cột cho gọn) → giá lớn + giá tính theo ngày (vàng) → Gọi / Zalo */
+.offer-facts {
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  margin-top: var(--space-1);
+  border-top: 0;
+}
+
+.offer-facts .use-fact {
+  display: grid;
+  align-content: start;
+  justify-content: start;
+  gap: var(--space-1);
+  padding: 0 var(--space-4) 0 0;
+  border-bottom: 0;
+}
+
+.offer-facts .use-fact + .use-fact {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--border-strong);
+}
+
+.offer-facts .use-fact-label {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.offer-facts .use-fact-label,
+.offer-facts .use-fact-unit {
+  color: var(--text-secondary);
+}
+
+.product-buy--unbox {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  margin-top: var(--space-1);
+  padding-top: 0;
+  border-top: 0;
+}
+
+.product-buy--unbox .product-price {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.offer-price {
+  font-size: var(--fs-2xl);
+  line-height: 1;
+}
+
+.product-price-day {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  line-height: 1.4;
+  color: var(--gold-light);
+}
+
+.product-buy--unbox .btn-row {
+  margin-top: 0;
+}
+
+/* Sau cảnh Mở hộp, mục Thành phẩm (#product) chỉ còn tờ "Chi tiết sản phẩm" (giá + nút đã nằm ở màn kết): đệm gọn lại */
+.section-details {
+  padding-block: var(--space-7);
+}
+
+/* Bấm "Sản phẩm" trên menu (link /#product): dừng đúng ở màn kết của cảnh Mở hộp (giá + nút), không phải ở thanh Chi tiết.
+   Bản cuộn: neo #product nằm ngay dưới cảnh; lề cuộn = một màn sân khấu nên trang dừng lúc tiến độ cảnh vừa tới 100%.
+   Bản tĩnh: màn chào giá là khối cuối của cảnh, cao ~22rem, nằm ngay trên. */
+html.motion .section-details {
+  scroll-margin-top: calc(100lvh - var(--header-h) - var(--space-4));
+}
+
+html:not(.motion) .section-details {
+  scroll-margin-top: calc(22rem + var(--section-y));
+}

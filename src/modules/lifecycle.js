@@ -9,7 +9,7 @@
 // ===================================
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const SCENES = 6;
+const SCENES = 6; // 4 bước + Thành phẩm + Cách dùng khi cả hai đứng sau vòng đời; trang chủ từ 19/12/2026 chỉ có Cách dùng phía sau → 5 (xem initLifecycle)
 const BAR_AMP = 4; // px — biên độ sợi
 const BAR_PAD = 8; // px — đệm trên / dưới của sợi
 
@@ -60,7 +60,11 @@ export function initLifecycle() {
     const shots = [...(life?.querySelectorAll('.life-live .life-shot') || [])];
     const steps = [...(life?.querySelectorAll('.life-step') || [])];
     const bar = document.querySelector('.life-bar');
-    if (!life || !product || !use || shots.length !== 4 || steps.length !== 4) return;
+    if (!life || !use || shots.length !== 4 || steps.length !== 4) return;
+    // Các cảnh nối sau 4 bước, theo thứ tự trên trang: chỉ tính mục đứng SAU vòng đời.
+    // Trang chủ hiện tại: [Thành phẩm, Cách dùng] → 6 cảnh. Trang thử "Mở hộp" (Thành phẩm đứng trước vòng đời): [Cách dùng] → 5 cảnh.
+    const tail = [product, use].filter((el) => el && (life.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+    const scenes = product && tail.length === 2 ? SCENES : 4 + tail.length;
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduce) {
@@ -83,7 +87,7 @@ export function initLifecycle() {
         const w = bar.clientWidth;
         const cx = w / 2;
         const span = h - 2 * BAR_PAD;
-        const lambda = span / (SCENES - 1); // nút rơi đúng chỗ sợi cắt trục giữa
+        const lambda = span / (scenes - 1); // nút rơi đúng chỗ sợi cắt trục giữa
         bar.setAttribute('viewBox', `0 0 ${w} ${h}`);
         let d = '';
         for (let y = 0; y <= span; y += 2) {
@@ -100,7 +104,7 @@ export function initLifecycle() {
         barLen = barPath.getTotalLength();
         barPath.style.strokeDasharray = `${barLen} ${barLen}`;
         nodes = [];
-        for (let k = 0; k < SCENES; k += 1) {
+        for (let k = 0; k < scenes; k += 1) {
             const c = document.createElementNS(SVG_NS, 'circle');
             c.setAttribute('class', 'life-bar-node');
             c.setAttribute('cx', cx.toFixed(2));
@@ -141,21 +145,23 @@ export function initLifecycle() {
         });
         life.dataset.scene = String(local);
 
-        // Cảnh toàn vòng đời 1–6 (cảnh 5, 6 = khi #product / #use qua giữa màn hình)
+        // Cảnh toàn vòng đời (cảnh nối = khi mục đó qua giữa màn hình); tiến độ sợi: 4 bước chiếm 3 khoảng đầu,
+        // mỗi cảnh nối thêm một khoảng
         const mid = y + vh / 2;
-        const a3 = lifeTop - header + run; // hết cảnh 4
-        const a4 = docTop(product) + product.offsetHeight / 2 - vh / 2;
-        const a5 = docTop(use) + use.offsetHeight / 2 - vh / 2;
+        const gaps = scenes - 1;
         let scene = local;
-        if (mid >= docTop(use)) scene = 6;
-        else if (mid >= docTop(product)) scene = 5;
-        let f = p * 3 / 5;
-        if (y > a3) f = 3 / 5 + clamp((y - a3) / Math.max(1, a4 - a3)) / 5;
-        if (y > a4) f = 4 / 5 + clamp((y - a4) / Math.max(1, a5 - a4)) / 5;
+        let f = (p * 3) / gaps;
+        let from = lifeTop - header + run; // hết cảnh 4
+        tail.forEach((el, k) => {
+            if (mid >= docTop(el)) scene = 5 + k;
+            const to = docTop(el) + el.offsetHeight / 2 - vh / 2;
+            if (y > from) f = (3 + k) / gaps + clamp((y - from) / Math.max(1, to - from)) / gaps;
+            from = to;
+        });
 
         if (bar) {
             // Tờ "Chi tiết sản phẩm" đang mở trong màn: sợi tạm ẩn để không chạm mép tờ
-            const sheet = product.querySelector('.product-details[open] .leaflet')?.getBoundingClientRect();
+            const sheet = product?.querySelector('.product-details[open] .leaflet')?.getBoundingClientRect();
             const sheetInView = !!sheet && sheet.top < vh && sheet.bottom > 0;
             const on = lifeTop - header <= y + 1 && docTop(use) + use.offsetHeight >= mid && !sheetInView;
             bar.classList.toggle('is-on', on);
@@ -183,14 +189,14 @@ export function initLifecycle() {
             if (!visible.size && bar) bar.classList.remove('is-on');
             schedule();
         });
-        [life, product, use].forEach((el) => io.observe(el));
+        [life, product, use].filter(Boolean).forEach((el) => io.observe(el));
     } else {
         visible.add(life);
         shots.forEach(loadDeferred);
     }
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', () => { buildBar(); schedule(); }, { passive: true });
-    product.querySelector('.product-details')?.addEventListener('toggle', schedule);
+    product?.querySelector('.product-details')?.addEventListener('toggle', schedule);
     buildBar();
     update();
 }

@@ -5,6 +5,7 @@
 import './site.js';
 import { renderProduct } from './modules/render-sections.js';
 import { initLifecycle } from './modules/lifecycle.js';
+import { initUnbox } from './modules/unbox.js';
 import { product } from '../data/products.js';
 import { CONTACT, WEB3FORMS_ACCESS_KEY } from './config.js';
 
@@ -37,6 +38,16 @@ try {
 }
 
 // ===================================
+// MỞ HỘP — cảnh mở đầu. Lỗi thì bỏ lớp .motion để trang về bản tĩnh (năm khối chữ + ảnh xếp dọc), không mất nội dung
+// ===================================
+try {
+  initUnbox();
+} catch (err) {
+  document.documentElement.classList.remove('motion');
+  console.warn('Lỗi cảnh Mở hộp:', err);
+}
+
+// ===================================
 // VÒNG ĐỜI VIÊN NANG (lỗi thì bỏ qua — trang vẫn đọc được dạng danh sách tĩnh)
 // ===================================
 try {
@@ -61,9 +72,13 @@ function initScrollSpy() {
     ...links.map((a) => [a, document.getElementById(a.getAttribute('href').slice(2))])].filter(([a, s]) => a && s);
   if (!pairs.length) return;
   const visible = new Set();
+  const hero = document.getElementById('hero');
+  const productPair = pairs.find(([a]) => a.getAttribute('href') === '/#product');
   const apply = () => {
-    // Mục đang xem = mục có trong vùng giữa màn hình, ưu tiên mục nằm dưới cùng
-    const current = pairs.filter(([, s]) => visible.has(s)).pop();
+    // Mục đang xem = mục có trong vùng giữa màn hình, ưu tiên mục nằm dưới cùng.
+    // Riêng màn chào giá (giá + nút) của cảnh Mở hộp: nó nằm trong cảnh mở đầu nhưng là phần "Sản phẩm" của trang.
+    let current = pairs.filter(([, s]) => visible.has(s)).pop();
+    if (productPair && hero?.dataset.beat === '4' && visible.has(hero)) current = productPair;
     pairs.forEach(([a]) => {
       if (current && a === current[0]) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
@@ -74,6 +89,7 @@ function initScrollSpy() {
     apply();
   }, { rootMargin: '-40% 0px -55% 0px' });
   pairs.forEach(([, s]) => observer.observe(s));
+  hero?.addEventListener('unbox-beat', apply);
 }
 
 try {

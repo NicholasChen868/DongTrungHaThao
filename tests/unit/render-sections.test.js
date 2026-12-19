@@ -79,3 +79,15 @@ describe('vòng đời viên nang', () => {
         expect(washAt(3.5)).toBe(1);
     });
 });
+
+describe('pricePerDay (màn kết của cảnh Mở hộp)', () => {
+    it('giá một hộp ÷ số ngày dùng hết hộp (ngày 2 viên), làm tròn nghìn đồng', () => {
+        expect(renderSections.pricePerDay(product)).toBe(48000); // 1.450.000₫ ÷ 30 ngày ≈ 48.333₫
+        expect(renderSections.pricePerDay({ price: 1200000, capsuleCount: 60 })).toBe(40000);
+    });
+    it('thiếu giá hoặc số viên thì trả 0 (không hiện dòng giá theo ngày)', () => {
+        expect(renderSections.pricePerDay({ price: 0, capsuleCount: 60 })).toBe(0);
+        expect(renderSections.pricePerDay({ price: 1450000 })).toBe(0);
+        expect(renderSections.pricePerDay(null)).toBe(0);
+    });
+});
