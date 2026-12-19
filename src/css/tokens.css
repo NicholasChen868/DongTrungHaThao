@@ -91,13 +91,22 @@
   --bg-primary: #080505;     /* Nền chính, ấm */
   --text-primary: #F5EFE6;   /* Chữ chính, ivory ấm */
 
+  /* Hai màu gốc trên, đặt tên theo vai KHÔNG đổi giữa giao diện Tối / Sáng (19/12/2026):
+     --ink luôn tối (chữ trên nền vàng, bóng đổ), --paper luôn sáng (chữ trên nền đỏ thẫm, ánh sáng trên nút vàng).
+     Ở giao diện Sáng, --bg-primary / --text-primary đảo vai cho nhau (xem [data-theme="light"] bên dưới). */
+  --ink: #080505;
+  --paper: #F5EFE6;
+
   /* --- Màu suy ra từ 5 màu gốc ---
      Tương phản trên nền chính: chữ phụ 10.8:1, chữ mờ 6.5:1, vàng 7.5:1. */
   --bg-card: #13100F;        /* Thẻ */
   --bg-elevated: #1B1817;    /* Thẻ nổi (form) */
   --text-secondary: #C1BCB5; /* Chữ đoạn văn */
   --text-muted: #96918C;     /* Chú thích */
-  --text-on-gold: var(--bg-primary);
+  --text-on-gold: var(--ink);
+  /* Chữ vàng trên nền trang: giao diện Tối dùng thẳng hai màu vàng gốc, giao diện Sáng tối hơn cho đọc rõ trên nền ngà */
+  --accent-text: var(--gold-light);   /* chữ nhấn: số lớn, nhãn, icon */
+  --accent-strong: var(--gold-primary); /* "Duy Đức", link, icon nhỏ */
   --crimson-deep: #4A1010;   /* Đỏ thẫm tối — nền đỏ của cảnh chẵn (dải chuyển) */
 
   --border: rgba(245, 239, 230, 0.12);
@@ -204,4 +213,32 @@
     --glass-bg: var(--bg-card);
     --glass-surface: var(--bg-card);
   }
+}
+
+/* ===================================
+   GIAO DIỆN SÁNG (19/12/2026) — người xem bấm nút Sáng / Tối ở header; lựa chọn nhớ trên máy (public/giao-dien.js gắn
+   data-theme="light" vào <html> trước lần vẽ đầu tiên). Mặc định là giao diện Tối (đúng nhận diện hộp đỏ – lụa vàng).
+   Chỉ dùng 5 màu gốc và màu pha từ chúng (color-mix), không thêm màu mới. Các chỗ khác biệt theo từng mục: css/theme.css.
+   =================================== */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: var(--paper);                                        /* nền ngà như giấy lót hộp */
+  --text-primary: var(--ink);
+  --bg-card: color-mix(in srgb, var(--paper) 90%, var(--gold-primary));   /* thẻ: ngà ánh vàng */
+  --bg-elevated: color-mix(in srgb, var(--paper) 84%, var(--gold-primary));
+  --text-secondary: color-mix(in srgb, var(--ink) 76%, var(--paper)); /* ~10 : 1 trên nền ngà */
+  --text-muted: color-mix(in srgb, var(--ink) 60%, var(--paper));     /* ~5,8 : 1 */
+  --accent-text: color-mix(in srgb, var(--gold-primary) 60%, var(--ink));   /* vàng đồng cổ, ~5,4 : 1 */
+  --accent-strong: color-mix(in srgb, var(--gold-primary) 60%, var(--ink));
+  --border: color-mix(in srgb, var(--ink) 12%, transparent);
+  --border-strong: color-mix(in srgb, var(--ink) 24%, transparent);
+  --border-gold: color-mix(in srgb, var(--gold-primary) 60%, transparent);
+  --gold-soft: color-mix(in srgb, var(--gold-primary) 16%, transparent);
+  --overlay: color-mix(in srgb, var(--paper) 82%, transparent);
+  --header-bg: color-mix(in srgb, var(--paper) 86%, transparent);
+  --glass-bg: color-mix(in srgb, var(--paper) 88%, transparent);
+  --glass-highlight: color-mix(in srgb, var(--ink) 5%, transparent);
+  --glass-surface: color-mix(in srgb, var(--bg-card) 82%, transparent);
+  --shadow-md: 0 12px 32px color-mix(in srgb, var(--ink) 14%, transparent);
+  --shadow-lg: 0 28px 64px color-mix(in srgb, var(--ink) 18%, transparent);
 }

@@ -11,7 +11,9 @@ const createPage = (title, content) => `<!doctype html>
 <html lang="vi">
 
 <head>
-  <meta charset="UTF-8" />
+    <meta charset="UTF-8" />
+  <!-- Giao diện Sáng / Tối: gắn data-theme trước lần vẽ đầu tiên (xem public/giao-dien.js) -->
+  <script src="/giao-dien.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#080505" />
   <link rel="icon" type="image/png" href="/images/icon-192.png" />
@@ -64,6 +66,9 @@ const createPage = (title, content) => `<!doctype html>
         <li><a href="/#partnership" class="nav-link nav-cta"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9a1.5 1.5 0 0 1-1.5 1.5h-7.5l-4.5 4v-4H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5Z" /><path d="M7.5 9h9M7.5 12.5h5.5" /></svg><span class="nav-text">Liên hệ hợp tác</span></a></li>
       </ul>
       <a class="nav-phone" href="tel:0903940171" aria-label="Gọi 0903.940.171"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>0903.940.171</a>
+      <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Giao diện sáng" title="Đổi giao diện sáng / tối">
+        <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-knob"><svg class="theme-icon" viewBox="0 0 24 24" focusable="false"><path class="theme-icon-moon" d="M20.6 13.6A8.6 8.6 0 1 1 10.4 3.4a6.7 6.7 0 0 0 10.2 10.2z" /><g class="theme-icon-sun"><circle cx="12" cy="12" r="4.3" /><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.35 5.35l1.6 1.6M17.05 17.05l1.6 1.6M5.35 18.65l1.6-1.6M17.05 6.95l1.6-1.6" /></g></svg></span></span>
+      </button>
     </nav>
   </header>
 
@@ -195,6 +200,7 @@ const baoMatContent = `
         <h2>Điều 6. Cookie và công nghệ theo dõi</h2>
         <p>Cookie phiên (session): duy trì truy cập, tự xóa khi đóng trình duyệt.<br>
         Cookie phân tích (analytics): đo lường lưu lượng, cải thiện Website — lưu tối đa 12 tháng.<br>
+        Lưu trữ trên trình duyệt (localStorage): chỉ ghi lựa chọn giao diện Sáng / Tối của bạn để lần sau mở lại đúng giao diện; không chứa thông tin cá nhân, không gửi đi đâu, bạn xóa được bằng cách xóa dữ liệu trang web trong trình duyệt.<br>
         Bạn có thể từ chối cookie qua cài đặt trình duyệt. Từ chối cookie có thể ảnh hưởng đến một số chức năng. Chúng tôi không sử dụng cookie để thu thập dữ liệu nhạy cảm hoặc phục vụ quảng cáo bên thứ ba.</p>
 
         <h2>Điều 7. Thời gian lưu trữ</h2>

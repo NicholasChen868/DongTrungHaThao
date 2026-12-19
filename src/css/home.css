@@ -309,7 +309,7 @@
   font-weight: var(--fw-semibold);
   line-height: 1;
   letter-spacing: -0.02em;
-  color: var(--gold-light);
+  color: var(--accent-text);
 }
 
 .life-story {
@@ -470,7 +470,7 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   letter-spacing: 0.16em;
-  color: var(--gold-light);
+  color: var(--accent-text);
   background: none;
   border-radius: 0;
 }
@@ -683,19 +683,19 @@
   stroke: var(--text-primary);
 }
 
-/* Cảnh 6 nền vàng: thanh đổi sang nét tối */
-.life-bar[data-scene="6"] .life-bar-track {
-  stroke: color-mix(in srgb, var(--bg-primary) 30%, transparent);
+/* Cảnh Cách dùng (nền vàng): thanh đổi sang nét tối — lifecycle.js gắn data-gold="1" (số cảnh đổi theo trang) */
+.life-bar[data-gold="1"] .life-bar-track {
+  stroke: color-mix(in srgb, var(--ink) 30%, transparent);
 }
 
-.life-bar[data-scene="6"] .life-bar-line,
-.life-bar[data-scene="6"] .life-bar-node {
-  stroke: var(--bg-primary);
+.life-bar[data-gold="1"] .life-bar-line,
+.life-bar[data-gold="1"] .life-bar-node {
+  stroke: var(--ink);
 }
 
-.life-bar[data-scene="6"] .life-bar-node.is-done,
-.life-bar[data-scene="6"] .life-bar-node.is-current {
-  fill: var(--bg-primary);
+.life-bar[data-gold="1"] .life-bar-node.is-done,
+.life-bar[data-gold="1"] .life-bar-node.is-current {
+  fill: var(--ink);
 }
 
 /* ---------- CẢNH 5: THÀNH PHẨM ---------- */
@@ -766,7 +766,7 @@
     linear-gradient(currentColor, currentColor) 50% 50% / 1.5px 14px no-repeat;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-full);
-  color: var(--gold-light);
+  color: var(--accent-text);
   transition: transform var(--transition-base), border-color var(--transition-base), background-color var(--transition-base);
 }
 
@@ -781,7 +781,7 @@
 }
 
 .product-details summary:hover {
-  color: var(--gold-light);
+  color: var(--accent-text);
 }
 
 .product-details summary:hover::after {
@@ -859,7 +859,7 @@
 
 .leaflet-name-line {
   display: block;
-  color: var(--gold-light);
+  color: var(--accent-text);
 }
 
 /* Con dấu GMP-WHO: vòng tròn viền kép, khiên tích + "Đạt chuẩn GMP-WHO" trong vòng, một dòng giải thích bên cạnh */
@@ -906,7 +906,7 @@
   font-weight: var(--fw-bold);
   line-height: 1.25;
   text-align: center;
-  color: var(--gold-light);
+  color: var(--accent-text);
 }
 
 .cert-seal .cert-desc {
@@ -967,7 +967,7 @@
 }
 
 .leaf-item .spec-figure {
-  color: var(--gold-light);
+  color: var(--accent-text);
 }
 
 .leaf-list {
@@ -1012,7 +1012,7 @@
   line-height: 1.1;
   letter-spacing: -0.01em;
   font-variant-numeric: lining-nums;
-  color: var(--gold-light);
+  color: var(--accent-text);
 }
 
 .spec-figure-pre,
@@ -1265,7 +1265,7 @@
   color: var(--text-primary);
   border-color: var(--gold-primary);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-light) 30%, transparent),
-    0 18px 36px -20px color-mix(in srgb, var(--bg-primary) 90%, transparent);
+    0 18px 36px -20px color-mix(in srgb, var(--ink) 90%, transparent);
   transform: translateY(-2px);
 }
 
@@ -1278,7 +1278,7 @@
   flex-shrink: 0;
   box-sizing: content-box;
   padding: var(--space-2);
-  color: var(--gold-light);
+  color: var(--accent-text);
   background: color-mix(in srgb, var(--gold-primary) 14%, transparent);
   border: 1px solid var(--border-gold);
   border-radius: var(--radius-full);
@@ -1325,7 +1325,7 @@
   height: 8%;
   z-index: 1;
   background:
-    radial-gradient(48% 34% at 50% 58%, color-mix(in srgb, var(--bg-primary) 88%, transparent), transparent 100%),
+    radial-gradient(48% 34% at 50% 58%, color-mix(in srgb, var(--ink) 88%, transparent), transparent 100%),
     linear-gradient(to right, transparent, color-mix(in srgb, var(--gold-light) 50%, transparent), transparent) 50% 62% / 100% 1px no-repeat;
   border: 0;
   border-radius: 0;
@@ -1438,7 +1438,7 @@
 }
 
 .form-required {
-  color: var(--gold-light);
+  color: var(--accent-text);
 }
 
 .form-optional {
@@ -1552,7 +1552,7 @@
 .form-error {
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
-  color: var(--gold-light);
+  color: var(--accent-text);
 }
 
 .form-error::before {
@@ -1570,7 +1570,7 @@
 }
 
 .contact-form .btn.is-sent {
-  color: var(--text-primary);
+  color: var(--paper);
   background: var(--crimson);
 }
 

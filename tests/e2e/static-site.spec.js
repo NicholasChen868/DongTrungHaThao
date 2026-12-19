@@ -2221,3 +2221,130 @@ test('Mở hộp: giảm chuyển động → bản tĩnh: không .motion, cản
     expect(await page.locator('#hero .unbox-stage').evaluate((el) => getComputedStyle(el).position)).toBe('relative');
     await context.close();
 });
+
+// ===================================
+// 19/12/2026 — GIAO DIỆN SÁNG / TỐI: nút ở header mọi trang, nhớ lựa chọn, gắn trước lần vẽ đầu, chữ đủ tương phản
+// ===================================
+// Độ tương phản WCAG giữa hai màu đọc từ getComputedStyle. Màu pha (color-mix) trả về dạng "color(srgb 0.9 …)", nên đổi
+// mọi màu sang 0–255 bằng cách tô một điểm ảnh trên canvas rồi đọc lại.
+const contrastFn = () => {
+    window.__rgb = (c) => {
+        const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1;
+        const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillStyle = c; x.fillRect(0, 0, 1, 1);
+        return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    };
+    window.__contrast = (fg, bg) => {
+        const L = (c) => { const [r, g, b] = window.__rgb(c).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const a = L(fg); const b = L(bg);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+};
+
+test('Sáng / Tối: nút có ở header cả 7 trang (vùng bấm ≥ 44px, role switch), script gắn giao diện đứng trước CSS; mặc định giao diện Tối', async ({ page }) => {
+    for (const path of PAGES) {
+        const html = await (await page.request.get(path)).text();
+        const head = html.slice(0, html.indexOf('</head>'));
+        expect(head.indexOf('/giao-dien.js'), `${path}: có script giao diện`).toBeGreaterThan(-1);
+        expect(head.indexOf('/giao-dien.js'), `${path}: script đứng trước CSS`).toBeLessThan(head.search(/<link[^>]+stylesheet/));
+        await page.goto(path);
+        const t = page.locator('#siteHeader #themeToggle');
+        await expect(t, path).toHaveCount(1);
+        await expect(t).toHaveAttribute('role', 'switch');
+        await expect(t).toHaveAttribute('aria-checked', 'false');
+        await expect(t).toHaveAttribute('aria-label', 'Giao diện sáng');
+        const box = await t.boundingBox();
+        expect(box.height, path).toBeGreaterThanOrEqual(44);
+        expect(box.width, path).toBeGreaterThanOrEqual(44);
+        expect(await page.evaluate(() => document.documentElement.dataset.theme || 'dark'), path).toBe('dark');
+    }
+});
+
+test('Sáng / Tối: bấm (hoặc phím cách) là đổi cả trang, nhớ sang trang khác và lần mở sau; màu thanh trình duyệt theo nền', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const t = page.locator('#themeToggle');
+    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const dark = await bg();
+    await t.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(t).toHaveAttribute('aria-checked', 'true');
+    await expect.poll(bg).not.toBe(dark);
+    expect(await page.evaluate(() => localStorage.getItem('giao-dien'))).toBe('sang');
+    expect(await page.locator('meta[name="theme-color"]').getAttribute('content')).toMatch(/#F5EFE6/i);
+    // Sang trang khác và tải lại: vẫn Sáng ngay từ khung đầu (data-theme có trước khi CSS áp dụng)
+    await page.goto('/tuyen-dai-ly.html');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('#themeToggle')).toHaveAttribute('aria-checked', 'true');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    // Phím cách trên nút: về Tối
+    await page.locator('#themeToggle').focus();
+    await page.keyboard.press('Space');
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light');
+    expect(await page.evaluate(() => localStorage.getItem('giao-dien'))).toBe('toi');
+});
+
+test('Sáng: lần mở đầu không chớp nền tối (giao diện gắn trước lần vẽ đầu tiên)', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('giao-dien', 'sang'); } catch (e) { /* */ } });
+    const page = await ctx.newPage();
+    await page.route(/fonts\.(googleapis|gstatic)\.com|\/_vercel\//, (route) => route.fulfill({ status: 200, body: '' }));
+    // Ghi màu nền ở thời điểm sớm nhất có thể: ngay khi <body> xuất hiện
+    await page.addInitScript(() => {
+        new MutationObserver((_, obs) => {
+            if (document.body) { window.__firstTheme = document.documentElement.dataset.theme; obs.disconnect(); }
+        }).observe(document, { childList: true, subtree: true }); // lúc init script chạy chưa có <html>: theo dõi cả document
+    });
+    await page.goto('/');
+    expect(await page.evaluate(() => window.__firstTheme)).toBe('light');
+    // data-theme có trước cả <body> → khi CSS áp dụng lần đầu đã là giao diện Sáng (không có khung nền tối nào)
+    await ctx.close();
+});
+
+test('Sáng: chữ chính, chữ phụ, chữ mờ, chữ vàng, "Duy Đức", nút đều đủ tương phản trên nền ngà (≥ 4,5 : 1; chữ lớn ≥ 3 : 1)', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('giao-dien', 'sang'); } catch (e) { /* */ } });
+    const page = await ctx.newPage();
+    await page.route(/fonts\.(googleapis|gstatic)\.com|\/_vercel\//, (route) => route.fulfill({ status: 200, body: '' }));
+    await page.addInitScript(contrastFn);
+    for (const path of ['/', '/tuyen-dai-ly.html', '/cau-chuyen.html']) {
+        await page.goto(path);
+        await page.waitForLoadState('networkidle');
+        const r = await page.evaluate(() => {
+            const bg = getComputedStyle(document.body).backgroundColor;
+            const probe = (v) => { const d = document.createElement('span'); d.style.color = `var(${v})`; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+            const out = {};
+            for (const v of ['--text-primary', '--text-secondary', '--text-muted', '--accent-text', '--accent-strong']) out[v] = window.__contrast(probe(v), bg);
+            out.brand = window.__contrast(getComputedStyle(document.querySelector('.nav-logo .brand-accent')).color, bg);
+            const btn = document.querySelector('main .btn-primary');
+            out.btn = btn ? window.__contrast(getComputedStyle(btn).color, getComputedStyle(btn).backgroundImage.match(/rgba?\([^)]+\)/g)?.pop() || getComputedStyle(btn).backgroundColor) : 99;
+            return out;
+        });
+        for (const [k, v] of Object.entries(r)) expect(v, `${path} ${k}: ${v.toFixed(2)}`).toBeGreaterThanOrEqual(k === 'brand' ? 3 : 4.5);
+    }
+    await ctx.close();
+});
+
+test('Sáng: các mục màu không còn mảng tối — cảnh đỏ thẫm thành ngà ửng đỏ, cảnh vàng giữ vàng với chữ tối; Tối không đổi', async ({ browser }) => {
+    for (const theme of ['dark', 'light']) {
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+        if (theme === 'light') await ctx.addInitScript(() => { try { localStorage.setItem('giao-dien', 'sang'); } catch (e) { /* */ } });
+        const page = await ctx.newPage();
+        await page.route(/fonts\.(googleapis|gstatic)\.com|\/_vercel\//, (route) => route.fulfill({ status: 200, body: '' }));
+        await page.addInitScript(contrastFn);
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        const r = await page.evaluate(() => {
+            const lum = (c) => { const [r, g, b] = window.__rgb(c); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
+            const contact = getComputedStyle(document.getElementById('partnership')).backgroundColor;
+            const use = getComputedStyle(document.getElementById('use')).backgroundColor;
+            const label = document.querySelector('#partnershipForm label');
+            return { contact: lum(contact), use: lum(use), useText: window.__contrast(getComputedStyle(document.getElementById('useTitle')).color, use), label: window.__contrast(getComputedStyle(label).color, contact) };
+        });
+        if (theme === 'light') expect(r.contact, 'mục Liên hệ sáng').toBeGreaterThan(0.75);
+        else expect(r.contact, 'mục Liên hệ đỏ thẫm').toBeLessThan(0.2);
+        expect(r.useText, `${theme}: chữ trên nền vàng`).toBeGreaterThanOrEqual(4.5);
+        expect(r.label, `${theme}: nhãn form trên nền mục Liên hệ`).toBeGreaterThanOrEqual(4.5);
+        await ctx.close();
+    }
+});

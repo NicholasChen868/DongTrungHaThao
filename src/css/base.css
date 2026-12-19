@@ -100,7 +100,7 @@ img {
 }
 
 a {
-  color: var(--gold-light);
+  color: var(--accent-text);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
   transition: color var(--transition-fast);
@@ -196,7 +196,7 @@ main:focus {
 }
 
 .brand-accent {
-  color: var(--gold-primary);
+  color: var(--accent-strong);
   font-weight: inherit;
 }
 
@@ -246,8 +246,8 @@ main:focus {
 .btn-primary {
   color: var(--text-on-gold);
   background: linear-gradient(to bottom, var(--gold-light), var(--gold-primary));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 40%, transparent),
-    0 10px 20px -14px color-mix(in srgb, var(--bg-primary) 90%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 40%, transparent),
+    0 10px 20px -14px color-mix(in srgb, var(--ink) 90%, transparent);
 }
 
 /* Ánh vàng lướt qua nút chính khi rê chuột (một lần mỗi lần rê) */
@@ -262,7 +262,7 @@ main:focus {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--text-primary) 55%, transparent) 50%, transparent 70%);
+  background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--paper) 55%, transparent) 50%, transparent 70%);
   transform: translateX(-120%);
   pointer-events: none;
 }
@@ -275,8 +275,8 @@ main:focus {
 .btn-primary:hover {
   color: var(--text-on-gold);
   background: var(--gold-light);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 50%, transparent),
-    0 16px 28px -16px color-mix(in srgb, var(--bg-primary) 95%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 50%, transparent),
+    0 16px 28px -16px color-mix(in srgb, var(--ink) 95%, transparent);
   transform: translateY(-2px);
 }
 

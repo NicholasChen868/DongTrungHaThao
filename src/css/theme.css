@@ -1,0 +1,272 @@
+/* ===================================
+   GIAO DIỆN SÁNG / TỐI (19/12/2026)
+   1. Nút đổi giao diện ở header (mọi trang).
+   2. Những chỗ giao diện Sáng khác giao diện Tối theo từng mục (màu chung đã đổi trong tokens.css [data-theme="light"]).
+   Giao diện Tối là mặc định và không bị file này đụng tới (mọi quy tắc ở mục 2 đều nằm dưới [data-theme="light"]).
+   =================================== */
+
+/* ---------- 1. Nút Sáng / Tối ----------
+   Theo mẫu reel anh Kha gửi: núm vuông bo góc trượt trong rãnh, quầng sáng dưới núm, biểu tượng đổi hình khi bấm
+   (trăng khuyết ↔ mặt trời). Dịch sang nhận diện: biểu tượng và quầng màu vàng (mẫu gốc dùng tím – xanh).
+   Biểu tượng vẽ nét liền thay cho kiểu ghép chấm của mẫu gốc (khó nhìn ở cỡ nhỏ). Vùng bấm cao 44px. */
+.theme-toggle {
+  --tw: 3.5rem;   /* rãnh rộng 56px */
+  --th: 2rem;     /* cao 32px */
+  --tp: 3px;      /* khe giữa núm và rãnh */
+  --tk: calc(var(--th) - 2 * var(--tp)); /* núm 26px */
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  color: var(--accent-text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theme-toggle-track {
+  position: relative;
+  display: block;
+  width: var(--tw);
+  height: var(--th);
+  background: color-mix(in srgb, var(--ink) 82%, var(--crimson));
+  border-radius: 10px;
+  box-shadow:
+    inset 0 2px 6px color-mix(in srgb, var(--ink) 80%, transparent),
+    inset 0 0 0 1px var(--border);
+  transition: background-color 0.45s var(--ease-out), box-shadow 0.45s var(--ease-out);
+}
+
+.theme-toggle-knob {
+  position: absolute;
+  top: var(--tp);
+  left: var(--tp);
+  display: grid;
+  place-items: center;
+  width: var(--tk);
+  height: var(--tk);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 16%, var(--ink)), color-mix(in srgb, var(--paper) 7%, var(--ink)));
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--paper) 18%, transparent),
+    0 0 0 1px var(--border-strong),
+    0 7px 14px -5px color-mix(in srgb, var(--gold-primary) 75%, transparent); /* quầng vàng dưới núm */
+  transition:
+    transform 0.6s var(--ease-expo),
+    background-color 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out);
+}
+
+.theme-icon {
+  width: 17px;
+  height: 17px;
+  overflow: visible;
+}
+
+/* Hai hình vẽ nét liền, nhìn là hiểu (anh Kha thấy biểu tượng bằng chấm khó nhìn, 19/12/2026):
+   trăng lưỡi liềm đặc (giao diện Tối) và mặt trời có 8 tia (giao diện Sáng). Đổi giao diện thì hình cũ xoay nhỏ lại và
+   mờ đi, hình mới xoay vào cùng lúc núm trượt. */
+.theme-icon-moon,
+.theme-icon-sun {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition: transform 0.6s var(--ease-expo), opacity 0.35s var(--ease-out);
+}
+
+.theme-icon-moon {
+  fill: currentColor;
+}
+
+.theme-icon-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+
+.theme-icon-sun circle {
+  fill: currentColor;
+}
+
+.theme-icon-sun path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.theme-toggle:hover .theme-toggle-knob {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--paper) 22%, transparent),
+    0 0 0 1px var(--border-gold),
+    0 8px 18px -4px color-mix(in srgb, var(--gold-primary) 90%, transparent);
+}
+
+.theme-toggle:focus-visible {
+  outline: none;
+}
+
+.theme-toggle:focus-visible .theme-toggle-track {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Giao diện Sáng: rãnh ngà, núm trượt sang phải, chấm thành mặt trời, quầng vàng ấm tỏa quanh núm */
+[data-theme="light"] .theme-toggle-track {
+  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  box-shadow:
+    inset 0 2px 5px color-mix(in srgb, var(--ink) 14%, transparent),
+    inset 0 0 0 1px var(--border);
+}
+
+[data-theme="light"] .theme-toggle-knob {
+  background: linear-gradient(to bottom, var(--paper), color-mix(in srgb, var(--paper) 90%, var(--gold-primary)));
+  box-shadow:
+    inset 0 1px 0 var(--paper),
+    0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent),
+    0 4px 10px -3px color-mix(in srgb, var(--ink) 30%, transparent),
+    0 0 16px -2px color-mix(in srgb, var(--gold-primary) 65%, transparent);
+  transform: translateX(calc(var(--tw) - var(--th)));
+}
+
+[data-theme="light"] .theme-icon-moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.4);
+}
+
+[data-theme="light"] .theme-icon-sun {
+  opacity: 1;
+  transform: none;
+}
+
+/* Vị trí trong header: điện thoại đứng trước nút ☰; máy tính đứng sau số điện thoại ở góc phải */
+.nav .theme-toggle {
+  order: 2;
+  margin-left: auto;
+  margin-right: calc(var(--space-2) - var(--space-5)); /* sát nút ☰ hơn khe chung của header */
+}
+
+.nav .nav-toggle {
+  order: 3;
+}
+
+@media (min-width: 960px) {
+  .nav .nav-phone {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .nav .theme-toggle {
+    order: 3;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* Đổi giao diện: cả trang mờ dần sang màu mới (site.js dùng View Transition); riêng nút giữ nguyên để thấy núm trượt */
+.theme-toggle {
+  view-transition-name: theme-toggle;
+}
+
+::view-transition-old(theme-toggle) {
+  display: none;
+}
+
+::view-transition-new(theme-toggle) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle-track,
+  .theme-toggle-knob,
+  .theme-icon-moon,
+  .theme-icon-sun {
+    transition: none;
+  }
+}
+
+/* ---------- 2. Giao diện Sáng theo từng mục ---------- */
+
+/* Cảnh đỏ thẫm → ngà ửng đỏ (chữ tối đọc rõ, form nổi trên nền), mép tan về nền ngà */
+[data-theme="light"] .scene-crimson {
+  background-color: color-mix(in srgb, var(--crimson) 9%, var(--paper));
+}
+
+[data-theme="light"] .section.scene-crimson {
+  background-image:
+    linear-gradient(to bottom, var(--bg-primary), transparent var(--seam), transparent calc(100% - var(--seam)), var(--bg-primary)),
+    radial-gradient(60% 50% at 50% 45%, color-mix(in srgb, var(--gold-primary) 10%, transparent), transparent 70%);
+}
+
+/* Cảnh vàng (Cách dùng): vàng tan thẳng về nền ngà (không qua đỏ thẫm tối), giữ ánh lụa */
+[data-theme="light"] .section.scene-gold {
+  background-image:
+    linear-gradient(to bottom,
+      var(--bg-primary) 0,
+      color-mix(in srgb, var(--bg-primary) 55%, transparent) calc(var(--seam) * 0.45),
+      transparent var(--seam),
+      transparent calc(100% - var(--seam)),
+      color-mix(in srgb, var(--bg-primary) 55%, transparent) calc(100% - var(--seam) * 0.45),
+      var(--bg-primary) 100%),
+    radial-gradient(60% 55% at 68% 48%, color-mix(in srgb, var(--gold-light) 55%, transparent), transparent 72%),
+    linear-gradient(100deg, color-mix(in srgb, var(--crimson) 10%, transparent), transparent 38%, transparent 72%, color-mix(in srgb, var(--crimson) 8%, transparent));
+}
+
+/* Vòng đời: cảnh chẵn ửng đỏ nhẹ thay cho mảng đỏ thẫm (chữ vẫn tối), quầng sáng vàng dịu hơn */
+[data-theme="light"] .life-wash {
+  background: radial-gradient(70% 60% at 50% 42%, color-mix(in srgb, var(--crimson) 10%, var(--paper)), color-mix(in srgb, var(--crimson) 16%, var(--paper)));
+}
+
+/* Quầng sáng sau ảnh (sân khấu, banner trang con, cảnh Mở hộp): vàng ấm nhiều hơn đỏ, không thành vệt hồng trên nền ngà */
+[data-theme="light"] .stage.hero-stage::before {
+  background:
+    radial-gradient(38% 44% at 50% 52%, color-mix(in srgb, var(--gold-primary) 26%, transparent), transparent 70%),
+    radial-gradient(56% 60% at 50% 58%, color-mix(in srgb, var(--crimson) 12%, transparent), transparent 72%);
+}
+
+[data-theme="light"] .hero-bg {
+  background:
+    radial-gradient(70% 55% at 12% 0%, color-mix(in srgb, var(--gold-primary) 10%, transparent), transparent 62%),
+    radial-gradient(42% 58% at 74% 58%, color-mix(in srgb, var(--crimson) 8%, transparent), transparent 72%);
+}
+
+[data-theme="light"] .hero-pattern {
+  stroke: color-mix(in srgb, var(--gold-primary) 14%, transparent);
+}
+
+[data-theme="light"] .unbox-glow {
+  background:
+    radial-gradient(34% 40% at 50% 54%, color-mix(in srgb, var(--gold-primary) 28%, transparent), transparent 70%),
+    radial-gradient(56% 58% at 50% 58%, color-mix(in srgb, var(--crimson) 12%, transparent), transparent 72%);
+}
+
+[data-theme="light"] .unbox-bg {
+  background: radial-gradient(70% 55% at 12% 0%, color-mix(in srgb, var(--gold-primary) 8%, transparent), transparent 62%);
+}
+
+/* Bụi vàng: trên nền ngà dùng vàng đậm hơn cho thấy được */
+[data-theme="light"] .dust-dot {
+  fill: var(--gold-primary);
+}
+
+/* Dấu niêm "Hơn 15 năm": đĩa ngà viền vàng kép (thay đĩa tối) */
+[data-theme="light"] .hero-seal {
+  background: color-mix(in srgb, color-mix(in srgb, var(--paper) 88%, var(--crimson)) 86%, transparent);
+  box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+/* Thanh tiến trình vòng đời: nút rỗng và rãnh theo nền ngà */
+[data-theme="light"] .life-bar-track {
+  stroke: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+/* Thẻ, form, khung liên hệ: viền mảnh + bóng rất nhẹ thay cho ánh sáng mép trên (trên nền sáng không thấy) */
+[data-theme="light"] .card,
+[data-theme="light"] .contact-form,
+[data-theme="light"] .contact-line,
+[data-theme="light"] .leaflet {
+  box-shadow: 0 10px 28px -18px color-mix(in srgb, var(--ink) 35%, transparent);
+}

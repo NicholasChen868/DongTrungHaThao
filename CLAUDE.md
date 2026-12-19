@@ -99,6 +99,14 @@ Bảng màu lấy từ **packaging sản phẩm thật**:
 
 **Quy tắc**: KHÔNG dùng màu mới ngoài palette. Nếu cần, đề xuất trước.
 
+**Giao diện Sáng / Tối** (19/12/2026, anh Kha yêu cầu): nút đổi ở header mọi trang, mặc định **Tối**; lựa chọn nhớ trên máy
+người xem (localStorage, khóa `giao-dien`). Giao diện Sáng chỉ dùng 5 màu trên và màu pha từ chúng (`color-mix`): nền ngà
+`--text-primary` cũ thành nền, chữ tối `--bg-primary` cũ thành chữ. Khi viết CSS mới: màu chữ vàng dùng `--accent-text` /
+`--accent-strong` (không dùng thẳng `--gold-light` / `--gold-primary` làm màu chữ); chỗ phải **luôn tối** (chữ trên nền vàng,
+bóng đổ) dùng `--ink`, chỗ phải **luôn sáng** (chữ trên nền đỏ thẫm) dùng `--paper`. Khác biệt theo từng mục nằm ở
+`src/css/theme.css`. Lưu ý: ở giao diện Sáng "Duy Đức" dùng vàng đậm hơn `--gold-primary` (vàng gốc trên nền ngà chỉ ~2,3 : 1,
+không đọc được) — anh Kha xem lại nếu muốn giữ đúng vàng gốc.
+
 ## 📸 QUY TẮC HÌNH ẢNH — QUAN TRỌNG
 
 ### Ảnh thật vs Ảnh mẫu
@@ -172,8 +180,10 @@ DongTrungHaThao/
 │   ├── utils/              ← sanitize
 │   ├── style.css           ← Nạp toàn bộ CSS — mọi trang link file này
 │   └── css/                ← tokens.css (màu, font, khoảng cách — nguồn duy nhất), base.css,
-│                             layout.css (header / footer / nút nổi), home.css, unbox.css (cảnh Mở hộp), pages.css
-├── public/                 ← Ảnh, manifest, sitemap, robots, sw.js (tự gỡ cache cũ), chuyen-dong.js (gắn lớp .motion trước lần vẽ đầu)
+│                             layout.css (header / footer / nút nổi), home.css, unbox.css (cảnh Mở hộp), pages.css,
+│                             theme.css (nút Sáng / Tối + giao diện Sáng theo từng mục)
+├── public/                 ← Ảnh, manifest, sitemap, robots, sw.js (tự gỡ cache cũ), chuyen-dong.js (gắn lớp .motion trước lần vẽ đầu),
+│                             giao-dien.js (mọi trang: gắn data-theme="light" trước lần vẽ đầu nếu người xem đã chọn Sáng)
 └── tests/                  ← Vitest (unit) + Playwright (e2e/static-site.spec.js)
 ```
 

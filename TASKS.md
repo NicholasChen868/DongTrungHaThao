@@ -116,6 +116,18 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 
 ---
 
+## Giao diện Sáng / Tối — 19/12/2026 (xong, anh Kha duyệt và cho push)
+
+Anh Kha gửi reel "Switch Button Animation" (Code XR): nút gạt sáng / tối có núm vuông, biểu tượng ghép bằng chấm.
+
+- [x] Nút Sáng / Tối ở header cả 7 trang theo mẫu reel, dịch sang màu vàng của thương hiệu; biểu tượng trăng lưỡi liềm ↔ mặt trời
+      vẽ nét liền (bản đầu ghép bằng chấm, anh Kha thấy khó nhìn nên đổi).
+- [x] Giao diện Sáng cho mọi trang, chỉ dùng 5 màu gốc + màu pha; mặc định vẫn Tối; nhớ lựa chọn, không chớp khi mở trang.
+- [x] Chính sách bảo mật thêm một dòng: web lưu lựa chọn Sáng / Tối trên trình duyệt (không thông tin cá nhân, không gửi đi).
+- [x] Sửa lỗi đi kèm: thanh tiến trình vòng đời ở cảnh Cách dùng (nền vàng) không đổi sang nét tối sau khi trang chủ đổi thứ tự.
+- [x] 5 test mới (nút trên 7 trang, bấm + nhớ, không chớp, tương phản chữ, các mục màu); 97 e2e + 35 unit đạt.
+- [ ] Anh Kha xem: "Duy Đức" ở giao diện Sáng dùng vàng đậm hơn vàng gốc cho đọc rõ (vàng gốc trên nền ngà chỉ ~2,3 : 1).
+
 ## Trang chủ "Mở hộp" — 19/12/2026 (anh Kha duyệt, đã thay trang chủ)
 
 Anh Kha duyệt hướng mới: trang chủ là một lần mở hộp, nói với người mua trước, đại lý sau. Em dựng bản thử thành một

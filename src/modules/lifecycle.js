@@ -166,6 +166,8 @@ export function initLifecycle() {
             const on = lifeTop - header <= y + 1 && docTop(use) + use.offsetHeight >= mid && !sheetInView;
             bar.classList.toggle('is-on', on);
             bar.dataset.scene = String(scene);
+            // Cảnh Cách dùng nền vàng: thanh đổi sang nét tối (CSS .life-bar[data-gold="1"])
+            bar.dataset.gold = scene > 4 && tail[scene - 5] === use ? '1' : '0';
             bar.dataset.progress = f.toFixed(3);
             if (barPath) barPath.style.strokeDashoffset = String(barLen * (1 - f));
             nodes.forEach((n, k) => {

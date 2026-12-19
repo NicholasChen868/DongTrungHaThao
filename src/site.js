@@ -1,7 +1,7 @@
 // ===================================
 // SITE.JS — dùng chung cho MỌI trang
-// Menu mobile, nút về trang chủ ở trang con, viền header khi cuộn, hiện dần khi cuộn, thanh tiến độ đọc.
-// Không gọi mạng, không lưu dữ liệu. JS lỗi thì trang vẫn đọc được bình thường.
+// Menu mobile, nút về trang chủ ở trang con, viền header khi cuộn, hiện dần khi cuộn, thanh tiến độ đọc, nút Sáng / Tối.
+// Không gọi mạng. Chỉ lưu một thứ trên máy người xem: lựa chọn giao diện Sáng / Tối. JS lỗi thì trang vẫn đọc được bình thường.
 // ===================================
 
 function initNav() {
@@ -323,7 +323,43 @@ function initToTop() {
     });
 }
 
-for (const init of [initNav, initBackHome, initHeader, initShowReveal, () => observeReveal(), initReadingProgress, initFabAutoHide, initStageMotion, initPointerTilt, initToTop]) {
+// ===================================
+// NÚT SÁNG / TỐI — đổi data-theme trên <html>, nhớ lựa chọn (public/giao-dien.js đọc lại ở lần mở sau, trước lần vẽ đầu)
+// ===================================
+const THEME_KEY = 'giao-dien';
+function initThemeToggle() {
+    const btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const sync = () => {
+        const light = root.dataset.theme === 'light';
+        btn.setAttribute('aria-checked', String(light));
+        // Màu thanh trình duyệt trên điện thoại theo nền trang (đọc từ token, không viết mã màu ở đây)
+        const bg = getComputedStyle(root).getPropertyValue('--bg-primary').trim();
+        if (meta && bg) meta.setAttribute('content', bg);
+    };
+    const apply = (light) => {
+        if (light) root.dataset.theme = 'light';
+        else delete root.dataset.theme;
+        try {
+            window.localStorage.setItem(THEME_KEY, light ? 'sang' : 'toi');
+        } catch (err) {
+            // Trình duyệt chặn lưu (chế độ riêng tư): vẫn đổi trong lần xem này
+        }
+        sync();
+    };
+    btn.addEventListener('click', () => {
+        const light = root.dataset.theme !== 'light';
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        // Cả trang mờ dần sang màu mới (trình duyệt hỗ trợ); nút giữ nguyên để thấy núm trượt (theme.css)
+        if (document.startViewTransition && !reduce) document.startViewTransition(() => apply(light));
+        else apply(light);
+    });
+    sync();
+}
+
+for (const init of [initThemeToggle, initNav, initBackHome, initHeader, initShowReveal, () => observeReveal(), initReadingProgress, initFabAutoHide, initStageMotion, initPointerTilt, initToTop]) {
     try {
         init();
     } catch (err) {
