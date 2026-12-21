@@ -86,7 +86,8 @@ Trang chủ mở đầu bằng **một lần mở hộp**, nói với người m
 - **Thứ tự trang chủ:** Mở hộp → tờ Chi tiết → Vòng đời 4 bước (đếm "01 / 04"; thanh tiến trình 5 nút = 4 bước + Cách dùng) → Cách dùng → Đại lý → Liên hệ. Việc còn lại: TASKS.md.
 
 ## Nút nổi Gọi / Zalo (cập nhật 19/12/2026)
-- Cụm hai nút tròn ở góc phải dưới, chỉ dưới 960px (máy tính có số điện thoại trên header). Gọi: nền vàng, biểu tượng điện thoại tối, viền mảnh để tách khỏi mục nền vàng.
+- Cụm hai nút tròn ở góc phải dưới, **mọi cỡ màn hình** (từ 21/12/2026 máy tính cũng có — anh Kha không thấy nút Zalo khi xem ở máy tính). Gọi: nền vàng, biểu tượng điện thoại tối, viền mảnh để tách khỏi mục nền vàng.
+- Tự ẩn (site.js): ở mục Liên hệ, chân trang, khối kêu gọi liên hệ, tờ Chi tiết đang mở, và khi một dòng chữ đi qua chỗ nút. Khối mở đầu có sẵn nút Gọi / Zalo (`data-hide-fab="narrow"`) chỉ ẩn nút nổi ở màn hẹp; trong cảnh Mở hộp chỉ ẩn ở màn đầu và màn chào giá, ba màn giữa nút vẫn hiện. Vạch ngắm đáy của cảnh chừa góc phải cho nút.
 - **Zalo: biểu tượng Zalo đúng màu thương hiệu** (anh Kha yêu cầu): nền xanh Zalo #0068FF, bong bóng trắng, chữ "Zalo" xanh — ngoại lệ duy nhất ngoài bảng màu, token `--zalo-blue` / `--zalo-white`, chỉ dùng ở nút này. Biểu tượng vẽ bằng SVG ngay trong trang (không tải file ngoài).
 
 ## Giao diện Sáng / Tối (19/12/2026)

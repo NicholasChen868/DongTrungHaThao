@@ -136,12 +136,13 @@ function initReadingProgress() {
     window.addEventListener('scroll', update, { passive: true });
 }
 
-// Màn hẹp (< 960px): ẩn cụm nút nổi khi
-//  (1) khách đang xem mục Liên hệ, chân trang hoặc vùng có data-hide-fab (khối mở đầu đã có nút gọi / Zalo /
-//      hợp tác, tờ Chi tiết sản phẩm đang mở), hoặc
+// Mọi cỡ màn hình (từ 19/12/2026 máy tính cũng có nút nổi): ẩn cụm nút Gọi / Zalo khi
+//  (1) khách đang xem mục Liên hệ, chân trang hoặc vùng có data-hide-fab (khối kêu gọi liên hệ đã có nút gọi / Zalo,
+//      tờ Chi tiết sản phẩm đang mở). Vùng data-hide-fab="narrow" (khối mở đầu: nút gọi / Zalo nằm ngay đó, màn hẹp
+//      dễ đè) chỉ ẩn nút dưới 960px — máy tính vẫn thấy nút Zalo ở góc ngay từ màn đầu; hoặc
 //  (2) một dòng chữ trong vùng có data-fab-avoid (chương Câu chuyện, thẻ trang Đại lý, cảnh Sử dụng) thật sự đi qua
 //      góc dưới-phải nơi đặt nút (so từng dòng chữ bằng Range.getClientRects với khung nút).
-// Ở chỗ trống (mở đầu trang, khoảng giữa các đoạn) nút hiện lại. Màn rộng: CSS ẩn hẳn nút nổi.
+// Ở chỗ trống (mở đầu trang, khoảng giữa các đoạn) nút hiện lại.
 const FAB_GAP = 8; // px — khoảng hở quanh nút khi so với chữ
 const REVEAL_LIFT = 18; // px — quãng trượt của hiệu ứng hiện chữ (base.css .reveal)
 const FAB_TEXT = 'p, li, h1, h2, h3, blockquote, figcaption, dt, dd, summary, a.btn, .sample-badge';
@@ -166,6 +167,8 @@ export function textHits(blocks, r, gap = FAB_GAP) {
         const lift = el.closest('.reveal') ? REVEAL_LIFT : 0;
         const b = el.getBoundingClientRect();
         if (b.bottom < r.top - gap || b.top - lift > r.bottom + gap || b.right < r.left - gap || b.left > r.right + gap) continue;
+        // Chữ đang ẩn (màn chưa tới của cảnh Mở hộp) không tính
+        if (getComputedStyle(el).visibility === 'hidden') continue;
         if (el.matches(FAB_BOX)) return true; // nút / nhãn: khung đã chạm
         // Chỉ so dòng CHỮ (từng nút chữ), bỏ qua icon / watermark SVG nằm trong khối
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -189,29 +192,39 @@ function initFabAutoHide() {
     const visible = new Set();
     let covered = false;
     let pending = false;
+    // Vùng đang che nút: bỏ vùng chỉ áp dụng cho màn hẹp khi đang ở màn rộng. Cảnh Mở hộp (có data-beat): chỉ ẩn ở
+    // màn đầu và màn chào giá — hai màn có sẵn nút Gọi / Zalo; ba màn giữa (Hộp, Lọ, Viên nang) nút nổi vẫn hiện
+    const BEATS_WITH_CTA = ['0', '4'];
+    const hiding = () => [...visible].filter((t) => {
+        if (t.dataset.hideFab !== 'narrow') return true;
+        if (narrow && !narrow.matches) return false;
+        const beat = t.dataset.beat;
+        if (beat === undefined || BEATS_WITH_CTA.includes(beat)) return true;
+        // Khoảng chuyển giữa hai màn ("-1"): sát màn đầu hoặc màn chào giá thì vẫn ẩn, để nút không lóe lên rồi tắt
+        const p = Number(t.dataset.progress) || 0;
+        return beat === '-1' && (p < 0.2 || p > 0.8);
+    });
 
     const apply = () => {
-        fab.classList.toggle('is-hidden', visible.size > 0 || covered);
+        const zones = hiding();
+        fab.classList.toggle('is-hidden', zones.length > 0 || covered);
         // Lý do ẩn: "footer" = khách đã tới chân trang (nút lên đầu trang hiện vào chỗ trống, chân trang thoáng);
         // "zone" = mục Liên hệ / vùng data-hide-fab (form, tờ Chi tiết: không hiện gì để khỏi lấn chữ, ô nhập);
         // "text" = chữ đi qua chỗ nút
-        const atFooter = [...visible].some((t) => t.matches('.site-footer'));
-        fab.dataset.hiddenBy = atFooter ? 'footer' : visible.size > 0 ? 'zone' : covered ? 'text' : '';
+        const atFooter = zones.some((t) => t.matches('.site-footer'));
+        fab.dataset.hiddenBy = atFooter ? 'footer' : zones.length > 0 ? 'zone' : covered ? 'text' : '';
     };
     const check = () => {
         pending = false;
-        covered = blocks.length > 0 && (!narrow || narrow.matches) && textHits(blocks, fabRect(fab));
+        covered = blocks.length > 0 && textHits(blocks, fabRect(fab));
         apply();
     };
+    // Gom các lần cuộn liên tiếp thành một lần tính mỗi 40ms (hẹn giờ, không dùng requestAnimationFrame: trang không có
+    // vòng lặp khung hình nào khi máy bật "giảm chuyển động")
     const schedule = () => {
         if (pending) return;
-        // Màn rộng: nút nổi đã ẩn bằng CSS → không tính gì, không xin khung hình
-        if (narrow && !narrow.matches) {
-            if (covered) { covered = false; apply(); }
-            return;
-        }
         pending = true;
-        requestAnimationFrame(check);
+        setTimeout(check, 40);
     };
 
     // Kiểm ngay lúc tải để nút không lóe lên rồi mới ẩn
@@ -220,8 +233,11 @@ function initFabAutoHide() {
         const r = t.getBoundingClientRect();
         if (r.top < vh && r.bottom > 0) visible.add(t);
     });
-    covered = blocks.length > 0 && (!narrow || narrow.matches) && textHits(blocks, fabRect(fab));
+    covered = blocks.length > 0 && textHits(blocks, fabRect(fab));
     apply();
+    narrow?.addEventListener?.('change', apply);
+    // Cảnh Mở hộp đổi màn: tính lại ngay, và tính lại lần nữa khi chữ của màn cũ đã ẩn hẳn (ẩn trễ 0,32 giây, unbox.css)
+    targets.forEach((t) => t.addEventListener('unbox-beat', () => { apply(); schedule(); setTimeout(schedule, 450); }));
 
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {

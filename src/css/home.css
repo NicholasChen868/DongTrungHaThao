@@ -140,7 +140,7 @@
   .hud-bar {
     position: absolute;
     left: var(--space-7);
-    right: var(--space-7);
+    right: calc(var(--space-7) + 3.5rem); /* chừa góc phải dưới cho nút nổi Gọi / Zalo (máy tính cũng có từ 21/12/2026) */
     bottom: var(--space-2);
     display: flex;
     align-items: center;

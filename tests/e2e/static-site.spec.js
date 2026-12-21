@@ -182,15 +182,20 @@ test('nút nổi: tối đa một cụm Gọi + Zalo, đúng số trong config.j
     }
 });
 
-test('màn 1280: không hiện nút nổi (header dính trên cùng đã có nút "Liên hệ hợp tác")', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    for (const path of ['/', '/tuyen-dai-ly.html']) {
-        await page.goto(path);
-        await expect(page.locator('.fab'), path).toBeHidden();
-        await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight / 2, behavior: 'instant' }));
-        await expect(page.locator('.fab'), `${path} giữa trang`).toBeHidden();
+test('màn 1024 / 1280: nút nổi Gọi / Zalo vẫn hiện (anh Kha 21/12/2026), hiện ngay từ màn đầu trang chủ; ẩn ở mục Liên hệ và chân trang', async ({ page }) => {
+    for (const [w, h] of [[1024, 768], [1280, 800]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        await expect(page.locator('.fab'), `${w}: màn đầu`).toBeVisible();
+        await expect(page.locator('#cwZalo .zalo-icon')).toBeVisible();
+        await page.locator('#partnership').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await expect(page.locator('.fab'), `${w}: mục Liên hệ`).toBeHidden();
+        await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+        await expect(page.locator('.fab'), `${w}: chân trang`).toBeHidden();
     }
-    // Điều kiện để bỏ nút nổi: header dính trên cùng ở MỌI trang, nút "Liên hệ hợp tác" luôn thấy
+    // Header dính trên cùng ở MỌI trang, nút "Liên hệ hợp tác" luôn thấy
+    await page.setViewportSize({ width: 1280, height: 800 });
     for (const path of PAGES) {
         await page.goto(path);
         await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
@@ -1038,7 +1043,8 @@ test('AC-7 trang đại lý: hero 1 h1 + ≤ 1 câu ≤ 12 từ + Gọi (vàng) 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/tuyen-dai-ly.html');
     const hero = page.locator('main > section').first();
-    await expect(hero).toHaveAttribute('data-hide-fab', '');
+    // Banner có sẵn nút Gọi / Zalo: nút nổi chỉ ẩn ở màn hẹp (dễ đè), máy tính vẫn hiện (21/12/2026)
+    await expect(hero).toHaveAttribute('data-hide-fab', 'narrow');
     await expect(page.locator('h1')).toHaveCount(1);
     const sentences = await hero.locator('p:not(.page-kicker)').allInnerTexts();
     expect(sentences.length).toBeLessThanOrEqual(1);
@@ -2423,4 +2429,35 @@ test('19/12 polish cảnh Mở hộp: cỡ trung — nhãn trên tiêu đề, ha
     await scrollUnbox(page, 1);
     const tops = await page.locator('.unbox-beat--offer .btn-row .btn').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
     expect(new Set(tops).size, `1280: hai nút một hàng ${tops}`).toBe(1);
+});
+
+// ===================================
+// 21/12/2026 — đuôi chữ tiêu đề không bị cắt; nút nổi ở ba màn giữa cảnh Mở hộp (màn hẹp); máy tính không che chữ
+// ===================================
+test('tiêu đề h2 hiện xong không còn mask / clip-path (đuôi chữ "g" trong "Ngày hai viên" không bị cắt)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    for (const id of ['useTitle', 'dealerTitle']) {
+        await page.locator('#' + id).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await expect(page.locator('#' + id)).toHaveClass(/is-visible/);
+        await page.waitForTimeout(1500); // hiệu ứng mở màn 1,2 giây chạy xong
+        const st = await page.locator('#' + id).evaluate((el) => { const cs = getComputedStyle(el); return { mask: cs.maskImage || cs.webkitMaskImage || 'none', clip: cs.clipPath }; });
+        expect(st.mask, id).toBe('none');
+        expect(st.clip, id).toBe('none');
+    }
+});
+
+test('màn 390: cảnh Mở hộp — nút nổi ẩn ở màn đầu và màn chào giá (đã có nút Gọi / Zalo), hiện ở màn Hộp, Lọ, Viên nang', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const fab = page.locator('.fab');
+    await expect(fab).toBeHidden();
+    for (const p of [0.3, 0.56, 0.8]) {
+        await scrollUnbox(page, p);
+        await expect(fab, `p=${p}`).toBeVisible();
+    }
+    await scrollUnbox(page, 1);
+    await expect(fab, 'màn chào giá').toBeHidden();
 });

@@ -73,7 +73,7 @@ const createPage = (title, content) => `<!doctype html>
   </header>
 
   <main id="main" tabindex="-1" class="legal">
-    <article class="container container-narrow legal-article">
+    <article class="container container-narrow legal-article" data-fab-avoid>
         <h1>${title}</h1>
         <p class="policy-date">Ngày có hiệu lực: 28/02/2026 · Cập nhật gần nhất: 28/02/2026</p>
 ${content}

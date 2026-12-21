@@ -116,6 +116,16 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 
 ---
 
+## Polish 10đ — 21/12/2026 (anh Kha yêu cầu, duyệt và cho push)
+
+- [x] Tiêu đề h2 bị cắt đuôi chữ ("g" trong "Ngày hai viên", anh Kha thấy): hiệu ứng hiện tiêu đề dùng mask, mask cắt mọi
+      nét chữ vượt khỏi dòng. Đổi sang clip-path có lề âm, hiện xong không còn che gì; áp dụng cho mọi tiêu đề h2 cả web.
+- [x] Nút nổi Gọi / Zalo hiện cả trên máy tính (anh Kha: "chẳng thấy nút zalo đâu cả" — trước đây tắt hẳn từ 960px).
+      Quét từng nấc cuộn trên 4 trang × 4 cỡ: nút không chạm chữ, nút bấm, ô nhập nào. Trên màn hẹp nút hiện ở ba màn giữa
+      của cảnh Mở hộp. Trang pháp lý: nút tự ẩn khi chữ đi qua (trước đây ở cỡ 600–960px nút đè lên chữ).
+- [x] Nhãn nhỏ dài ("Gọi lại trong 24 giờ làm việc") ở cột hẹp xuống dòng cân hai dòng, gạch vàng ngang dòng đầu.
+- [x] 3 test mới (đuôi chữ tiêu đề, nút nổi trên máy tính, nút nổi ở ba màn giữa); 101 e2e + 35 unit đạt.
+
 ## Polish 9,5đ toàn web — 19/12/2026 (anh Kha yêu cầu, duyệt và cho push)
 
 Soi ở đúng cỡ khung Browser của anh (813 × 1122) + 9 cỡ khác, cả hai giao diện, quay phim lúc cuộn.

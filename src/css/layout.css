@@ -718,13 +718,8 @@
   }
 }
 
-/* Màn rộng: header dính trên cùng đã có nút "Liên hệ hợp tác" → không cần nút nổi
-   (và nút nổi sẽ đè lên mép phải nội dung). */
-@media (min-width: 960px) {
-  .fab {
-    display: none;
-  }
-}
+/* Màn rộng: nút nổi Gọi / Zalo vẫn hiện (anh Kha 19/12/2026: "chẳng thấy nút zalo đâu cả" khi xem ở máy tính).
+   Trước đây ẩn hẳn từ 960px vì header đã có số điện thoại; site.js vẫn tự ẩn nút khi chữ đi qua hoặc ở mục Liên hệ. */
 
 /* Chừa chỗ cho nút nổi Gọi/Zalo ở chân trang trên mobile */
 @media (max-width: 767px) {
@@ -987,14 +982,16 @@
 .page-kicker,
 .hero-kicker {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-3);
+  text-wrap: balance; /* nhãn dài ở cột hẹp xuống dòng thành hai dòng cân, không để một chữ lẻ ở dòng dưới */
 }
 
 /* Gạch vàng mảnh đứng đầu nhãn (trang trí, ::before nên không đọc thành tiếng) */
 .page-kicker::before,
 .hero-kicker::before {
   content: "";
+  margin-top: calc(0.7em - 0.5px); /* gạch vàng ngang giữa DÒNG ĐẦU (dòng cao 1.4em) kể cả khi nhãn xuống hai dòng */
   flex: none;
   width: 1.75rem;
   height: 1px;
