@@ -257,9 +257,9 @@ test('màn 390: nút nổi không đè nút ở màn đầu, cuộn xuống gi�
 // TRANG CHỦ — cấu trúc vòng đời viên nang (CR-2)
 // ===================================
 // 19/12/2026: mở đầu là cảnh Mở hộp (#hero, kết bằng màn chào giá), ngay sau là tờ Chi tiết (#product), rồi vòng đời
-const HOME_SECTIONS = ['hero', 'product', 'process', 'use', 'dealer', 'partnership'];
+const HOME_SECTIONS = ['hero', 'product', 'process', 'use', 'voice', 'dealer', 'partnership'];
 
-test('trang chủ: đúng 6 section theo thứ tự, 1 h1, 4 bước đúng nhãn trong data, giá có sẵn trong HTML, cảnh Mở hộp chỉ dùng ảnh thật, không ảnh nào có nhãn', async ({ page }) => {
+test('trang chủ: đúng 7 section theo thứ tự, 1 h1, 4 bước đúng nhãn trong data, giá có sẵn trong HTML, cảnh Mở hộp chỉ dùng ảnh thật, không ảnh nào có nhãn', async ({ page }) => {
     await page.goto('/');
     const ids = await page.locator('main#main > section').evaluateAll((s) => s.map((x) => x.id));
     expect(ids).toEqual(HOME_SECTIONS);
@@ -295,8 +295,8 @@ test('trang chủ: đúng 6 section theo thứ tự, 1 h1, 4 bước đúng nhã
         expect(Number(im.w) * Number(im.h)).toBeGreaterThan(0);
         if (!im.deferred) expect(im.lazy).toBe(im.first ? 'auto' : 'lazy');
     }
-    // Đúng một link tới trang Câu chuyện trong main
-    await expect(page.locator('main a[href="/cau-chuyen.html"]')).toHaveCount(1);
+    // Hai lối sang trang Câu chuyện: nút ở vòng đời và nút dưới câu trích của cảnh "Lời người làm ra sản phẩm"
+    await expect(page.locator('main a[href="/cau-chuyen.html"]')).toHaveCount(2);
     // Không còn kiểu cũ
     await expect(page.locator('.flow, .light-thread, .process-line, .stage-word, #story, .hero-stats, #benefitsList, .hero-stage, .hero-bg')).toHaveCount(0);
 });
@@ -308,7 +308,8 @@ test('trang chủ: đúng 6 section theo thứ tự, 1 h1, 4 bước đúng nhã
 // 19/12/2026 trang chủ mở đầu bằng cảnh Mở hộp (anh Kha duyệt): thêm ba màn Hộp / Lọ / Viên nang (mỗi màn nhãn + tiêu đề +
 // một câu) và màn chào giá (ba con số, giá theo ngày); mục Đại lý thêm ba ý "chúng tôi tìm ai" thay cho ảnh viên nang.
 // Đếm cả chữ các màn chưa hiện: 276 từ → nâng 200 → 280. Thêm chữ nữa thì bỏ bớt chỗ khác.
-const HOME_WORD_BUDGET = 280;
+// 01/01/2027: thêm cảnh "Lời người làm ra sản phẩm" (một câu trích 29 từ + người nói + nút): 280 → 320
+const HOME_WORD_BUDGET = 320;
 
 test('AC-1 trang chủ: chữ trong <main> ≤ 280 từ (tính cả chữ các màn chưa hiện của cảnh Mở hộp và vòng đời)', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -592,7 +593,7 @@ test('tắt JS: trang vẫn đọc và dùng đủ — 6 section, 4 bước có 
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();
     await page.goto('/', { waitUntil: 'load' });
-    await expect(page.locator('main#main > section')).toHaveCount(6);
+    await expect(page.locator('main#main > section')).toHaveCount(7);
     expect(await page.locator('#processSteps > li h2').allTextContents()).toEqual(processSteps.map((s) => s.title));
     await expect(page.locator('#processSteps .life-fig')).toHaveCount(4);
     await expect(page.locator('#processSteps .life-fig').first()).toBeVisible();
@@ -622,7 +623,7 @@ test('nền theo quy luật: tối ấm / đỏ thẫm xen kẽ, cảnh Sử d�
         const secs = Object.fromEntries([...document.querySelectorAll('main#main > section')].map((s) => [s.id, getComputedStyle(s).backgroundColor]));
         return { t, secs, useText: getComputedStyle(document.getElementById('useTitle')).color };
     });
-    expect(bg.secs).toEqual({ hero: bg.t.dark, process: bg.t.dark, product: bg.t.dark, use: bg.t.gold, dealer: bg.t.dark, partnership: bg.t.crimson });
+    expect(bg.secs).toEqual({ hero: bg.t.dark, process: bg.t.dark, product: bg.t.dark, use: bg.t.gold, voice: bg.t.crimson, dealer: bg.t.dark, partnership: bg.t.crimson });
     expect(bg.useText).toBe(bg.t.ink);
     const g = await lifeGeo(page);
     const wash = async () => Number(await page.locator('#process').evaluate((el) => getComputedStyle(el.querySelector('.life-wash')).opacity));
@@ -668,7 +669,7 @@ test('lưới 1280 trang chủ (tỷ lệ vàng 19/12): một trục chữ trái
         const r = c.getBoundingClientRect();
         const left = r.left + parseFloat(cs.paddingLeft);
         const right = r.right - parseFloat(cs.paddingRight);
-        const firstText = (s) => s.querySelector('h1, h2, .page-kicker, summary');
+        const firstText = (s) => s.querySelector('h1, h2, .page-kicker, summary, blockquote');
         return {
             left, right,
             axis: [...document.querySelectorAll('main#main > section')].map((s) => [s.id, firstText(s).getBoundingClientRect().left]),
@@ -805,7 +806,7 @@ test('lưới 390: không tràn ngang, cùng lề, mọi sân khấu cùng bề 
         await page.goto(path);
         await page.waitForLoadState('networkidle');
         expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
-        const lefts = await page.locator('main#main > section').evaluateAll((secs) => secs.map((s) => s.querySelector('h1, h2, .page-kicker, summary').getBoundingClientRect().left));
+        const lefts = await page.locator('main#main > section').evaluateAll((secs) => secs.map((s) => s.querySelector('h1, h2, .page-kicker, summary, blockquote').getBoundingClientRect().left));
         expect(Math.max(...lefts) - Math.min(...lefts), path).toBeLessThanOrEqual(1);
         // Nút trong hàng nút cùng bề rộng; riêng cảnh Mở hộp đặt hai nút Gọi / Zalo cạnh nhau (hai nửa bằng nhau)
         const widths = await page.locator('main .btn-row .btn').evaluateAll((b) => b.filter((x) => x.offsetParent && !x.closest('.unbox')).map((x) => Math.round(x.getBoundingClientRect().width)));
@@ -1811,7 +1812,7 @@ test('nút nổi 390: trang Đại lý (thẻ, các bước) và cảnh Sử d�
 test('Lora chỉ ở tiêu đề (h1, h2), số lớn, câu trích Câu chuyện, tên sản phẩm, dấu niêm; sprite mỗi trang chỉ có symbol được dùng; không dùng ảnh túi + hộp ở trang Câu chuyện', async ({ page }) => {
     const loraOf = () => page.evaluate(() => [...document.querySelectorAll('main *')]
         .filter((el) => /Lora/.test(getComputedStyle(el).fontFamily) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
-        .map((el) => (el.closest('h1') ? 'h1' : el.closest('h2') ? 'h2' : el.closest('.story-quote') ? 'trích dẫn' : el.closest('#productName') ? 'tên sản phẩm' : el.closest('.hero-seal') ? 'dấu niêm'
+        .map((el) => (el.closest('h1') ? 'h1' : el.closest('h2') ? 'h2' : el.closest('.story-quote, .voice-quote') ? 'trích dẫn' : el.closest('#productName') ? 'tên sản phẩm' : el.closest('.hero-seal') ? 'dấu niêm'
             // 19/12/2026: số lớn (500mg, giá, thông số tờ Chi tiết, ba con số cách dùng) cùng giọng Lora với tiêu đề
             : el.closest('.life-num, .product-price, .spec-figure, .use-fact-figure, .plain-num') ? 'số lớn' : `${el.tagName}.${el.className}`)));
     await page.goto('/cau-chuyen.html');
@@ -1827,7 +1828,7 @@ test('Lora chỉ ở tiêu đề (h1, h2), số lớn, câu trích Câu chuyện
     }
     await page.goto('/');
     await openSheet(page);
-    expect([...new Set(await loraOf())].sort()).toEqual(['dấu niêm', 'h1', 'h2', 'số lớn', 'tên sản phẩm']);
+    expect([...new Set(await loraOf())].sort()).toEqual(['dấu niêm', 'h1', 'h2', 'số lớn', 'trích dẫn', 'tên sản phẩm'].sort());
     // Chữ thân, h3, nút, nhãn vẫn là Be Vietnam Pro; đơn vị cạnh số lớn cũng vậy
     expect(await page.evaluate(() => [...document.querySelectorAll('main h3:not(#productName), main .btn, main .section-lead, main .use-fact-unit, main .life-desc')]
         .filter((el) => /Lora/.test(getComputedStyle(el).fontFamily)).map((el) => el.className))).toEqual([]);
@@ -2526,7 +2527,7 @@ test('từng màn: màn cảm ứng có lớp .paged + scroll-snap bắt buộc;
     await page.waitForTimeout(600);
     const g = await page.evaluate(() => {
         const top = (id) => Math.round(document.getElementById(id).getBoundingClientRect().top + window.scrollY);
-        return { paged: document.documentElement.classList.contains('paged'), snap: getComputedStyle(document.documentElement).scrollSnapType, step: window.innerHeight * 0.64, head: document.getElementById('siteHeader').offsetHeight, life: top('process'), use: top('use'), dealer: top('dealer') };
+        return { paged: document.documentElement.classList.contains('paged'), snap: getComputedStyle(document.documentElement).scrollSnapType, step: window.innerHeight * 0.64, head: document.getElementById('siteHeader').offsetHeight, life: top('process'), use: top('use'), voice: top('voice'), dealer: top('dealer') };
     });
     expect(g.paged).toBe(true);
     expect(g.snap).toBe('y mandatory');
@@ -2548,7 +2549,7 @@ test('từng màn: màn cảm ứng có lớp .paged + scroll-snap bắt buộc;
         await expect.poll(async () => Math.abs((await pagedState(page)).y - want), { timeout: 4000 }).toBeLessThanOrEqual(2);
         await expect.poll(async () => (await pagedState(page)).life, { timeout: 4000 }).toBe(k + 1);
     }
-    for (const id of ['use', 'dealer']) {
+    for (const id of ['use', 'voice', 'dealer']) {
         await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), g[id] - g.head - 120);
         await expect.poll(async () => Math.abs((await pagedState(page)).y - (g[id] - g.head)), { timeout: 4000 }).toBeLessThanOrEqual(2);
     }
@@ -2606,13 +2607,15 @@ test('từng màn: vuốt thật bằng cử chỉ cảm ứng — vuốt vừa 
     const offTop = (id) => page.evaluate((i) => Math.round(document.getElementById(i).getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)), id);
     await fling(700, 9000);
     expect((await pagedState(page)).life).toBe(4);
-    for (const id of ['use', 'dealer']) {
+    for (const id of ['use', 'voice', 'dealer']) {
         await fling(700, 9000);
         expect(Math.abs(await offTop(id)), `${id}: dừng ở đầu mục`).toBeLessThanOrEqual(2);
     }
     // Vuốt ngược (kéo xuống) mạnh: lùi đúng một màn mỗi lần
-    await swipe(100, -700, 9000);
-    expect(Math.abs(await offTop('use'))).toBeLessThanOrEqual(2);
+    for (const id of ['voice', 'use']) {
+        await swipe(100, -700, 9000);
+        expect(Math.abs(await offTop(id)), `${id}: lùi một màn`).toBeLessThanOrEqual(2);
+    }
     for (const step of [4, 3, 2]) {
         await swipe(100, -700, 9000);
         expect((await pagedState(page)).life).toBe(step);
@@ -2685,7 +2688,7 @@ const stepStops = (page) => page.evaluate(() => {
     const head = parseFloat(getComputedStyle(hs).top);
     return [...[0, 0.41, 0.605, 0.82, 1].map((p) => top(hero) - head + (hero.offsetHeight - hs.offsetHeight) * p),
         ...[0, 0.375, 0.625, 0.875].map((p) => top(life) - head + (life.offsetHeight - ls.offsetHeight) * p),
-        top(document.getElementById('use')) - head, top(document.getElementById('dealer')) - head].map(Math.round);
+        ...['use', 'voice', 'dealer'].map((id) => top(document.getElementById(id)) - head)].map(Math.round);
 });
 const stepAt = (page, stops) => page.evaluate((st) => st.findIndex((v) => Math.abs(v - window.scrollY) <= 2), stops);
 // Gửi các nấc lăn [lúc (ms), deltaY] đúng nhịp thật, không chờ trình duyệt trả lời từng nấc (chờ thì nhịp lăn bị giãn ra)
@@ -2744,27 +2747,27 @@ test('từng cảnh (máy tính): lăn một nấc, lăn một hơi 8 nấc hay 
     expect(keys).toEqual([1, 2, 3, 2]);
 });
 
-test('từng cảnh (máy tính): lăn từng nấc đi hết 11 cảnh theo thứ tự rồi cuộn tự do dưới mục Đại lý; lăn ngược lùi từng cảnh; cảnh đang chuyển mà lăn thêm thì không nhảy cóc', async ({ page }) => {
+test('từng cảnh (máy tính): lăn từng nấc đi hết 12 cảnh theo thứ tự rồi cuộn tự do dưới mục Đại lý; lăn ngược lùi từng cảnh; cảnh đang chuyển mà lăn thêm thì không nhảy cóc', async ({ page }) => {
     test.setTimeout(60000);
     const { cdp, stops } = await stepPage(page);
     const seen = [await stepAt(page, stops)];
-    for (let i = 0; i < 10; i += 1) { await roll(cdp, [[0, 100]]); await stepStill(page); seen.push(await stepAt(page, stops)); }
-    expect(seen).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    for (let i = 0; i < 11; i += 1) { await roll(cdp, [[0, 100]]); await stepStill(page); seen.push(await stepAt(page, stops)); }
+    expect(seen).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     expect(await page.locator('#process').getAttribute('data-scene'), 'qua đủ bốn bước vòng đời').toBe('4');
     // Dưới mục Đại lý: cuộn thường, mỗi nấc đi đúng quãng của trình duyệt
     await roll(cdp, [[0, 100]]);
     await stepStill(page);
     const free = await page.evaluate(() => window.scrollY);
-    expect(free).toBeGreaterThan(stops[10] + 50);
-    expect(free).toBeLessThan(stops[10] + 200);
+    expect(free).toBeGreaterThan(stops[11] + 50);
+    expect(free).toBeLessThan(stops[11] + 200);
     // Lăn ngược: về lại mục Đại lý rồi lùi từng cảnh
     const back = [];
     for (let i = 0; i < 4; i += 1) { await roll(cdp, [[0, -100]]); await stepStill(page); back.push(await stepAt(page, stops)); }
-    expect(back).toEqual([10, 9, 8, 7]);
+    expect(back).toEqual([11, 10, 9, 8]);
     // Đang chuyển cảnh mà lăn thêm (0,4 giây sau): vẫn chỉ đi một cảnh
     await roll(cdp, [[0, -100], [40, -100], [400, -100], [440, -100]]);
     await stepStill(page);
-    expect(await stepAt(page, stops)).toBe(6);
+    expect(await stepAt(page, stops)).toBe(7);
     // Menu vẫn nhảy thẳng tới mục, dừng đúng chỗ của cảnh
     await page.evaluate(() => { window.location.hash = '#use'; });
     await stepStill(page);

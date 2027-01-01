@@ -1762,3 +1762,52 @@
     min-height: calc(100svh - var(--header-h));
   }
 }
+
+/* ---------- LỜI NGƯỜI LÀM RA SẢN PHẨM (#voice, 01/01/2027) ----------
+   Một cảnh trọn màn chỉ có một câu nói (nguyên văn câu trích của trang Câu chuyện): chữ Lora nghiêng lớn trên nền đỏ thẫm,
+   không ảnh, không thẻ. Dưới câu là người nói (gạch vàng mảnh như nhãn mục) và một lối sang trang Câu chuyện.
+   Chữ đứng cùng trục trái với mọi mục khác. */
+.section-voice {
+  display: grid;
+  align-content: center;
+  min-height: calc(100svh - var(--header-h));
+}
+
+.voice {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-6);
+  margin: 0;
+}
+
+.voice-quote {
+  margin: 0;
+}
+
+.voice-quote p {
+  max-width: 21em;
+  font-family: var(--font-quote);
+  font-size: clamp(1.75rem, 1.15rem + 2.5vw, 3rem);
+  font-style: italic;
+  font-weight: var(--fw-medium);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.voice-by {
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.voice-by::before {
+  content: "";
+  display: inline-block;
+  width: 1.75rem;
+  height: 1px;
+  margin-right: var(--space-3);
+  vertical-align: middle;
+  background: var(--accent-text);
+}

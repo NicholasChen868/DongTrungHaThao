@@ -893,6 +893,7 @@ html.paged .snap-off {
 /* Màn kế tiếp cao hơn màn hình: trình duyệt cho dừng ở bất kỳ đâu trong mục, vuốt rất mạnh thì tiêu đề trôi khuất dưới header.
    Thu vùng dừng cho thấp hơn màn hình (chỉ trong lúc vuốt) thì trang luôn dừng đúng đầu mục. */
 html.paged #use.snap-next,
+html.paged #voice.snap-next,
 html.paged #dealer.snap-next {
   scroll-margin-bottom: -60svh;
 }
@@ -940,6 +941,7 @@ html.paged .home-main > section:not(.unbox):not(.lifecycle):not(.section-details
 }
 
 html.paged #use,
+html.paged #voice,
 html.paged #dealer {
   scroll-snap-stop: always;
 }
@@ -950,7 +952,7 @@ html.paged .site-footer {
 
 /* Máy tính (lớp .stepped): bấm menu tới Quy trình / Cách dùng / Đại lý thì dừng đúng chỗ của cảnh đó (sát dưới header),
    không hở 16px của mục phía trên */
-html.stepped :is(.lifecycle, #use, #dealer) {
+html.stepped :is(.lifecycle, #use, #voice, #dealer) {
   scroll-margin-top: calc(-1 * var(--space-4));
 }
 

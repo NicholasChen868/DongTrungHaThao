@@ -168,7 +168,7 @@ KHÔNG dùng mặt người do AI tạo làm "khách hàng thật". Ảnh nào c
 ```
 DongTrungHaThao/
 ├── index.html              ← Trang chủ (từ 19/12/2026): cảnh Mở hộp (#hero, 5 màn: mở đầu → Hộp → Lọ → Viên nang → chào giá + Gọi / Zalo)
-│                             → tờ Chi tiết sản phẩm (#product) → Vòng đời 4 bước (#process) → Cách dùng (#use) → Đại lý (#dealer)
+│                             → tờ Chi tiết sản phẩm (#product) → Vòng đời 4 bước (#process) → Cách dùng (#use) → Lời người làm (#voice) → Đại lý (#dealer)
 │                             → Form liên hệ (#partnership). Cảnh Mở hộp: src/modules/unbox.js + src/css/unbox.css + public/chuyen-dong.js
 ├── cau-chuyen.html         ← Câu chuyện thương hiệu
 ├── tuyen-dai-ly.html       ← Chương trình đại lý (liên hệ bằng Gọi / Zalo / form hợp tác ở trang chủ)

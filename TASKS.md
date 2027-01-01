@@ -116,6 +116,14 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 
 ---
 
+## Cảnh "Lời của Bố" ở trang chủ — 01/01/2027 (anh Kha chọn hướng A; chờ anh xem rồi mới commit)
+
+- [x] Thêm cảnh `#voice` giữa Cách dùng và Đại lý: câu trích nguyên văn từ trang Câu chuyện, chữ nghiêng lớn trên nền đỏ thẫm,
+      người nói + nút "Đọc câu chuyện". Vào chuỗi lăn / vuốt (12 cảnh). Chi tiết: DESIGN.md, Component 18.
+- [x] Máy tính: mục Cách dùng và Đại lý thành cảnh trọn màn (hết dải nền đen dưới cảnh vàng).
+- [ ] **Hỏi Bố:** có đồng ý đưa câu "Mỗi viên nang tôi làm ra…" ra trang chủ không; dòng người nói "Người làm ra Maldala Duy Đức"
+      có đúng không (TASKS đang chờ xác nhận Bố là nhà sản xuất hay phân phối; vế "tôi bỏ cả mẻ" cũng thuộc việc đó).
+
 ## Máy tính: mỗi lần lăn một cảnh — 01/01/2027 (anh Kha yêu cầu; chờ anh xem rồi mới commit)
 
 Anh Kha: trên máy tính "không phải kiểu con lăn chuột nó chậm thì chuyển cảnh chậm", chuyển cảnh không phụ thuộc con lăn.

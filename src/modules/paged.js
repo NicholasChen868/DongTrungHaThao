@@ -64,7 +64,7 @@ export function initPagedSwipe() {
     const main = document.querySelector('.home-main');
     const dealer = document.getElementById('dealer');
     if (!main || !dealer) return;
-    const chain = [...main.querySelectorAll('.snap-stop, .section-details, #use, #dealer')]; // các màn đi từng bước, theo thứ tự trên trang
+    const chain = [...main.querySelectorAll('.snap-stop, .section-details, #use, #voice, #dealer')]; // các màn đi từng bước, theo thứ tự trên trang
     const free = [...main.querySelectorAll('#dealer ~ section'), document.querySelector('.site-footer')].filter(Boolean); // cuộn tự do
     const all = [...chain, ...free];
     let touching = false;
@@ -114,7 +114,7 @@ export function initPagedSwipe() {
 // thì cảnh đứng lưng chừng. Giờ một lần lăn (một nấc hay nhiều nấc, nhanh hay chậm), phím ↓ ↑ / Space / Page Down / Up
 // = trang tự trượt tới cảnh kế trong một nhịp cố định. Không dùng CSS scroll-snap cho chuột: đã thử, lăn từng nấc thì
 // trang bật về cảnh cũ, lăn một hơi dài thì nhảy ba cảnh.
-// Các cảnh (cùng chuỗi với điện thoại): Mở hộp 5 màn → vòng đời 4 bước → Cách dùng → Đại lý; dưới Đại lý cuộn tự do.
+// Các cảnh (cùng chuỗi với điện thoại): Mở hộp 5 màn → vòng đời 4 bước → Cách dùng → Lời người làm → Đại lý; dưới Đại lý cuộn tự do.
 // Lớp .stepped trên <html> do public/chuyen-dong.js gắn trước lần vẽ đầu (máy không phải màn cảm ứng).
 // ===================================
 export const STEP_MS = 900; // một lần chuyển cảnh
@@ -156,6 +156,7 @@ export function initStepScroll() {
         return;
     }
     const docTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+    const tail = [use, document.getElementById('voice'), dealer].filter(Boolean); // Cách dùng → Lời người làm → Đại lý
 
     function layout() {
         const head = parseFloat(getComputedStyle(heroStage).top) || 0;
@@ -163,9 +164,11 @@ export function initStepScroll() {
         const hRun = Math.max(1, hero.offsetHeight - heroStage.offsetHeight);
         const lTop = docTop(life) - (parseFloat(getComputedStyle(lifeStage).top) || 0);
         const lRun = Math.max(1, life.offsetHeight - lifeStage.offsetHeight);
-        const stops = [...PAGED_STOPS.map((p) => hTop + hRun * p), ...LIFE_STOPS.map((p) => lTop + lRun * p), docTop(use) - head, docTop(dealer) - head].map(Math.round);
-        const last = stops.length - 1;
-        return { stops, view: window.innerHeight - head, free: [[stops[4], stops[5]], [stops[last - 1], stops[last]], [stops[last], Infinity]] };
+        const scenes = PAGED_STOPS.length + LIFE_STOPS.length; // 9 cảnh của Mở hộp + vòng đời, sau đó mỗi mục một cảnh
+        const stops = [...PAGED_STOPS.map((p) => hTop + hRun * p), ...LIFE_STOPS.map((p) => lTop + lRun * p), ...tail.map((el) => docTop(el) - head)].map(Math.round);
+        // Đoạn có nội dung đọc được: tờ Chi tiết (giữa màn chào giá và vòng đời), từng mục cuối chuỗi, và phần dưới mục Đại lý
+        const free = [[stops[4], stops[5]], ...stops.slice(scenes).map((s, i, a) => [s, a[i + 1] ?? Infinity])];
+        return { stops, view: window.innerHeight - head, free };
     }
     const plan = (dir) => {
         const g = layout();
