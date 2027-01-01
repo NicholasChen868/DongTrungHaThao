@@ -65,6 +65,17 @@ test.beforeEach(async ({ page }) => {
         route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
 });
 
+// Test đo bề rộng chữ phải đo bằng FONT THẬT như khách thấy: font dự phòng (Georgia / Arial) dựng chữ rộng hẹp khác nhau
+// giữa Mac và Windows nên cho kết quả giả. Các test này cần có mạng; gọi fontThat trước goto, coFontThat sau mỗi goto.
+const fontThat = (page) => page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.continue());
+const coFontThat = async (page) => {
+    await expect.poll(() => page.evaluate(async () => {
+        await document.fonts.ready;
+        const loaded = [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, ''));
+        return ['Lora', 'Be Vietnam Pro'].filter((name) => !loaded.includes(name));
+    }), { message: 'chưa tải được font thật từ Google Fonts (test này cần có mạng)', timeout: 10000 }).toEqual([]);
+};
+
 for (const path of PAGES) {
     test(`${path} mở được, console sạch, không gọi database`, async ({ page }) => {
         const errors = [];
@@ -696,6 +707,7 @@ test('lưới 1280 trang chủ (tỷ lệ vàng 19/12): một trục chữ trái
 });
 
 test('vòng đời (v8): số luôn đi liền đơn vị trong một khối; khối chữ không chồng vật thể (1280 / 1000 / 390); không có lớp số nền', async ({ page }) => {
+    await fontThat(page);
     await page.goto('/');
     // Không còn số trang trí nằm sau vật thể ở bất kỳ sân khấu nào
     await expect(page.locator('.stage-giant, .life-num-big, main .stage [aria-hidden="true"]:not(.life-shot)')).toHaveCount(0);
@@ -705,6 +717,7 @@ test('vòng đời (v8): số luôn đi liền đơn vị trong một khối; kh
         await page.setViewportSize({ width: w, height: h });
         await page.goto('/');
         await page.waitForLoadState('networkidle');
+        await coFontThat(page);
         const geo = await page.evaluate(() => { const l = document.getElementById('process'); const st = l.querySelector('.life-stage'); return { top: l.getBoundingClientRect().top + scrollY, run: l.offsetHeight - st.offsetHeight, header: parseFloat(getComputedStyle(st).top) || 0 }; });
         for (const p of [0.17, 0.42, 0.66, 0.97]) {
             await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), geo.top - geo.header + geo.run * p);
@@ -1560,7 +1573,8 @@ test('mọi file trong public/images đều được dùng (HTML / JS / CSS / ma
     const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
     for (const dir of ['src', 'data']) for (const f of walk(dir)) sources.push(fs.readFileSync(f, 'utf8'));
     const all = sources.join('\n');
-    const unused = walk('public/images').map((f) => path.relative('public', f)).filter((rel) => !all.includes(`/${rel}`));
+    // Windows viết đường dẫn bằng dấu \ còn trong mã luôn là /
+    const unused = walk('public/images').map((f) => path.relative('public', f).split(path.sep).join('/')).filter((rel) => !all.includes(`/${rel}`));
     expect(unused).toEqual([]);
 });
 
@@ -1760,15 +1774,18 @@ const fabScan = (page, fromSel, toSel) => page.evaluate(async ([fromSel, toSel])
 
 for (const [w, h] of [[390, 844], [414, 896]]) {
     test(`nút nổi ${w}: trang Câu chuyện không ẩn cả trang, không chạm chữ bài ở mọi nấc cuộn 60px; trang chủ (cảnh 5, Đại lý) cũng vậy`, async ({ page }) => {
+        await fontThat(page);
         await page.setViewportSize({ width: w, height: h });
         await page.goto('/cau-chuyen.html');
         await page.waitForLoadState('networkidle');
+        await coFontThat(page);
         const r = await fabScan(page, null, '.story-article');
         expect(r.bad, r.bad.join('\n')).toEqual([]);
         expect(r.shown, 'nút có hiện ở các khoảng trống giữa chữ').toBeGreaterThan(3);
         // N-8: trang chủ — khối Đại lý (màn chào giá nằm trong cảnh Mở hộp, nơi nút nổi ẩn hẳn)
         await page.goto('/');
         await page.waitForLoadState('networkidle');
+        await coFontThat(page);
         const b = await fabScan(page, '#dealer', '#dealer');
         expect(b.bad, b.bad.join('\n')).toEqual([]);
     });
@@ -2086,11 +2103,12 @@ test('19/12 font dự phòng khớp kích thước: đứng ngay sau font web, c
 });
 
 test('19/12 vòng đời: tiêu đề bước luôn một dòng ở điện thoại (360, 390) và máy tính từ 1280, chữ không nằm sát mép', async ({ page }) => {
+    await fontThat(page);
     for (const [w, h] of [[360, 740], [390, 844], [1280, 800], [1440, 900]]) {
         await page.setViewportSize({ width: w, height: h });
         await page.goto('/');
         await page.waitForLoadState('networkidle');
-        await page.evaluate(() => document.fonts.ready);
+        await coFontThat(page);
         const r = await page.evaluate(() => {
             const copy = document.querySelector('#process .life-copy');
             const cs = getComputedStyle(copy);
@@ -2531,16 +2549,40 @@ test('từng màn: màn cảm ứng có lớp .paged + scroll-snap bắt buộc;
     await ctx.close();
 });
 
-test('từng màn: vuốt thật bằng cử chỉ cảm ứng — vuốt vừa hay vuốt rất mạnh cũng chỉ đi đúng một màn; vuốt ngược thì lùi một màn', async ({ browser }) => {
+test('từng màn: vuốt thật bằng cử chỉ cảm ứng — vuốt vừa hay vuốt rất mạnh cũng chỉ đi đúng một màn; vuốt ngược thì lùi một màn', async ({ playwright }) => {
+    // Chrome đầy đủ (đi kèm "npx playwright install chromium"): bản rút gọn các test khác dùng không có quán tính sau khi nhả tay,
+    // nên vuốt mạnh hay nhẹ đều như nhau và không bao giờ thấy lỗi lướt qua màn.
+    const browser = await playwright.chromium.launch({ channel: 'chromium' });
     const { ctx, page } = await touchPage(browser);
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(600);
     const cdp = await ctx.newCDPSession(page);
-    const fling = async (dist, speed) => {
-        await cdp.send('Input.synthesizeScrollGesture', { x: 195, y: 600, yDistance: -dist, speed, gestureSourceType: 'touch' });
-        await page.waitForTimeout(1300);
+    // Ngón tay thật: chạm → kéo đúng nhịp thời gian (120 lần / giây) → nhả khi đang còn đà (dist > 0: vuốt lên; speed: px / giây).
+    // Không chờ trình duyệt trả lời từng bước, vì chờ thì cú vuốt chậm lại và mất đà.
+    // Không dùng Input.synthesizeScrollGesture: trên Windows lệnh đó không cuộn được trang nào, kể cả trang trắng.
+    const swipe = async (from, dist, speed) => {
+        const ms = (Math.abs(dist) / speed) * 1000;
+        const steps = Math.max(4, Math.round(ms / 8));
+        const sent = [];
+        const touch = (type, y) => sent.push(cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y === null ? [] : [{ x: 195, y }] }));
+        await page.evaluate(() => { window.__last = null; });
+        const start = performance.now();
+        touch('touchStart', from);
+        for (let i = 1; i <= steps; i += 1) {
+            while (performance.now() < start + (ms * i) / steps) await new Promise((r) => setTimeout(r, 1));
+            touch('touchMove', from - (dist * i) / steps);
+        }
+        touch('touchEnd', null);
+        await Promise.all(sent);
+        // Chờ trang trượt xong và máy quay đứng yên 0,4 giây (máy chậm thì chờ lâu hơn, không đoán một con số)
+        await page.waitForFunction(() => {
+            const now = [window.scrollY, document.getElementById('hero').dataset.progress, document.getElementById('hero').dataset.beat, document.getElementById('process').dataset.scene].join('|');
+            if (window.__last !== now) { window.__last = now; window.__since = performance.now(); }
+            return performance.now() - window.__since > 400;
+        }, null, { polling: 50, timeout: 6000 });
     };
+    const fling = (dist, speed) => swipe(780, dist, speed);
     const seen = [(await pagedState(page)).beat];
     for (const [dist, speed] of [[350, 2500], [700, 9000], [400, 3000], [700, 9000]]) {
         await fling(dist, speed);
@@ -2554,11 +2596,24 @@ test('từng màn: vuốt thật bằng cử chỉ cảm ứng — vuốt vừa 
         life.push((await pagedState(page)).life);
     }
     expect(life).toEqual([1, 2, 3]);
-    // Vuốt ngược (kéo xuống) mạnh: lùi đúng một bước
-    await cdp.send('Input.synthesizeScrollGesture', { x: 195, y: 300, yDistance: 700, speed: 9000, gestureSourceType: 'touch' });
-    await page.waitForTimeout(1300);
-    expect((await pagedState(page)).life).toBe(2);
-    await ctx.close();
+    // Mạnh nữa: hết vòng đời → Cách dùng → Đại lý, mỗi mục dừng đúng ở đầu mục (tiêu đề không khuất dưới header)
+    const offTop = (id) => page.evaluate((i) => Math.round(document.getElementById(i).getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)), id);
+    await fling(700, 9000);
+    expect((await pagedState(page)).life).toBe(4);
+    for (const id of ['use', 'dealer']) {
+        await fling(700, 9000);
+        expect(Math.abs(await offTop(id)), `${id}: dừng ở đầu mục`).toBeLessThanOrEqual(2);
+    }
+    // Vuốt ngược (kéo xuống) mạnh: lùi đúng một màn mỗi lần
+    await swipe(100, -700, 9000);
+    expect(Math.abs(await offTop('use'))).toBeLessThanOrEqual(2);
+    for (const step of [4, 3, 2]) {
+        await swipe(100, -700, 9000);
+        expect((await pagedState(page)).life).toBe(step);
+    }
+    // Trang đứng yên: mọi điểm dừng bật lại, menu và link tới được mọi mục
+    await expect(page.locator('.snap-off, .snap-next')).toHaveCount(0);
+    await browser.close();
 });
 
 test('từng màn: link "Chi tiết" ở màn chào giá mở tờ Chi tiết (cuộn tự do bên trong), đóng tờ thì về lại màn chào giá; neo /#product dừng ở màn chào giá', async ({ browser }) => {

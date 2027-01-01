@@ -6,6 +6,7 @@ import './site.js';
 import { renderProduct } from './modules/render-sections.js';
 import { initLifecycle } from './modules/lifecycle.js';
 import { initUnbox } from './modules/unbox.js';
+import { initPagedSwipe } from './modules/paged.js';
 import { product } from '../data/products.js';
 import { CONTACT, WEB3FORMS_ACCESS_KEY } from './config.js';
 
@@ -81,6 +82,13 @@ try {
   initLifecycle();
 } catch (err) {
   console.warn('Lỗi vòng đời viên nang:', err);
+}
+
+// Màn cảm ứng: vuốt mạnh tới đâu cũng chỉ đi một màn (lỗi thì bỏ qua — các điểm dừng CSS vẫn chạy)
+try {
+  initPagedSwipe();
+} catch (err) {
+  console.warn('Lỗi chế độ từng màn:', err);
 }
 
 // ===================================

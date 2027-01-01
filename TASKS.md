@@ -127,6 +127,10 @@ Anh Kha: vuốt trên điện thoại ở những đoạn đầu trang chủ "b�
 - [x] Sửa kèm: điện thoại xoay ngang bị vỡ bố cục (ảnh gần như biến mất) → dùng bản xếp dọc; máy 360 × 640 nút "Đọc câu chuyện"
       bị cắt; nút nổi bị ẩn nhầm ở bước 1 vòng đời; biểu tượng Gọi điện / Nhắn Zalo ở khung liên hệ bị cắt góc (21/12).
 - [x] 4 test e2e + 3 unit test mới cho chế độ từng màn.
+- [x] Vuốt rất mạnh trên Chrome nhảy hai màn (test cũ không thấy vì cú vuốt giả lập không có quán tính) → sửa, vuốt kiểu nào cũng một màn.
+      Đo trên Chrome giả lập 5 cỡ máy (320 → 430px, máy tính bảng), 5 mức lực, lên và xuống, máy chậm 4 lần; iPhone giữ nguyên cách cũ.
+- [x] 5 test e2e hỏng trên máy Windows: sửa cách đo (font thật, đường dẫn Windows, cú vuốt có quán tính), không nới ngưỡng.
+      Ba test đo chữ / nút nổi nay cần có mạng để tải font Google. Chưa chạy lại trên máy Mac.
 - [ ] Anh Kha thử trên điện thoại thật (Android Chrome chưa thử trên máy thật, mới thử trên Chrome giả lập).
 - [x] Chuẩn bị cho anh làm tiếp trên máy Windows: lệnh build không còn dùng `rm -rf`, thêm `.gitattributes` (xuống dòng LF),
       bỏ file kết quả test khỏi git, ghi cách làm việc + các bước cài đặt vào CLAUDE.md.

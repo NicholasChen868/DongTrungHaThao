@@ -881,8 +881,20 @@ html.paged .snap-stop {
   width: 100%;
   height: 1px;
   pointer-events: none;
-  scroll-snap-align: start;
+  scroll-snap-align: var(--snap, start);
   scroll-snap-stop: always;
+}
+
+/* Đang vuốt: điểm dừng xa hơn một màn tạm tắt, để vuốt rất mạnh cũng chỉ đi một màn (paged.js, initPagedSwipe) */
+html.paged .snap-off {
+  --snap: none;
+}
+
+/* Màn kế tiếp cao hơn màn hình: trình duyệt cho dừng ở bất kỳ đâu trong mục, vuốt rất mạnh thì tiêu đề trôi khuất dưới header.
+   Thu vùng dừng cho thấp hơn màn hình (chỉ trong lúc vuốt) thì trang luôn dừng đúng đầu mục. */
+html.paged #use.snap-next,
+html.paged #dealer.snap-next {
+  scroll-margin-bottom: -60svh;
 }
 
 .snap-stop[data-k="1"] {
@@ -924,7 +936,7 @@ html.paged .lifecycle.is-live {
 
 /* Các mục sau: dừng ở đầu mục. Cách dùng và Đại lý là hai màn cuối của chuỗi (không vuốt lố qua được) */
 html.paged .home-main > section:not(.unbox):not(.lifecycle):not(.section-details) {
-  scroll-snap-align: start;
+  scroll-snap-align: var(--snap, start);
 }
 
 html.paged #use,
@@ -933,7 +945,7 @@ html.paged #dealer {
 }
 
 html.paged .site-footer {
-  scroll-snap-align: end;
+  scroll-snap-align: var(--snap, end);
 }
 
 /* Tờ Chi tiết sản phẩm: ở chế độ từng màn, thanh "Chi tiết sản phẩm" đang đóng không chiếm một điểm dừng riêng
@@ -951,7 +963,7 @@ html.paged .section-details:not(:has(.product-details[open])) {
 }
 
 html.paged .section-details:has(.product-details[open]) {
-  scroll-snap-align: start;
+  scroll-snap-align: var(--snap, start);
 }
 
 .offer-more {

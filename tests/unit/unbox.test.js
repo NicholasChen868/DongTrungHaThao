@@ -56,7 +56,7 @@ describe('Mở hộp: màn chữ', () => {
 });
 
 // Chế độ "mỗi lần vuốt một màn" (màn cảm ứng): vị trí cuộn → tiến độ cú máy
-import { pagedP, pageAt, PAGED_STOPS } from '../../src/modules/paged.js';
+import { pagedP, pageAt, PAGED_STOPS, swipeRange } from '../../src/modules/paged.js';
 
 describe('chế độ từng màn (paged.js)', () => {
     it('năm điểm dừng cách đều rơi đúng tư thế nghỉ của năm màn, và chữ của màn đó đang hiện', () => {
@@ -84,5 +84,14 @@ describe('chế độ từng màn (paged.js)', () => {
         }
         expect(pagedP(-1)).toBe(0);
         expect(pagedP(2)).toBe(1);
+    });
+    it('một cú vuốt chỉ được tới màn liền trước / liền sau, kể cả khi trang đang trượt dở hay đứng giữa một mục dài', () => {
+        const tops = [0, 540, 1080, 1620, 4000];
+        expect(swipeRange(tops, 0, 270)).toEqual([-1, 1]); // màn đầu: không có màn trước
+        expect(swipeRange(tops, 1080, 270)).toEqual([1, 3]);
+        expect(swipeRange(tops, 900, 270)).toEqual([1, 3]); // đang trượt tới màn 3: tính như đã ở màn đó
+        expect(swipeRange(tops, 2600, 270)).toEqual([3, 4]); // giữa một mục dài: hai điểm dừng hai bên
+        expect(swipeRange(tops, 4000, 270)).toEqual([3, 5]);
+        expect(swipeRange(tops, 6000, 270)).toEqual([4, 5]); // dưới màn cuối
     });
 });
