@@ -116,6 +116,34 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 
 ---
 
+## Màn đầu "chân dung giữa núi tuyết" — 01/01/2027 (anh Kha duyệt và cho push)
+
+Anh Kha xem một đoạn phim trên Facebook và muốn màn đầu "wow như xem phim": cảnh Tây Tạng hùng vĩ phía sau, **bộ quà là chủ thể ở tiền cảnh**
+(như ảnh cưới chân dung). Bản núi vẽ bằng mã bị chê xấu → anh tự tạo ảnh nền bằng Gemini (bỏ khăn lụa vì rối). Ba vòng chỉnh để bộ quà
+"ăn nhập" với cảnh, anh duyệt rồi cho push.
+
+Xong là:
+- [x] Xóa dấu Gemini ở góc ảnh nền (vá bằng mặt đá bên cạnh, soi phóng to không thấy vết)
+- [x] Màn đầu trang chủ (bản cuộn + giao diện Tối) có phông núi tuyết; bộ quà thật đứng đúng trên phiến đá ở mọi cỡ màn hình
+- [x] Bộ quà ăn nhập với cảnh: sáng theo hướng nắng, bóng đổ thật hình, vệt nắng trên đá, hậu cảnh mờ nhẹ (chi tiết: DESIGN.md)
+- [x] Mở trang: trời hửng trước, nắng tới bộ quà sau; mây và sương trôi chậm; cuộn thì cảnh tan vào phần Mở hộp, cuộn về thì hiện lại
+- [x] Vòng vẽ dừng khi màn đầu khuất / tab ẩn; giao diện Sáng, giảm chuyển động, không JS: giữ màn đầu cũ, không tải ảnh nền
+- [x] Build + unit + e2e đạt; các test canh quy tắc cũ được sửa cho đúng quy tắc mới (ghi ở dưới)
+
+Quy tắc đổi theo màn này (anh Kha duyệt): trang chủ có **một** chỗ dùng WebGL và **một** vòng lặp vẽ (`canh.js`), cảnh Mở hộp có **một** ảnh AI
+làm phông nền; bộ quà ở màn đầu nhỏ hơn trước (khoảng 38% bề ngang thay vì ≥ 45%) để còn thấy núi.
+
+Test sửa kèm (không nới ngưỡng nào ngoài các quy tắc đổi ở trên): test mã QR Zalo trước đây gọi `decode()` ngay sau khi cuộn tới ảnh lazy —
+gọi sớm quá thì Chrome hủy lời gọi (lộ ra khi nhịp khung hình đổi); nay chờ ảnh tự tải xong rồi mới đo, các điều kiểm giữ nguyên.
+
+Chưa kiểm / còn lại:
+- Chưa thử trên điện thoại thật, Safari, Firefox (mới đo trên Chrome máy này: 60 hình / giây, kể cả giả lập CPU chậm 4 lần).
+- Máy không có card đồ họa (vẽ WebGL bằng phần mềm) chỉ thấy ảnh nền tĩnh, không có mây trôi, hậu cảnh không mờ.
+- Ảnh nền chỉ 1344 × 756: núi hơi mềm trên màn lớn. Anh có bản lớn hơn (từ 2560 bề ngang) hoặc bản dọc 9:16 cho điện thoại thì thay.
+- Bộ quà vốn chụp sáng đều trong phòng nên soi thật gần vẫn hơi phẳng. Muốn hơn nữa: nhờ Gemini chiếu sáng lại khung ghép, giữ chữ bao bì từ ảnh thật.
+- Màn kết (chào giá) và giao diện Sáng chưa có cảnh này — làm tiếp nếu anh muốn.
+- Bản thử cũ nằm ở thư mục `thu/` (không commit, không lên web), xóa được.
+
 ## Cảnh "Lời của Bố" ở trang chủ — 01/01/2027 (anh Kha chọn hướng A; chờ anh xem rồi mới commit)
 
 - [x] Thêm cảnh `#voice` giữa Cách dùng và Đại lý: câu trích nguyên văn từ trang Câu chuyện, chữ nghiêng lớn trên nền đỏ thẫm,

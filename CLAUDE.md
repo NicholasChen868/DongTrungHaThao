@@ -159,6 +159,9 @@ Nguồn gốc: tin đăng "Đông Trùng Hạ Thảo Maldala Duy Đức" (shop "
 **Ảnh AI** (không gắn nhãn trên web từ 19/12/2026; trong mã là `data-photo="mau"`):
 ```
 ├── vong-doi-*.webp          ← 5 ảnh vòng đời viên nang (Gemini, anh Kha tạo theo viên nang thật)
+├── canh-nui-1344.webp       ← núi tuyết lúc bình minh + phiến đá (Gemini, anh Kha tạo 01/01/2027; dấu Gemini ở góc đã xóa).
+│                              Phông nền màn đầu trang chủ ở giao diện Tối; bộ quà phía trước vẫn là ảnh thật
+├── canh-mat-na.webp         ← không phải ảnh AI: hình bóng (kênh trong suốt) của ảnh that-tui-hop-lo, dùng làm mặt nạ cho các lớp sáng
 └── (ảnh AI cũ không dùng đã xóa khỏi public/images ngày 06/12/2026, còn trong lịch sử git)
 ```
 KHÔNG dùng mặt người do AI tạo làm "khách hàng thật". Ảnh nào có chữ thương hiệu/bao bì thì phải đối chiếu từng chữ với sản phẩm thật trước khi dùng (AI hay viết sai, vd. "Maidala").
@@ -170,6 +173,8 @@ DongTrungHaThao/
 ├── index.html              ← Trang chủ (từ 19/12/2026): cảnh Mở hộp (#hero, 5 màn: mở đầu → Hộp → Lọ → Viên nang → chào giá + Gọi / Zalo)
 │                             → tờ Chi tiết sản phẩm (#product) → Vòng đời 4 bước (#process) → Cách dùng (#use) → Lời người làm (#voice) → Đại lý (#dealer)
 │                             → Form liên hệ (#partnership). Cảnh Mở hộp: src/modules/unbox.js + src/css/unbox.css + public/chuyen-dong.js
+│                             Màn đầu ở giao diện Tối là "chân dung giữa núi tuyết" (01/01/2027): bộ quà thật đứng trên phiến đá, sau lưng là
+│                             núi tuyết lúc bình minh — src/modules/canh.js + src/css/canh.css, xem DESIGN.md
 ├── cau-chuyen.html         ← Câu chuyện thương hiệu
 ├── tuyen-dai-ly.html       ← Chương trình đại lý (liên hệ bằng Gọi / Zalo / form hợp tác ở trang chủ)
 ├── chinh-sach-*.html, dieu-khoan-su-dung.html  ← sinh từ generate_policies.cjs
@@ -180,12 +185,13 @@ DongTrungHaThao/
 │   ├── config.js           ← SĐT, Zalo, key Web3Forms cho JS (form, toast); số hiển thị đã chép trong HTML — đổi số xem TASKS.md
 │   ├── site.js             ← Dùng chung mọi trang: menu mobile, header, hiện dần, ẩn/hiện nút nổi Gọi/Zalo
 │   ├── main.js             ← Trang chủ: hiển thị nội dung từ data/ (cả giá theo ngày) + cảnh Mở hộp + vòng đời + form Web3Forms
-│   ├── modules/            ← render-sections.js (sản phẩm, giá theo ngày), unbox.js (cảnh Mở hộp), lifecycle.js (cuộn vòng đời viên nang),
+│   ├── modules/            ← render-sections.js (sản phẩm, giá theo ngày), unbox.js (cảnh Mở hộp), canh.js (phông núi tuyết của màn đầu: chỗ DUY NHẤT dùng WebGL
+│   │                         và vòng lặp vẽ, tự dừng khi khuất), lifecycle.js (cuộn vòng đời viên nang),
 │   │                         paged.js (mỗi lần vuốt / lăn một màn: màn cảm ứng và máy tính — xem DESIGN.md)
 │   ├── utils/              ← sanitize
 │   ├── style.css           ← Nạp toàn bộ CSS — mọi trang link file này
 │   └── css/                ← fonts.css (font tự lưu, không tải từ Google), tokens.css (màu, font, khoảng cách — nguồn duy nhất), base.css,
-│                             layout.css (header / footer / nút nổi), home.css, unbox.css (cảnh Mở hộp), pages.css,
+│                             layout.css (header / footer / nút nổi), home.css, unbox.css (cảnh Mở hộp), canh.css (phông núi tuyết), pages.css,
 │                             theme.css (nút Sáng / Tối + giao diện Sáng theo từng mục), print.css (tờ giới thiệu in A4)
 ├── scripts/                ← tao-qr-zalo.mjs (sinh mã QR Zalo khi đổi số), dung-anh-chia-se.mjs (dựng lại ảnh chia sẻ link + biểu tượng web)
 ├── public/                 ← Ảnh, manifest, sitemap, robots, sw.js (tự gỡ cache cũ), chuyen-dong.js (gắn lớp .motion, và .paged
@@ -276,6 +282,9 @@ SAU KHI LÀM: Thống nhất tất cả về 0903.940.171, widget + footer + con
 - **Chuyển động / cuộn:** kiểm bằng quay phim lúc cuộn (Playwright `recordVideo`), không chỉ ảnh tĩnh. Điện thoại: thử bằng
   **cú vuốt thật** ba mức lực (nhẹ / vừa / rất mạnh) + vuốt ngược. Máy Mac có iOS Simulator; máy Windows không có → dùng Chrome
   giả lập cảm ứng (các test "từng màn" trong `tests/e2e`) và nhờ anh thử trên điện thoại thật.
+- **Màn đầu núi tuyết (WebGL):** trình duyệt chạy test không màn hình vẽ bằng phần mềm nên chỉ hiện ảnh nền tĩnh. Muốn chụp / quay đúng
+  bản khách thấy (mây trôi, bình minh) thì mở Chrome đầy đủ có card đồ họa: Playwright `channel: 'chromium'`, trên Windows thêm cờ
+  `--use-angle=d3d11 --ignore-gpu-blocklist`; hoặc xem thẳng trong khung Browser.
 - **Một hệ thiết kế thống nhất**, không chắp vá. Theo mẫu tham khảo thì lấy ý đồ, không chép tiểu tiết trang trí
   (anh đã bỏ dấu "//", biểu tượng ghép bằng chấm).
 - **Chỉ commit / push khi anh đồng ý.** Push lên `main` là Vercel tự đưa lên web https://maldala-duy-duc.vercel.app/
@@ -327,5 +336,5 @@ node generate_policies.cjs        # sinh lại 3 trang pháp lý sau khi sửa h
 ---
 
 *File này được tạo bởi Antigravity AI — 20/02/2026*
-*Cập nhật lần cuối: 01/01/2027 — Thêm cách làm việc với anh Kha, hướng dẫn làm tiếp trên máy khác, chế độ vuốt từng màn*
+*Cập nhật lần cuối: 01/01/2027 — Thêm cách làm việc với anh Kha, hướng dẫn làm tiếp trên máy khác, chế độ vuốt từng màn, màn đầu núi tuyết*
 *Cập nhật khi có thay đổi lớn về brand, architecture, hoặc workflow.*

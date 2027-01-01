@@ -28,3 +28,6 @@ dist-ssr
 # Kết quả chạy Playwright (sinh lại mỗi lần chạy test)
 test-results/
 playwright-report/
+
+# Bản thử giao diện (trang nháp lúc dựng màn đầu núi tuyết; không thuộc web)
+thu/

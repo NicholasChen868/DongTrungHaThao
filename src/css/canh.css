@@ -1,0 +1,256 @@
+/* ===================================
+   CHÂN DUNG GIỮA NÚI TUYẾT (01/01/2027, anh Kha duyệt) — phông nền màn đầu của cảnh Mở hộp
+   Bộ quà thật đứng trên một phiến đá, sau lưng là dãy núi tuyết lúc bình minh (ảnh nền là ảnh AI, data-photo="mau").
+   Chỉ có ở bản cuộn (.motion) + giao diện Tối. Giao diện Sáng, bản tĩnh (giảm chuyển động, không JS) vẫn là màn đầu cũ.
+   Khi người xem cuộn, cảnh tan dần (--canh: 1 → 0, unbox.js đặt) và cảnh Mở hộp tiếp tục như trước.
+
+   Để bộ quà "ăn nhập" với cảnh (nắng sớm thấp, ấm, từ bên TRÁI hơi chếch phía trước), có hai khối lớp phủ đặt đúng lên
+   ảnh bộ quà: .canh-dat = bóng trên mặt đá (sau ảnh), .canh-as = ánh sáng trên từng mặt (trước ảnh). Mọi lớp chỉ phủ lên
+   lúc hiển thị: file ảnh thật không sửa. Toạ độ các mặt đo trên ảnh bộ quà (phần trăm):
+   túi: hông đỏ 1–9, mặt trước 9–47 · hộp: mặt trước 44,3–87,3 (mép trên 38 → 32,5), hông đỏ 87,3–98,5 · lọ: 32–51, từ 56,5 xuống.
+   --nang (0 … 1, canh.js đặt): nắng đã chạm tới bộ quà chưa. Lúc mở trang trời hửng trước, rồi nắng mới tới.
+   =================================== */
+.canh,
+.canh-dat,
+.canh-as {
+  display: none;
+}
+
+/* ---------- Ảnh nền ---------- */
+html.motion:not([data-theme="light"]) .canh {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: clip;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-out);
+}
+
+html.motion:not([data-theme="light"]) .canh.is-on {
+  opacity: 1;
+}
+
+#hero[data-canh="off"] .canh {
+  visibility: hidden;
+}
+
+/* Khung ảnh nền: canh.js đặt cỡ và dời / phóng theo máy quay. Mép dưới tan vào nền (vách đá phía trước vốn tối). */
+.canh-khung {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  opacity: var(--canh, 1);
+  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 99.5%);
+  mask-image: linear-gradient(to bottom, #000 88%, transparent 99.5%);
+}
+
+.canh-nen,
+.canh-song {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Lớp tối cho chữ đọc rõ. Bố cục ngang: tối dần về bên trái (cột chữ). */
+.canh-toi {
+  position: absolute;
+  inset: 0;
+  opacity: var(--canh, 1);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg-primary) 46%, transparent), transparent 14%),
+    linear-gradient(to top, color-mix(in srgb, var(--bg-primary) 50%, transparent), transparent 13%),
+    linear-gradient(to right, color-mix(in srgb, var(--bg-primary) 80%, transparent), color-mix(in srgb, var(--bg-primary) 48%, transparent) 24%, transparent 47%);
+}
+
+/* Bố cục xếp dọc: từ đáy khung nhìn (--hv) trở xuống là khối chữ, nền tối hẳn; phía trên chỉ tối nhẹ sát header */
+.canh--doc .canh-toi {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg-primary) 46%, transparent), transparent 12%),
+    linear-gradient(to bottom, transparent calc(var(--hv, 60%) - 0.75rem), color-mix(in srgb, var(--bg-primary) 88%, transparent) calc(var(--hv, 60%) + 1.75rem), var(--bg-primary) calc(var(--hv, 60%) + 5rem));
+}
+
+/* ---------- Bộ quà khi có cảnh ---------- */
+/* Trước khi unbox.js đặt bộ quà lên phiến đá: chưa hiện (tránh hiện ở chỗ cũ rồi nhảy). JS không chạy thì
+   /chuyen-dong.js bỏ .motion sau 2,5 giây và trang về bản tĩnh; dòng animation dưới là lưới an toàn thứ hai. */
+html.motion:not([data-theme="light"]) .unbox-move[data-shot="tui"]:not(.is-driven) {
+  opacity: 0;
+  animation: canh-cuu 0.01s linear 3s forwards;
+}
+
+@keyframes canh-cuu {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Khung nhìn chỉ hiện dần, không co giãn (bộ quà phải đứng yên trên phiến đá) */
+html.motion:not([data-theme="light"]) .unbox-view {
+  animation-name: canh-vao;
+}
+
+@keyframes canh-vao {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Mép trên của hộp trong ảnh cắt nền bị răng cưa: xén thẳng lại đúng theo mép hộp (chừng 2 điểm ảnh) */
+.motion .unbox-move[data-shot="tui"] > .unbox-shot {
+  clip-path: polygon(0 0, 47.2% 0, 47.2% 37.75%, 87.3% 32.45%, 87.3% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Có cảnh thì không cần mặt bàn và quầng sáng phòng chụp ở màn đầu (màn kết vẫn có) */
+#hero[data-canh] .unbox-move[data-shot="tui"]::after {
+  opacity: var(--b4, 0);
+}
+
+#hero[data-canh] .unbox-glow {
+  opacity: calc(var(--glow, 1) * (1 - var(--canh, 1)));
+}
+
+/* Hai khối lớp phủ: canh.js đặt left / top / width / height trùng khung ảnh bộ quà */
+#hero[data-canh="on"] .canh-dat,
+#hero[data-canh="on"] .canh-as {
+  --muc: color-mix(in srgb, var(--bg-primary) 82%, var(--crimson-deep));
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.canh-dat i,
+.canh-as i {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* ---------- Bóng trên mặt đá (sau ảnh bộ quà) ---------- */
+/* 1. Vũng tối sát quanh chân: chỗ bộ quà che bớt ánh trời */
+.canh-dat > .canh-dat--loang {
+  inset: 88% -6% -3% 6%;
+  border-radius: 50%;
+  filter: blur(9px);
+  opacity: calc(var(--canh, 1) * 0.6);
+  background: radial-gradient(closest-side, var(--muc), transparent);
+}
+
+/* 2. Bóng đổ thật hình: chính hình bộ quà ngả xuống mặt đá, dài sang phải và hơi lùi ra sau; gần chân đậm, xa thì nhạt.
+      Lớp ngoài làm mờ, lớp trong mang hình (clip / mask cắt sau khi làm mờ nên phải tách hai lớp). */
+.canh-dat > .canh-dat--bong {
+  filter: blur(3px);
+  opacity: calc(var(--canh, 1) * var(--nang, 0) * 0.9);
+}
+
+.canh-dat--bong > i {
+  transform-origin: 50% 97.5%;
+  transform: matrix(1, 0, -1.15, 0.17, 0, 0);
+  background: linear-gradient(to top, var(--muc) 8%, color-mix(in srgb, var(--muc) 50%, transparent) 75%, color-mix(in srgb, var(--muc) 28%, transparent));
+  -webkit-mask: url(/images/canh-mat-na.webp) center / 100% 100% no-repeat;
+  mask: url(/images/canh-mat-na.webp) center / 100% 100% no-repeat;
+}
+
+/* 3. Đường tối sát chân: túi, lọ, hộp "chạm" mặt đá */
+.canh-dat > .canh-dat--sat {
+  filter: blur(2.4px);
+  opacity: var(--canh, 1);
+}
+
+.canh-dat--sat > i {
+  background: var(--muc);
+  clip-path: polygon(0.6% 84%, 99.2% 86%, 99.6% 96.4%, 87.8% 99.5%, 51% 98.1%, 48.6% 100.7%, 34.4% 100.7%, 32.2% 95.5%, 9% 96%, 0.4% 92.2%);
+}
+
+/* ---------- Ánh sáng trên từng mặt (trước ảnh bộ quà) ---------- */
+.canh-as > i {
+  mix-blend-mode: multiply;
+  opacity: var(--canh, 1);
+  clip-path: polygon(0 0, 47.2% 0, 47.2% 37.75%, 87.3% 32.45%, 87.3% 0, 100% 0, 100% 100%, 0 100%);
+  -webkit-mask: url(/images/canh-mat-na.webp) center / 100% 100% no-repeat;
+  mask: url(/images/canh-mat-na.webp) center / 100% 100% no-repeat;
+}
+
+/* Nhuộm cả bộ quà theo màu nắng sớm (nắng cam vàng, không phải đèn trắng phòng chụp) */
+.canh-as > .canh-as--nhuom {
+  background: color-mix(in srgb, var(--gold-light) 40%, var(--paper));
+}
+
+/* Mặt trước túi và hộp: sáng phía nắng, tối dần sang phải; tối thêm sát mặt đá */
+.canh-as > .canh-as--mat {
+  background:
+    linear-gradient(90deg, transparent 9%, color-mix(in srgb, var(--muc) 17%, transparent) 46%, color-mix(in srgb, var(--muc) 30%, transparent) 87%),
+    linear-gradient(to top, color-mix(in srgb, var(--muc) 38%, transparent), transparent 13%);
+}
+
+/* Mặt trước hộp: bóng của lọ ngả sang phải lên hộp (trừ chính cái lọ ra), mép trên hơi tối */
+.canh-as > .canh-as--hop {
+  clip-path: polygon(44.3% 38.15%, 87.3% 32.45%, 87.7% 98.4%, 44.3% 98%);
+  background:
+    radial-gradient(14% 31% at 52.5% 91%, color-mix(in srgb, var(--muc) 58%, transparent) 30%, transparent),
+    linear-gradient(to bottom, color-mix(in srgb, var(--muc) 22%, transparent) 33%, transparent 42%);
+  -webkit-mask: url(/images/canh-mat-na.webp) center / 100% 100% no-repeat, radial-gradient(9.6% 22.5% at 41.5% 79.5%, #000 82%, transparent);
+  -webkit-mask-composite: source-out;
+  mask: url(/images/canh-mat-na.webp) center / 100% 100% no-repeat, radial-gradient(9.6% 22.5% at 41.5% 79.5%, #000 82%, transparent);
+  mask-composite: subtract;
+}
+
+/* Hông đỏ của hộp quay lưng với nắng: chìm trong bóng */
+.canh-as > .canh-as--khuat {
+  background: linear-gradient(90deg, transparent 87.25%, color-mix(in srgb, var(--muc) 66%, transparent) 87.45%, color-mix(in srgb, var(--muc) 78%, transparent));
+}
+
+/* Hông đỏ của túi đón nắng: ấm và sáng lên, có viền nắng ở mép ngoài */
+.canh-as > .canh-as--don {
+  mix-blend-mode: screen;
+  opacity: calc(var(--canh, 1) * var(--nang, 0));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold-light) 50%, transparent), color-mix(in srgb, var(--gold-primary) 20%, transparent) 1.8%, color-mix(in srgb, var(--crimson) 30%, transparent) 8.9%, transparent 9.1%);
+}
+
+/* Lọ thủy tinh mờ: sáng ấm bên nắng, tối bên khuất (mép mềm, không lộ hình) */
+.canh-as > .canh-as--lo {
+  mix-blend-mode: soft-light;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--paper) 55%, transparent) 32%, transparent 38.5%, transparent 43%, color-mix(in srgb, var(--ink) 60%, transparent) 51%);
+  -webkit-mask: url(/images/canh-mat-na.webp) center / 100% 100% no-repeat, radial-gradient(10.2% 23.5% at 41.5% 79.5%, #000 70%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: url(/images/canh-mat-na.webp) center / 100% 100% no-repeat, radial-gradient(10.2% 23.5% at 41.5% 79.5%, #000 70%, transparent);
+  mask-composite: intersect;
+}
+
+/* Nắng bắt vào mép trên của túi và của hộp: hai đường sáng mảnh, cho vật có khối */
+.canh-as > .canh-as--vien {
+  mix-blend-mode: screen;
+  opacity: calc(var(--canh, 1) * var(--nang, 0));
+  clip-path: polygon(9% 0.4%, 46.8% 6.3%, 46.8% 7.1%, 9% 1.2%, 9% 50%, 47.2% 50%, 47.2% 37.75%, 87.3% 32.45%, 87.3% 33.15%, 47.2% 38.45%, 47.2% 50%, 9% 50%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--paper) 60%, transparent), color-mix(in srgb, var(--gold-light) 38%, transparent) 88%);
+}
+
+/* Nắng ấm phủ chung lên phía trái */
+.canh-as > .canh-as--nang {
+  mix-blend-mode: soft-light;
+  opacity: calc(var(--canh, 1) * var(--nang, 0));
+  background: linear-gradient(97deg, color-mix(in srgb, var(--gold-light) 80%, transparent), transparent 46%);
+}
+
+/* Vệt nắng lướt qua mặt hộp MỘT lần khi nắng vừa tới (không lặp) */
+.canh-as > .canh-as--loe {
+  mix-blend-mode: screen;
+  background: linear-gradient(104deg, transparent 42%, color-mix(in srgb, var(--paper) 50%, transparent) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat;
+  animation: canh-loe 2s var(--ease-expo) 3.6s both;
+}
+
+@keyframes canh-loe {
+  to {
+    background-position: -30% 0;
+  }
+}
+
+/* Lúc trời chưa hửng: bộ quà còn chìm trong tối, sáng dần theo nắng */
+.canh-as > .canh-as--dem {
+  opacity: calc(var(--canh, 1) * (1 - var(--nang, 0)));
+  background: color-mix(in srgb, var(--bg-primary) 74%, transparent);
+}

@@ -10,6 +10,7 @@
 @import './css/layout.css';
 @import './css/home.css';
 @import './css/unbox.css';
+@import './css/canh.css'; /* chân dung giữa núi tuyết: phông nền màn đầu của cảnh Mở hộp */
 @import './css/pages.css';
 @import './css/print.css';
 @import './css/theme.css'; /* nút Sáng / Tối + giao diện Sáng theo từng mục — đứng cuối để thắng quy tắc chung */

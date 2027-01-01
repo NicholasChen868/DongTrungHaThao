@@ -10,10 +10,13 @@
 // Máy quay có quán tính: nó đuổi theo vị trí cuộn chứ không nhảy theo từng nấc bánh xe chuột, nên chuyển động liền mạch.
 // Lần mở trang đầu chỉ tải ảnh đầu; ba ảnh còn lại tải khi khách bắt đầu cuộn, ảnh nào chưa về thì cảnh trước đứng lại chờ.
 // Cuộn ngược thì lùi. Chỉ chạy khi cảnh đang trong màn hình và máy quay chưa tới nơi; đứng yên thì không tốn gì.
+// Màn đầu ở giao diện Tối có phông núi tuyết (01/01/2027): bộ quà dùng tư thế riêng, đứng trên phiến đá của ảnh nền;
+// phần đặt chỗ + vẽ cảnh nằm ở canh.js, file này chỉ báo cho nó vị trí bộ quà ở mỗi khung hình.
 // Bản tĩnh (giảm chuyển động / không JS) do CSS lo, file này không đụng tới.
 // ===================================
 
 import { isPaged, pagedP, pageAt } from './paged.js';
+import { CANH, taoCanh } from './canh.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, x) => {
@@ -128,6 +131,8 @@ export function initUnbox() {
     const flash = view.querySelector('.unbox-flash');
     if (!M.tui || !M.hop || !M.vien || beats.length !== BEATS.length) throw new Error('Thiếu phần tử của cảnh Mở hộp');
     root.dataset.mode = 'live';
+    // Màn đầu "chân dung giữa núi tuyết" (bản cuộn + giao diện Tối): bộ quà đứng trên phiến đá của ảnh nền (xem canh.js)
+    const canh = taoCanh(root, stage, view);
     // Màn cảm ứng: mỗi lần vuốt một màn (năm điểm dừng, xem paged.js)
     const paged = isPaged();
     if (paged) {
@@ -152,6 +157,8 @@ export function initUnbox() {
     let header = 0;
     let top = 0;
     let run = 1;
+    let vx = 0; // góc trên-trái của khung nhìn trong sân khấu
+    let vy = 0;
 
     const docTop = (el) => el.getBoundingClientRect().top + window.scrollY;
 
@@ -166,6 +173,25 @@ export function initUnbox() {
         tl = timeline(wV, hV, cx, rest);
         const K = keyframes(wV, hV, cx, rest);
         K0 = K[0];
+        // Có cảnh núi tuyết: màn đầu dùng tư thế riêng (bộ quà nhỏ hơn, đứng đúng trên phiến đá); màn kết vẫn là K0
+        vx = view.offsetLeft;
+        vy = view.offsetTop;
+        let trai = 0; // bố cục ngang: mép phải của khối chữ màn đầu (+ một khe), bộ quà không lấn qua
+        if (canh && side.matches) {
+            const left = stage.getBoundingClientRect().left;
+            for (const el of beats[0].children) {
+                const b = el.getBoundingClientRect();
+                if (b.width && b.height) trai = Math.max(trai, b.right - left);
+            }
+            trai += 24;
+        }
+        const tt = canh?.do({ x: vx, y: vy, w: wV, h: hV }, !side.matches, trai);
+        if (tt) {
+            const s = tt.w / T.w;
+            const KS = { U: T.u * s, x: tt.fx - tt.w / 2 - vx + T.ax * s, y: tt.fy - (tt.w / CANH.sp) * CANH.chan - vy + T.ay * s };
+            tl[0] = { p: 0, ...KS };
+            tl[1] = { p: 0.035, ...KS };
+        }
         sTui = (K[1].U * 1.42) / T.u; // ảnh túi to nhất lúc màn trập mở
         sHop = (K[3].U * 1.04) / H.u; // ảnh hộp mở lúc cầm lọ
         M.tui.style.setProperty('--w', `${(T.w * sTui).toFixed(1)}px`);
@@ -237,6 +263,7 @@ export function initUnbox() {
         put(M.tui, { '--x': `${x1.toFixed(2)}px`, '--y': `${y1.toFixed(2)}px`, '--s': (s1 / sTui).toFixed(5) });
         put(L.tui, { '--el': clamp(-x1 / 120).toFixed(3), '--et': clamp(-y1 / 80).toFixed(3), '--eb': clamp((y1 + T.h * s1 - hV) / 80).toFixed(3) });
         show(L.tui, hopOk ? 1 - smooth(0.175, 0.212, p) + smooth(0.855, 0.875, p) : 1);
+        canh?.dat(p, vx + x1, vy + y1, T.w * s1);
 
         // Ảnh hộp mở (+ miếng nét của cái lọ): mở ra bằng màn trập tròn từ nhãn lọ
         const s2 = cam.U / H.u;
@@ -359,6 +386,7 @@ export function initUnbox() {
         new ResizeObserver(() => { if (seen) snap(); seen = true; }).observe(view);
     }
     document.fonts?.ready?.then(snap).catch(() => {});
+    canh?.khiDoi(snap); // đổi giao diện Sáng ↔ Tối: màn đầu đổi giữa tư thế có cảnh và tư thế thường
     for (const ev of ['touchstart', 'pointerdown', 'keydown', 'wheel']) window.addEventListener(ev, loadRest, { once: true, passive: true });
     // Chế độ từng màn: cú vuốt đầu tiên đã sang ngay màn Hộp, nên ba ảnh sau tải sớm (ngay khi trang tải xong, lúc rảnh)
     // thay vì chờ chạm — không ảnh hưởng lần vẽ đầu
