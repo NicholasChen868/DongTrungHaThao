@@ -1049,3 +1049,16 @@ html.paged .lifecycle.is-live .life-shot {
 html.paged .lifecycle.is-live .life-wash {
   transition: opacity 0.6s var(--ease-out);
 }
+
+/* Link mở tờ Chi tiết ở màn chào giá: màn rộng (từ 1280px) viết đủ "Chi tiết sản phẩm" — trên máy tính đây là lối duy nhất
+   tới tờ Chi tiết nên phải đọc là hiểu ngay. Màn hẹp hơn giữ chữ ngắn "Chi tiết" để nằm cùng hàng với giá theo ngày. */
+.offer-more-rest {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .offer-more-rest {
+    display: inline;
+    white-space: pre;
+  }
+}

@@ -124,6 +124,15 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 - [ ] **Hỏi Bố:** có đồng ý đưa câu "Mỗi viên nang tôi làm ra…" ra trang chủ không; dòng người nói "Người làm ra Maldala Duy Đức"
       có đúng không (TASKS đang chờ xác nhận Bố là nhà sản xuất hay phân phối; vế "tôi bỏ cả mẻ" cũng thuộc việc đó).
 
+## Rà lại ở kích thước thật — 01/01/2027 (chờ anh Kha xem rồi mới commit)
+
+Soi 48 màn điện thoại (Tối + Sáng), máy tính 1440 × 900 (tờ Chi tiết, form báo lỗi, chân trang) và khung 877 × 755.
+
+- [x] Thông báo (toast) dời lên ngay dưới header: trước đây nằm sát đáy, khi form thiếu thông tin nó đè lên nút "Gửi thông tin".
+- [x] Link mở tờ Chi tiết ở màn chào giá: màn từ 1280px viết đủ "Chi tiết sản phẩm" (trên máy tính đây là lối duy nhất tới tờ này).
+- [x] Hai test e2e hỏng trên Ubuntu (GitHub): test dấu niêm đo bằng font thật; test nút nổi trang Câu chuyện nhận 3 nấc (Linux) thay vì phải hơn 3.
+- [ ] Chờ lượt chạy trên GitHub để biết hai test đó đã đạt trên Ubuntu chưa.
+
 ## Máy tính: mỗi lần lăn một cảnh — 01/01/2027 (anh Kha yêu cầu; chờ anh xem rồi mới commit)
 
 Anh Kha: trên máy tính "không phải kiểu con lăn chuột nó chậm thì chuyển cảnh chậm", chuyển cảnh không phụ thuộc con lăn.

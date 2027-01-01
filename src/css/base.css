@@ -415,10 +415,12 @@ main:focus {
 }
 
 /* --- Thông báo nhỏ (toast) --- */
+/* Thông báo hiện ngay dưới header (01/01/2027). Trước đây nằm sát đáy màn hình: khi form báo thiếu thông tin,
+   nó đè lên chính nút "Gửi thông tin" và các dòng lỗi dưới ô nhập. */
 .toast {
   position: fixed;
   left: 50%;
-  bottom: var(--space-6);
+  top: calc(var(--header-h) + var(--space-4));
   z-index: var(--z-toast);
   display: flex;
   align-items: flex-start;
@@ -434,7 +436,7 @@ main:focus {
   box-shadow: var(--shadow-lg);
   opacity: 0;
   visibility: hidden;
-  transform: translate(-50%, 16px);
+  transform: translate(-50%, -16px);
   transition: opacity var(--transition-base), transform var(--transition-base), visibility var(--transition-base);
 }
 

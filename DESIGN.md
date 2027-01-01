@@ -111,6 +111,8 @@ Anh Kha: "chuyển cảnh không phụ thuộc con lăn, khi lăn thì qua cản
 - **Vừa một màn ở cửa sổ thấp** (khung Browser của anh Kha 877 × 755): vật thể vòng đời co theo chiều cao màn (nút "Đọc câu chuyện" hết bị cắt); ảnh mục Cách dùng co theo chiều cao màn từ 600px (tiêu đề hết nằm dưới mép màn hình).
 - Chưa thử được ở đây: bàn rê thật (mới giả lập chuỗi sự kiện), Safari, Firefox.
 
+**Thông báo (toast)** hiện ngay dưới header, giữa màn (01/01/2027; trước đó sát đáy màn hình và đè lên nút gửi form khi báo lỗi).
+
 ## Nút nổi Gọi / Zalo (cập nhật 19/12/2026)
 - Cụm hai nút tròn ở góc phải dưới, **mọi cỡ màn hình** (từ 21/12/2026 máy tính cũng có — anh Kha không thấy nút Zalo khi xem ở máy tính). Gọi: nền vàng, biểu tượng điện thoại tối, viền mảnh để tách khỏi mục nền vàng.
 - Tự ẩn (site.js): ở mục Liên hệ, chân trang, khối kêu gọi liên hệ, tờ Chi tiết đang mở, và khi một dòng chữ đi qua chỗ nút. Khối mở đầu có sẵn nút Gọi / Zalo (`data-hide-fab="narrow"`) chỉ ẩn nút nổi ở màn hẹp; trong cảnh Mở hộp chỉ ẩn ở màn đầu và màn chào giá, ba màn giữa nút vẫn hiện. Vạch ngắm đáy của cảnh chừa góc phải cho nút.

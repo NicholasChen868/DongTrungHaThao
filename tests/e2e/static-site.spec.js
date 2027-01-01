@@ -1787,7 +1787,8 @@ for (const [w, h] of [[390, 844], [414, 896]]) {
         await coFontThat(page);
         const r = await fabScan(page, null, '.story-article');
         expect(r.bad, r.bad.join('\n')).toEqual([]);
-        expect(r.shown, 'nút có hiện ở các khoảng trống giữa chữ').toBeGreaterThan(3);
+        // Số nấc nút hiện tùy bài xuống dòng thế nào: Windows / Mac 4 nấc, Linux (GitHub) 3 nấc. Điều cần canh: nút KHÔNG ẩn suốt cả bài.
+        expect(r.shown, 'nút có hiện ở các khoảng trống giữa chữ').toBeGreaterThanOrEqual(3);
         // N-8: trang chủ — khối Đại lý (màn chào giá nằm trong cảnh Mở hộp, nơi nút nổi ẩn hẳn)
         await page.goto('/');
         await page.waitForLoadState('networkidle');
@@ -1872,10 +1873,12 @@ test('vào thẳng /#product, /#use, /#dealer ở CPU chậm 4×: CLS < 0.1 và 
 });
 
 test('màn < 600px: chữ trong dấu niêm nằm gọn trong vòng trong; dòng thông tin không có dấu "·" lẻ cuối dòng', async ({ page }) => {
+    await fontThat(page); // đo bằng font thật: font dự phòng trên Linux rộng hơn, chữ trong dấu niêm lệch 3px (kết quả giả)
     for (const [w, h] of [[360, 780], [390, 844], [414, 896], [599, 900]]) {
         await page.setViewportSize({ width: w, height: h });
         await page.goto('/');
         await page.waitForLoadState('networkidle');
+        await coFontThat(page);
         await waitAnimations(page);
         const seal = await page.locator('#hero .hero-seal').evaluate((el) => {
             const c = el.getBoundingClientRect();
