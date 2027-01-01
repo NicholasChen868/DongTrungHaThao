@@ -2843,6 +2843,8 @@ test('tờ giới thiệu in A4: in trang chủ ra đúng MỘT trang có tên s
     await page.waitForLoadState('networkidle');
     const state = () => page.evaluate(() => ({ open: document.querySelector('#product .product-details').open, theme: document.documentElement.getAttribute('data-theme'), y: window.scrollY }));
     const before = await state();
+    await page.waitForTimeout(4600); // ảnh trong tờ tải sẵn sau 4 giây
+    expect(await page.locator('#product .leaflet img').evaluateAll((im) => im.map((i) => i.complete && i.naturalWidth > 0)), 'ảnh lọ + mã QR đã tải trước khi in').toEqual([true, true]);
     const pdf = await page.pdf({ format: 'A4', preferCSSPageSize: true });
     expect((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 'số trang').toBe(1);
     expect(await state(), 'in xong: tờ đóng lại, giao diện và vị trí cuộn như trước').toEqual(before);
@@ -2858,6 +2860,10 @@ test('tờ giới thiệu in A4: in trang chủ ra đúng MỘT trang có tên s
     expect(text).toContain('1.450.000₫');
     expect(text).toContain(CONTACT.phoneDisplay);
     expect(text).toContain('Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.');
+    // Cuối tờ trải trọn bề ngang tờ (không bị nhét vào một cột), giá và dòng liên hệ mỗi thứ một dòng, cùng một hàng
+    const foot = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const lines = (s) => { const e = document.querySelector(s); return Math.round(r(s).height / parseFloat(getComputedStyle(e).lineHeight)); }; const sheet = r('#product .leaflet'), f = r('.leaflet-print'), price = r('.leaflet-print-price'), contact = r('.leaflet-print-contact'); return { wide: f.width / sheet.width, priceLines: Math.round(price.height / r('#printPrice').height), contactLines: lines('.leaflet-print-contact p'), sameRow: Math.abs((price.top + price.bottom) / 2 - (contact.top + contact.bottom) / 2) < 12, noteLines: lines('.leaflet-print-note') }; });
+    expect(foot.wide).toBeGreaterThan(0.85);
+    expect(foot).toMatchObject({ priceLines: 1, contactLines: 3, sameRow: true, noteLines: 1 });
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     await page.emulateMedia({ media: 'screen' });
     // Trên màn hình: nút in nằm trong tờ Chi tiết (máy tính)

@@ -104,6 +104,11 @@ try {
     else root.removeAttribute('data-theme');
     before = null;
   };
+  // Ảnh trong tờ (ảnh lọ, mã QR) vốn hoãn tải: vài giây sau khi trang tải xong thì tải sẵn, để bấm Ctrl + P lúc nào ảnh cũng đã có
+  // (trước đây in ngay thì hai ô ảnh trống)
+  const warm = () => setTimeout(() => details?.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; }), 4000);
+  if (document.readyState === 'complete') warm();
+  else window.addEventListener('load', warm, { once: true });
   window.addEventListener('beforeprint', prepare);
   window.addEventListener('afterprint', restore);
   document.getElementById('printSheet')?.addEventListener('click', async () => {

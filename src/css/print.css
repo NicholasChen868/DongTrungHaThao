@@ -75,22 +75,36 @@
     animation: none !important;
   }
 
-  /* Thu cả tờ còn 70% để nằm trọn MỘT trang A4, còn dư chừng một phần mười trang (chữ thân ~9pt, vẫn dễ đọc trên giấy) */
+  #product .product-details,
+  #product .product-details-body {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  /* Thu cả tờ còn 86% để nằm trọn MỘT trang A4 và đầy trang (chữ thân ~11pt). Thêm nội dung vào tờ thì in thử lại, giảm số này nếu tràn sang trang hai */
   .leaflet {
-    zoom: 0.7;
+    zoom: 0.86;
     background: none !important;
     box-shadow: none !important;
     break-inside: avoid;
   }
 
+  /* Cuối tờ: trọn bề ngang tờ (tờ là một lưới nhiều cột — không ghi rõ thì khối này bị nhét vào một cột hẹp, chữ gãy từng từ).
+     Một hàng hai bên: giá bên trái, mã QR + cách liên hệ bên phải; câu "không phải là thuốc" một dòng trọn bề ngang ở dưới. */
   .leaflet-print {
-    display: block;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4) var(--space-7);
     margin-top: var(--space-5);
     padding-top: var(--space-5);
     border-top: 1px solid var(--border-strong);
   }
 
   .leaflet-print-price {
+    white-space: nowrap;
     font-size: var(--fs-base);
     line-height: 1.2;
     color: var(--text-secondary);
@@ -98,7 +112,7 @@
 
   #printPrice {
     font-family: var(--font-quote);
-    font-size: var(--fs-xl);
+    font-size: var(--fs-2xl);
     font-weight: var(--fw-semibold);
     color: var(--text-primary);
   }
@@ -107,20 +121,27 @@
     display: flex;
     align-items: center;
     gap: var(--space-5);
-    margin-top: var(--space-4);
     font-size: var(--fs-base);
     line-height: 1.6;
+    white-space: nowrap;
     color: var(--text-primary);
   }
 
   .leaflet-print-contact img {
     flex: none;
-    width: 96px;
-    height: 96px;
+    width: 112px;
+    height: 112px;
+  }
+
+  /* Đoạn chữ trong tờ: chia dòng cho cân, không để lẻ một hai chữ xuống dòng ("… dùng đều 2– / 3 tháng.") */
+  .leaflet p,
+  .leaflet dd,
+  .leaflet li {
+    text-wrap: balance;
   }
 
   .leaflet-print-note {
-    margin-top: var(--space-4);
+    grid-column: 1 / -1;
     font-size: var(--fs-sm);
     line-height: 1.5;
     color: var(--text-secondary);
