@@ -948,14 +948,21 @@ html.paged .site-footer {
   scroll-snap-align: var(--snap, end);
 }
 
-/* Tờ Chi tiết sản phẩm: ở chế độ từng màn, thanh "Chi tiết sản phẩm" đang đóng không chiếm một điểm dừng riêng
+/* Máy tính (lớp .stepped): bấm menu tới Quy trình / Cách dùng / Đại lý thì dừng đúng chỗ của cảnh đó (sát dưới header),
+   không hở 16px của mục phía trên */
+html.stepped :is(.lifecycle, #use, #dealer) {
+  scroll-margin-top: calc(-1 * var(--space-4));
+}
+
+/* (Máy tính, lớp .stepped: cùng cách — mỗi lần lăn một cảnh, tờ Chi tiết mở từ link "Chi tiết".)
+   Tờ Chi tiết sản phẩm: ở chế độ từng màn, thanh "Chi tiết sản phẩm" đang đóng không chiếm một điểm dừng riêng
    (chỉ cao ~150px) mà mở từ link "Chi tiết" ở màn chào giá (main.js). Đang đóng: mục thu về 0 (vẫn là neo của
    /#product, neo này dừng ở màn chào giá). Đang mở: mục là một vùng cuộn tự do nối liền sau màn chào giá. */
 html.paged .section-details {
   scroll-margin-top: calc(100lvh - var(--header-h));
 }
 
-html.paged .section-details:not(:has(.product-details[open])) {
+html:is(.paged, .stepped) .section-details:not(:has(.product-details[open])) {
   height: 0;
   padding-block: 0;
   overflow: hidden;
@@ -970,17 +977,17 @@ html.paged .section-details:has(.product-details[open]) {
   display: none;
 }
 
-html.paged .product-buy--unbox .product-price {
+html:is(.paged, .stepped) .product-buy--unbox .product-price {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   column-gap: var(--space-4);
 }
 
-html.paged .product-buy--unbox .offer-price {
+html:is(.paged, .stepped) .product-buy--unbox .offer-price {
   grid-column: 1 / -1;
 }
 
-html.paged .offer-more {
+html:is(.paged, .stepped) .offer-more {
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -996,21 +1003,21 @@ html.paged .offer-more {
   text-underline-offset: 4px;
 }
 
-html.paged .offer-more svg {
+html:is(.paged, .stepped) .offer-more svg {
   color: var(--accent-text);
 }
 
 /* Dòng "Khoảng 48.000đ mỗi ngày" + link "Chi tiết" luôn nằm một hàng (máy hẹp: chữ nhỏ hơn một cỡ) */
-html.paged .product-buy--unbox .product-price-day {
+html:is(.paged, .stepped) .product-buy--unbox .product-price-day {
   white-space: nowrap;
 }
 
 @media (max-width: 379px) {
-  html.paged .product-buy--unbox .product-price-day {
+  html:is(.paged, .stepped) .product-buy--unbox .product-price-day {
     font-size: var(--fs-sm);
   }
 
-  html.paged .product-buy--unbox .product-price {
+  html:is(.paged, .stepped) .product-buy--unbox .product-price {
     column-gap: var(--space-2);
   }
 }

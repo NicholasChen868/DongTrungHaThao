@@ -16,7 +16,8 @@
       // xem src/modules/paged.js). Gắn ngay ở đây để bố cục đúng từ khung hình đầu, không xô lệch khi JS chính vào.
       var touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
       var snap = window.CSS && CSS.supports && CSS.supports('scroll-snap-stop', 'always');
-      if (touch && snap) document.documentElement.classList.add('paged');
+      // Máy dùng chuột / bàn phím: "mỗi lần lăn một cảnh" (lớp .stepped, initStepScroll trong src/modules/paged.js)
+      document.documentElement.classList.add(touch && snap ? 'paged' : 'stepped');
     }
   } catch (e) { /* bản tĩnh */ }
   // JS chính không chạy được (bị chặn, mất mạng giữa chừng): quá 2,5 giây sau khi trang tải xong mà cảnh vẫn chưa
@@ -24,7 +25,7 @@
   window.addEventListener('load', function () {
     setTimeout(function () {
       var hero = document.querySelector('.unbox');
-      if (hero && hero.getAttribute('data-mode') !== 'live') document.documentElement.classList.remove('motion', 'paged');
+      if (hero && hero.getAttribute('data-mode') !== 'live') document.documentElement.classList.remove('motion', 'paged', 'stepped');
     }, 2500);
   });
 })();

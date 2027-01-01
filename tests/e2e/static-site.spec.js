@@ -53,6 +53,15 @@ const scrollUnbox = async (page, p) => {
     await expect.poll(() => page.locator('#hero').evaluate((el) => Number(el.dataset.progress)), { timeout: 4000 }).toBeCloseTo(Math.min(1, p), 2);
     await page.waitForTimeout(700); // chữ của màn mới hiện xong (tối đa ~0,9 giây có độ trễ từng dòng)
 };
+// Tờ Chi tiết sản phẩm mở từ link "Chi tiết" ở màn chào giá (điện thoại và, từ 01/01/2027, cả máy tính);
+// thanh "Chi tiết sản phẩm" chỉ hiện khi tờ đang mở (bấm để đóng)
+const openSheet = async (page, { keyboard = false } = {}) => {
+    await scrollUnbox(page, 1);
+    const link = page.locator('.offer-more');
+    if (keyboard) { await link.focus(); await page.keyboard.press('Enter'); } else await link.click();
+    await expect(page.locator('#product details.product-details')).toHaveAttribute('open', '');
+    await page.waitForTimeout(700); // trang trượt tới tờ
+};
 // Ảnh túi + hộp + lọ của cảnh (lớp đầu): khung thật trên màn hình
 const unboxTui = (page) => page.locator('.unbox-move[data-shot="tui"] img').boundingBox();
 
@@ -390,9 +399,7 @@ test('AC-3 màn chào giá (kết cảnh Mở hộp) + tờ Chi tiết: giá, gi
     await expect(details).not.toHaveAttribute('open');
     await expect(details.locator('summary')).toHaveText('Chi tiết sản phẩm');
     for (const sel of ['.leaflet-specs', '#productUsage', '#productCert']) await expect(page.locator(`#product ${sel}`), sel).toBeHidden();
-    await details.locator('summary').focus();
-    await page.keyboard.press('Enter');
-    await expect(details).toHaveAttribute('open', '');
+    await openSheet(page, { keyboard: true });
     await expect(page.locator('#productCapsules')).toHaveText('60 viên/hộp');
     await expect(page.locator('#productUsage')).toContainText('Ngày 2 viên');
     await expect(page.locator('#productCert .cert-name')).toContainText('GMP-WHO');
@@ -880,7 +887,8 @@ test('một hệ giao diện trên 7 trang (1280 + 390): cỡ/độ đậm h1 h2
                     // Cảnh ảnh nền (.scene-photo): điện thoại ảnh sát mép trên (đệm trên 0) là cố ý
                     // Cảnh Mở hộp khi đang chạy (html.motion): sân khấu dính tự canh, đệm 0; tờ Chi tiết: đệm gọn --space-7
                     const unboxLive = el.classList.contains('unbox') && document.documentElement.classList.contains('motion') && s.paddingTop === '0px';
-                    const details = el.classList.contains('section-details') && s.paddingTop === allowed.padDetails;
+                    // (tờ đang đóng: mục thu về 0, mở từ link "Chi tiết" ở màn chào giá)
+                    const details = el.classList.contains('section-details') && (s.paddingTop === allowed.padDetails || (!el.querySelector('details[open]') && s.paddingTop === '0px'));
                     if (!el.classList.contains('is-live') && !unboxLive && !details && !(el.classList.contains('scene-photo') && s.paddingTop === '0px') && !allowed.pad.includes(s.paddingTop)) bad.push(`section ${el.id || el.className} đệm ${s.paddingTop}`);
                     if (!allowed.bg.includes(s.backgroundColor)) bad.push(`section ${el.id || el.className} nền ${s.backgroundColor}`);
                 });
@@ -1208,13 +1216,12 @@ test('CR-1 (e) mở "Chi tiết sản phẩm": không tràn ngang, không lỗi 
         await page.setViewportSize({ width, height: 844 });
         await page.goto('/');
         await page.waitForLoadState('networkidle');
-        await page.locator('#product summary').focus();
-        await page.keyboard.press('Enter');
-        await expect(page.locator('#product details')).toHaveAttribute('open', '');
+        await openSheet(page, { keyboard: true });
         // Hiệu ứng "đặt xuống" ngắn (≤ 400ms)
         const ms = await page.locator('.product-details-body').evaluate((el) => parseFloat(getComputedStyle(el).animationDuration) * 1000);
         expect(ms).toBeLessThanOrEqual(400);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width}`).toBeLessThanOrEqual(0);
+        await page.locator('#product summary').focus();
         await page.keyboard.press('Enter');
         await expect(page.locator('#product details')).not.toHaveAttribute('open');
     }
@@ -1348,9 +1355,7 @@ test('mở Chi tiết sản phẩm: tờ thông tin trọn bề ngang, đủ 5 m
         await page.setViewportSize({ width: w, height: h });
         await page.goto('/');
         await page.waitForLoadState('networkidle');
-        await page.locator('#product summary').click();
-        await expect(page.locator('#product details')).toHaveAttribute('open', '');
-        await page.waitForTimeout(450);
+        await openSheet(page);
         const m = await page.evaluate(() => {
             const c = document.querySelector('#product .container');
             const cs = getComputedStyle(c);
@@ -1439,7 +1444,7 @@ test('tờ Chi tiết + thẻ trang Đại lý: mỗi mục đúng 1 icon nhỏ 
     }, [sel, iconSel]);
 
     await page.goto('/');
-    await page.locator('#product summary').click();
+    await openSheet(page);
     const items = await check('.leaflet-specs .leaf-item', '.leaf-label > .icon');
     expect(items).toHaveLength(5);
     for (const it of items) {
@@ -1821,8 +1826,7 @@ test('Lora chỉ ở tiêu đề (h1, h2), số lớn, câu trích Câu chuyện
         expect(r, `${path}: symbol thừa`).toEqual([]);
     }
     await page.goto('/');
-    await page.locator('#product summary').click();
-    await page.waitForTimeout(500);
+    await openSheet(page);
     expect([...new Set(await loraOf())].sort()).toEqual(['dấu niêm', 'h1', 'h2', 'số lớn', 'tên sản phẩm']);
     // Chữ thân, h3, nút, nhãn vẫn là Be Vietnam Pro; đơn vị cạnh số lớn cũng vậy
     expect(await page.evaluate(() => [...document.querySelectorAll('main h3:not(#productName), main .btn, main .section-lead, main .use-fact-unit, main .life-desc')]
@@ -1980,20 +1984,21 @@ test('19/12 cảnh 6: ba con số cách dùng trùng chữ trong data (2 viên, 
     }
 });
 
-test('19/12 thanh "Chi tiết sản phẩm": trọn bề ngang, vùng bấm ≥ 44px, mở / đóng bằng chuột; rời cảnh 4 không còn đường cắt cứng', async ({ page }) => {
+test('19/12 thanh "Chi tiết sản phẩm" (hiện khi tờ đang mở): trọn bề ngang, vùng bấm ≥ 44px, bấm chuột để đóng, đóng rồi thì ẩn; rời cảnh 4 không còn đường cắt cứng', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     const details = page.locator('#product details.product-details');
     const summary = details.locator('summary');
+    await openSheet(page);
     const [sb, cb] = await Promise.all([summary.boundingBox(), page.locator('#product .container').evaluate((c) => { const cs = getComputedStyle(c); const r = c.getBoundingClientRect(); return { left: r.left + parseFloat(cs.paddingLeft), right: r.right - parseFloat(cs.paddingRight) }; })]);
     expect(Math.abs(sb.x - cb.left)).toBeLessThanOrEqual(1);
     expect(Math.abs(sb.x + sb.width - cb.right)).toBeLessThanOrEqual(1);
     expect(sb.height).toBeGreaterThanOrEqual(44);
     await summary.click();
-    await expect(details).toHaveAttribute('open', '');
-    await summary.click();
     await expect(details).not.toHaveAttribute('open');
+    await expect(summary).toBeHidden();
+    await expect(page.locator('#hero .unbox-beat--offer'), 'đóng tờ thì về lại màn chào giá').toHaveClass(/is-current/);
     // Mép dưới sân khấu vòng đời: lớp tan về đúng nền tối của trang (không phải màu viết tay)
     const fade = await page.locator('#process .life-stage').evaluate((st) => { const a = getComputedStyle(st, '::after'); return { content: a.content, bg: a.backgroundImage, h: parseFloat(a.height), stage: st.offsetHeight, events: a.pointerEvents }; });
     expect(fade.content).not.toBe('none');
@@ -2204,7 +2209,7 @@ test('Mở hộp: lớp .motion gắn trước lần vẽ đầu (script nhỏ �
     }
 });
 
-test('Mở hộp: lần mở trang đầu chỉ tải ảnh đầu; ba ảnh còn lại tải khi bắt đầu cuộn; cuộn chuột từng nấc thì máy quay đi liền (không đứng rồi giật)', async ({ page }) => {
+test('Mở hộp: lần mở trang đầu chỉ tải ảnh đầu; ba ảnh còn lại tải khi bắt đầu cuộn; lăn chuột một nấc thì máy quay lướt liền một mạch sang màn kế (không đứng rồi giật)', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const imgs = [];
     page.on('request', (r) => { if (r.resourceType() === 'image' && /that-(hop-mo|lo-|vien-nang)/.test(r.url())) imgs.push(r.url()); });
@@ -2218,11 +2223,12 @@ test('Mở hộp: lần mở trang đầu chỉ tải ảnh đầu; ba ảnh cò
         const tick = () => { window.__s.push([window.scrollY, Number(root.dataset.progress)]); window.__raf = requestAnimationFrame(tick); };
         tick();
     });
-    for (let i = 0; i < 24; i += 1) { await page.mouse.wheel(0, 100); await page.waitForTimeout(90); }
-    await page.waitForTimeout(900);
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(1800);
+    expect(await page.locator('#hero').getAttribute('data-beat'), 'một nấc = sang màn Hộp').toBe('1');
     const s = await page.evaluate(() => { cancelAnimationFrame(window.__raf); return window.__s; });
     expect(imgs.some((u) => /that-hop-mo/.test(u)), 'đã cuộn: tải ảnh hộp mở').toBe(true);
-    // Lúc đang cuộn: phần lớn khung hình máy quay đều nhích (vị trí cuộn thật thì nhảy theo từng nấc rồi đứng)
+    // Lúc trang đang trượt: phần lớn khung hình máy quay đều nhích
     const moving = s.map((r, i) => (i ? r[0] !== s[i - 1][0] : false));
     const a = moving.indexOf(true); const b = moving.lastIndexOf(true);
     const steps = s.slice(a, b + 1).map((r, i, arr) => (i ? Math.abs(r[1] - arr[i - 1][1]) : 0)).slice(1);
@@ -2649,19 +2655,143 @@ test('từng màn: link "Chi tiết" ở màn chào giá mở tờ Chi tiết (c
     await ctx.close();
 });
 
-test('từng màn: máy tính (chuột) giữ cách cuộn liên tục — không .paged, không scroll-snap, thanh Chi tiết vẫn hiện, link "Chi tiết" ẩn; điện thoại xoay ngang màn thấp dùng bản xếp dọc', async ({ page, browser }) => {
+test('từng màn: máy tính (chuột) không dùng .paged / scroll-snap của màn cảm ứng mà dùng lớp .stepped (mỗi lần lăn một cảnh), tờ Chi tiết cũng mở từ link "Chi tiết"; điện thoại xoay ngang màn thấp dùng bản xếp dọc', async ({ page, browser }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    const d = await page.evaluate(() => ({ paged: document.documentElement.classList.contains('paged'), snap: getComputedStyle(document.documentElement).scrollSnapType, stops: [...document.querySelectorAll('.snap-stop')].filter((s) => getComputedStyle(s).display !== 'none').length }));
-    expect(d).toEqual({ paged: false, snap: 'none', stops: 0 });
-    await expect(page.locator('.offer-more')).toBeHidden();
-    await expect(page.locator('#product summary')).toBeVisible();
+    const d = await page.evaluate(() => ({ paged: document.documentElement.classList.contains('paged'), stepped: document.documentElement.classList.contains('stepped'), snap: getComputedStyle(document.documentElement).scrollSnapType, stops: [...document.querySelectorAll('.snap-stop')].filter((s) => getComputedStyle(s).display !== 'none').length }));
+    expect(d).toEqual({ paged: false, stepped: true, snap: 'none', stops: 0 });
+    await scrollUnbox(page, 1);
+    await expect(page.locator('.offer-more')).toBeVisible();
+    await expect(page.locator('#product summary')).toBeHidden();
     const { ctx, page: land } = await touchPage(browser, { width: 844, height: 390 });
     await land.goto('/');
     await land.waitForLoadState('networkidle');
     const s = await land.evaluate(() => ({ motion: document.documentElement.classList.contains('motion'), paged: document.documentElement.classList.contains('paged'), hero: document.getElementById('hero').dataset.mode, life: document.getElementById('process').dataset.mode, over: document.documentElement.scrollWidth - window.innerWidth }));
     expect(s).toEqual({ motion: false, paged: false, hero: 'static', life: 'static', over: 0 });
+    expect(await land.evaluate(() => document.documentElement.classList.contains('stepped')), 'bản tĩnh: cuộn thường').toBe(false);
     await expect(land.locator('#hero .unbox-beat')).toHaveCount(5);
     await ctx.close();
+});
+
+// ===================================
+// 01/01/2027 — MÁY TÍNH: MỖI LẦN LĂN MỘT CẢNH (anh Kha: "chuyển cảnh không phụ thuộc con lăn, khi lăn thì qua cảnh mượt mà")
+// Mở hộp (5 màn) → vòng đời (4 bước) → Cách dùng → Đại lý: lăn chuột, bàn rê, phím đều đi từng cảnh một nhịp cố định.
+// ===================================
+const stepStops = (page) => page.evaluate(() => {
+    const top = (el) => el.getBoundingClientRect().top + window.scrollY;
+    const hero = document.getElementById('hero'); const hs = hero.querySelector('.unbox-stage');
+    const life = document.getElementById('process'); const ls = life.querySelector('.life-stage');
+    const head = parseFloat(getComputedStyle(hs).top);
+    return [...[0, 0.41, 0.605, 0.82, 1].map((p) => top(hero) - head + (hero.offsetHeight - hs.offsetHeight) * p),
+        ...[0, 0.375, 0.625, 0.875].map((p) => top(life) - head + (life.offsetHeight - ls.offsetHeight) * p),
+        top(document.getElementById('use')) - head, top(document.getElementById('dealer')) - head].map(Math.round);
+});
+const stepAt = (page, stops) => page.evaluate((st) => st.findIndex((v) => Math.abs(v - window.scrollY) <= 2), stops);
+// Gửi các nấc lăn [lúc (ms), deltaY] đúng nhịp thật, không chờ trình duyệt trả lời từng nấc (chờ thì nhịp lăn bị giãn ra)
+const roll = async (cdp, ticks) => {
+    const sent = []; const t0 = performance.now();
+    for (const [at, dy] of ticks) {
+        while (performance.now() - t0 < at) await new Promise((r) => setTimeout(r, 1));
+        sent.push(cdp.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 640, y: 400, deltaX: 0, deltaY: dy }));
+    }
+    await Promise.all(sent);
+};
+// Chờ trang và máy quay đứng yên 0,35 giây
+const stepStill = async (page) => {
+    await page.evaluate(() => { window.__last = null; });
+    await page.waitForFunction(() => {
+        const now = [window.scrollY, document.getElementById('hero').dataset.progress, document.getElementById('process').style.getPropertyValue('--life-p')].join('|');
+        if (window.__last !== now) { window.__last = now; window.__since = performance.now(); }
+        return performance.now() - window.__since > 350;
+    }, null, { polling: 50, timeout: 6000 });
+};
+const stepPage = async (page) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(400);
+    await page.mouse.move(640, 400);
+    return { cdp: await page.context().newCDPSession(page), stops: await stepStops(page) };
+};
+const toTop = async (page) => { await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await stepStill(page); };
+
+test('từng cảnh (máy tính): lăn một nấc, lăn một hơi 8 nấc hay vuốt bàn rê đều sang đúng một cảnh, thời gian chuyển cảnh như nhau; phím ↓ / Space / Page Up cũng đi từng cảnh', async ({ page }) => {
+    const { cdp, stops } = await stepPage(page);
+    const time = async (ticks) => {
+        await toTop(page);
+        const t0 = Date.now();
+        await roll(cdp, ticks);
+        await stepStill(page);
+        return { ms: Date.now() - t0, at: await stepAt(page, stops), beat: await page.locator('#hero').getAttribute('data-beat') };
+    };
+    const one = await time([[0, 100]]);
+    const slow = await time([[0, 100], [90, 100], [180, 100]]);
+    const burst = await time(Array.from({ length: 8 }, (_, i) => [i * 40, 100]));
+    // Bàn rê: một cú vuốt, đà trượt 1,5 giây với nấc nhỏ dần
+    const pad = await time(Array.from({ length: 94 }, (_, i) => [i * 16, Math.max(1, Math.round(60 * Math.exp(-(i * 16) / 350)))]));
+    for (const [name, r] of Object.entries({ one, slow, burst, pad })) {
+        expect(r.at, `${name}: dừng đúng cảnh 2`).toBe(1);
+        expect(r.beat, `${name}: chữ màn Hộp`).toBe('1');
+    }
+    // Chuyển cảnh không phụ thuộc con lăn: một nấc, ba nấc chậm hay tám nấc nhanh đều mất chừng ấy thời gian
+    expect(Math.max(one.ms, slow.ms, burst.ms) - Math.min(one.ms, slow.ms, burst.ms), JSON.stringify({ one: one.ms, slow: slow.ms, burst: burst.ms })).toBeLessThan(350);
+    expect(one.ms).toBeLessThan(2200);
+    // Phím
+    await toTop(page);
+    const keys = [];
+    for (const k of ['ArrowDown', 'Space', 'PageDown', 'PageUp']) { await page.keyboard.press(k); await stepStill(page); keys.push(await stepAt(page, stops)); }
+    expect(keys).toEqual([1, 2, 3, 2]);
+});
+
+test('từng cảnh (máy tính): lăn từng nấc đi hết 11 cảnh theo thứ tự rồi cuộn tự do dưới mục Đại lý; lăn ngược lùi từng cảnh; cảnh đang chuyển mà lăn thêm thì không nhảy cóc', async ({ page }) => {
+    test.setTimeout(60000);
+    const { cdp, stops } = await stepPage(page);
+    const seen = [await stepAt(page, stops)];
+    for (let i = 0; i < 10; i += 1) { await roll(cdp, [[0, 100]]); await stepStill(page); seen.push(await stepAt(page, stops)); }
+    expect(seen).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(await page.locator('#process').getAttribute('data-scene'), 'qua đủ bốn bước vòng đời').toBe('4');
+    // Dưới mục Đại lý: cuộn thường, mỗi nấc đi đúng quãng của trình duyệt
+    await roll(cdp, [[0, 100]]);
+    await stepStill(page);
+    const free = await page.evaluate(() => window.scrollY);
+    expect(free).toBeGreaterThan(stops[10] + 50);
+    expect(free).toBeLessThan(stops[10] + 200);
+    // Lăn ngược: về lại mục Đại lý rồi lùi từng cảnh
+    const back = [];
+    for (let i = 0; i < 4; i += 1) { await roll(cdp, [[0, -100]]); await stepStill(page); back.push(await stepAt(page, stops)); }
+    expect(back).toEqual([10, 9, 8, 7]);
+    // Đang chuyển cảnh mà lăn thêm (0,4 giây sau): vẫn chỉ đi một cảnh
+    await roll(cdp, [[0, -100], [40, -100], [400, -100], [440, -100]]);
+    await stepStill(page);
+    expect(await stepAt(page, stops)).toBe(6);
+    // Menu vẫn nhảy thẳng tới mục, dừng đúng chỗ của cảnh
+    await page.evaluate(() => { window.location.hash = '#use'; });
+    await stepStill(page);
+    expect(await stepAt(page, stops)).toBe(9);
+});
+
+test('từng cảnh (máy tính): tờ Chi tiết đang mở là vùng cuộn tự do, lăn hết tờ thì sang vòng đời; cửa sổ 877 × 755 mỗi cảnh nằm trọn một màn (nút "Đọc câu chuyện", mục Cách dùng)', async ({ page }) => {
+    const { cdp, stops } = await stepPage(page);
+    await openSheet(page);
+    const top0 = await page.evaluate(() => Math.round(document.getElementById('product').getBoundingClientRect().top));
+    await roll(cdp, [[0, 100]]);
+    await stepStill(page);
+    const moved = top0 - await page.evaluate(() => Math.round(document.getElementById('product').getBoundingClientRect().top));
+    expect(moved, 'trong tờ: một nấc cuộn một quãng thường').toBeGreaterThan(50);
+    expect(moved).toBeLessThan(200);
+    await page.locator('#product summary').click();
+    await stepStill(page);
+    expect(await stepAt(page, stops), 'đóng tờ: về màn chào giá').toBe(4);
+    await page.setViewportSize({ width: 877, height: 755 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const st = await stepStops(page);
+    for (const i of [5, 6, 7, 8]) {
+        await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), st[i]);
+        await page.waitForTimeout(500);
+        expect(await page.evaluate(() => Math.round(document.querySelector('#process .life-story').getBoundingClientRect().bottom - window.innerHeight)), `bước ${i - 4}: nút nằm trong màn`).toBeLessThanOrEqual(0);
+    }
+    const use = await page.evaluate(() => { const u = document.getElementById('use'); return { h: u.offsetHeight, view: window.innerHeight - document.getElementById('siteHeader').offsetHeight }; });
+    expect(use.h, 'mục Cách dùng nằm trọn một màn').toBeLessThanOrEqual(use.view);
 });

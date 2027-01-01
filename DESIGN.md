@@ -94,8 +94,20 @@ Anh Kha: trên điện thoại "lực vuốt bình thường so với nội dung
 - **Tư thế nghỉ của từng màn Mở hộp** (`modules/paged.js`, `pagedP`): bộ quà → hộp mở nằm trọn khung → cầm lọ → viên nang → bộ quà + chào giá. Quanh mỗi điểm dừng máy quay gần như đứng yên.
 - **Vạch tiến độ** giữa ảnh và chữ thành năm đoạn = năm màn, đoạn đã qua sáng vàng. Lời mời: "Vuốt lên để mở hộp ↑".
 - **Tờ Chi tiết sản phẩm:** thanh "Chi tiết sản phẩm" đang đóng chỉ cao ~150px nên không làm một điểm dừng riêng; ở chế độ này nó mở từ link "Chi tiết ›" cùng hàng với giá theo ngày ở màn chào giá, đóng tờ thì về lại màn chào giá. Neo `/#product` vẫn dừng ở màn chào giá.
-- **Máy tính (chuột, bàn rê):** giữ cách cuộn liên tục như cũ. **Điện thoại xoay ngang** (màn cảm ứng cao ≤ 520px): sân khấu ghim không đủ chỗ cho cả ảnh lẫn chữ → dùng bản xếp dọc thường; xoay máy thì trang tải lại để đổi giữa hai bản.
+- **Máy tính (chuột, bàn rê, bàn phím):** từ 01/01/2027 cũng đi từng cảnh, xem mục "Máy tính: mỗi lần lăn một cảnh" ngay dưới. **Điện thoại xoay ngang** (màn cảm ứng cao ≤ 520px): sân khấu ghim không đủ chỗ cho cả ảnh lẫn chữ → dùng bản xếp dọc thường; xoay máy thì trang tải lại để đổi giữa hai bản.
 - Đã thử bằng cú vuốt thật trên iPhone giả lập (Safari iOS): nhẹ 120pt / 0,3 giây, vừa, và rất mạnh (gần hết màn trong 0,08 giây) đều đi đúng một màn.
+
+## Máy tính: mỗi lần lăn một cảnh (01/01/2027)
+Anh Kha: "chuyển cảnh không phụ thuộc con lăn, khi lăn thì qua cảnh mượt mà". Trước đó cảnh chạy theo vị trí cuộn: từ màn 1 sang màn 2 phải lăn 15–17 nấc, mất 1,4 giây (lăn nhanh) tới 10 giây (lăn chậm), dừng tay thì cảnh đứng lưng chừng.
+- **Cách mới** (máy không phải màn cảm ứng: lớp `.stepped` trên `<html>`, `initStepScroll` trong `modules/paged.js`): một lần lăn — một nấc hay nhiều nấc, nhanh hay chậm — là trang tự trượt tới cảnh kế trong 0,9 giây (đi ngay khi lăn, chậm dần về cuối; máy quay tới nơi sau ~1,1 giây). Lăn ngược thì lùi một cảnh. Phím ↓ ↑, Space, Page Down / Up cũng vậy.
+- **Chuỗi cảnh** giống điện thoại: Mở hộp 5 màn → vòng đời 4 bước → Cách dùng → Đại lý (11 cảnh); dưới mục Đại lý cuộn tự do. Vị trí từng cảnh tính từ bố cục cuộn liên tục sẵn có (tư thế nghỉ `PAGED_STOPS` của cảnh Mở hộp; vòng đời 0 · 0,375 · 0,625 · 0,875).
+- **Một lần lăn** = chuỗi sự kiện cách nhau dưới 0,1 giây. Cảnh đang chuyển mà lăn thêm thì bỏ qua (không nhảy cóc). Lăn liền tay lâu hơn một nhịp: con lăn chuột đi tiếp cảnh kế, còn đà trượt của bàn rê (nấc nhỏ dần) thì không.
+- **Không dùng CSS scroll-snap cho chuột:** đã thử bật chế độ của điện thoại ở cỡ máy tính — lăn từng nấc thì trang bật về cảnh cũ (11 nấc vẫn ở màn 1), lăn một hơi dài thì nhảy ba màn.
+- **Tờ Chi tiết sản phẩm** trên máy tính cũng mở từ link "Chi tiết ›" ở màn chào giá như điện thoại (thanh "Chi tiết sản phẩm" chỉ hiện khi tờ đang mở, bấm để đóng). Tờ đang mở, hay mục nào cao hơn một màn, là vùng cuộn thường; còn cách đầu / cuối vùng chưa tới một màn thì lăn là trượt tới cảnh kế.
+- **Kéo thanh cuộn** rồi thả: trang về cảnh gần nhất. Bấm menu: nhảy thẳng tới mục, dừng đúng chỗ của cảnh.
+- **Đường lùi:** máy bật "giảm chuyển động" hoặc JS lỗi → không có `.stepped`, trang cuộn thường.
+- **Vừa một màn ở cửa sổ thấp** (khung Browser của anh Kha 877 × 755): vật thể vòng đời co theo chiều cao màn (nút "Đọc câu chuyện" hết bị cắt); ảnh mục Cách dùng co theo chiều cao màn từ 600px (tiêu đề hết nằm dưới mép màn hình).
+- Chưa thử được ở đây: bàn rê thật (mới giả lập chuỗi sự kiện), Safari, Firefox.
 
 ## Nút nổi Gọi / Zalo (cập nhật 19/12/2026)
 - Cụm hai nút tròn ở góc phải dưới, **mọi cỡ màn hình** (từ 21/12/2026 máy tính cũng có — anh Kha không thấy nút Zalo khi xem ở máy tính). Gọi: nền vàng, biểu tượng điện thoại tối, viền mảnh để tách khỏi mục nền vàng.

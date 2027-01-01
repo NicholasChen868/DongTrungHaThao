@@ -484,9 +484,9 @@
   margin-top: var(--space-3);
 }
 
-/* Điện thoại màn thấp (cao ≤ 700px): vật thể nhỏ lại một chút để khối chữ ba dòng + nút "Đọc câu chuyện" nằm trọn
-   trong một màn (trước đây nút bị cắt ở mép dưới trên máy 360 × 640) */
-@media (max-width: 959px) and (max-height: 700px) {
+/* Bố cục xếp dọc, màn thấp so với bề ngang (điện thoại cao ≤ 700px, cửa sổ 877 × 755…): vật thể nhỏ lại để khối chữ
+   + nút "Đọc câu chuyện" nằm trọn trong một màn (trước đây nút bị cắt ở mép dưới). Màn đủ cao thì vẫn 84vw như cũ. */
+@media (max-width: 959px) {
   .lifecycle.is-live .life-live {
     --obj-w: min(84vw, calc((100svh - var(--header-h) - 23rem) * 1.2));
   }
@@ -1740,5 +1740,15 @@
 
   .scene-photo-bg::after {
     background: linear-gradient(to left, color-mix(in srgb, var(--bg-primary) 60%, transparent) 0%, transparent 14%);
+  }
+}
+
+/* Mục Cách dùng, bố cục xếp dọc: ảnh co theo chiều cao màn hình để cả mục (ảnh + tiêu đề + ba con số) nằm trọn một màn.
+   Trước đây ở cửa sổ rộng mà thấp (877 × 755) ảnh chiếm hết màn, tiêu đề nằm dưới mép màn hình. Màn đủ cao: như cũ.
+   Chỉ từ 600px (máy tính bảng, cửa sổ máy tính hẹp); điện thoại giữ ảnh trọn bề ngang. Ảnh không nhỏ hơn 17,5rem. */
+@media (min-width: 600px) and (max-width: 959px) {
+  #use .stage {
+    justify-self: center;
+    width: min(100%, max(17.5rem, calc((100svh - var(--header-h) - 28rem) * 1.25)));
   }
 }

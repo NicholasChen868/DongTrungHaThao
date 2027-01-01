@@ -56,7 +56,7 @@ describe('Mở hộp: màn chữ', () => {
 });
 
 // Chế độ "mỗi lần vuốt một màn" (màn cảm ứng): vị trí cuộn → tiến độ cú máy
-import { pagedP, pageAt, PAGED_STOPS, swipeRange } from '../../src/modules/paged.js';
+import { pagedP, pageAt, PAGED_STOPS, swipeRange, stepTarget, stepPlan } from '../../src/modules/paged.js';
 
 describe('chế độ từng màn (paged.js)', () => {
     it('năm điểm dừng cách đều rơi đúng tư thế nghỉ của năm màn, và chữ của màn đó đang hiện', () => {
@@ -93,5 +93,33 @@ describe('chế độ từng màn (paged.js)', () => {
         expect(swipeRange(tops, 2600, 270)).toEqual([3, 4]); // giữa một mục dài: hai điểm dừng hai bên
         expect(swipeRange(tops, 4000, 270)).toEqual([3, 5]);
         expect(swipeRange(tops, 6000, 270)).toEqual([4, 5]); // dưới màn cuối
+    });
+});
+
+// Máy tính: mỗi lần lăn một cảnh (paged.js, initStepScroll)
+describe('chế độ từng cảnh trên máy tính (paged.js)', () => {
+    const stops = [0, 1700, 2500, 3400, 4200, 4900, 5800, 6400, 7000, 7900, 8600];
+    it('lăn xuống tới cảnh kế, lăn lên về cảnh trước; lệch vài px vẫn tính là đang ở cảnh đó', () => {
+        expect(stepTarget(stops, 0, 1)).toBe(1700);
+        expect(stepTarget(stops, 1700, -1)).toBe(0);
+        expect(stepTarget(stops, 1716, 1)).toBe(2500); // menu dừng lệch 16px: không tốn một lần lăn để "về đúng chỗ"
+        expect(stepTarget(stops, 2000, 1)).toBe(2500); // đang lưng chừng (kéo thanh cuộn): tới cảnh kế theo hướng lăn
+        expect(stepTarget(stops, 2000, -1)).toBe(1700);
+        expect(stepTarget(stops, 0, -1)).toBe(null); // đầu trang
+        expect(stepTarget(stops, 8600, 1)).toBe(null); // hết chuỗi cảnh
+    });
+    it('đoạn nội dung dài hơn một màn thì cuộn thường bên trong; còn chưa tới một màn thì trượt tới đầu / cuối đoạn', () => {
+        const view = 730;
+        const free = [[4200, 4900], [7900, 8600], [8600, Infinity]];
+        expect(stepPlan(stops, free, 4200, 1, view)).toBe(4900); // tờ Chi tiết đóng: đoạn ngắn, đi thẳng sang vòng đời
+        expect(stepPlan(stops, free, 8600, 1, view)).toBe(null); // dưới mục Đại lý: cuộn thường
+        expect(stepPlan(stops, free, 9000, -1, view)).toBe(8600); // cách đầu mục Đại lý chưa tới một màn: về đầu mục
+        expect(stepPlan(stops, free, 12000, -1, view)).toBe(null);
+        const open = [0, 1700, 2500, 3400, 4200, 6200, 7100];
+        const sheet = [[4200, 6200]];
+        expect(stepPlan(open, sheet, 4200, 1, view)).toBe(null); // tờ đang mở, cao hơn một màn: đọc bằng cuộn thường
+        expect(stepPlan(open, sheet, 5600, 1, view)).toBe(6200); // gần hết tờ: sang vòng đời
+        expect(stepPlan(open, sheet, 5600, -1, view)).toBe(null);
+        expect(stepPlan(open, sheet, 4600, -1, view)).toBe(4200); // gần đầu tờ: về màn chào giá
     });
 });

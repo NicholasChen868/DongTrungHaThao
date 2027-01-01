@@ -181,7 +181,7 @@ DongTrungHaThao/
 │   ├── site.js             ← Dùng chung mọi trang: menu mobile, header, hiện dần, ẩn/hiện nút nổi Gọi/Zalo
 │   ├── main.js             ← Trang chủ: hiển thị nội dung từ data/ (cả giá theo ngày) + cảnh Mở hộp + vòng đời + form Web3Forms
 │   ├── modules/            ← render-sections.js (sản phẩm, giá theo ngày), unbox.js (cảnh Mở hộp), lifecycle.js (cuộn vòng đời viên nang),
-│   │                         paged.js (màn cảm ứng: mỗi lần vuốt một màn — xem DESIGN.md)
+│   │                         paged.js (mỗi lần vuốt / lăn một màn: màn cảm ứng và máy tính — xem DESIGN.md)
 │   ├── utils/              ← sanitize
 │   ├── style.css           ← Nạp toàn bộ CSS — mọi trang link file này
 │   └── css/                ← tokens.css (màu, font, khoảng cách — nguồn duy nhất), base.css,

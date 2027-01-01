@@ -6,7 +6,7 @@ import './site.js';
 import { renderProduct } from './modules/render-sections.js';
 import { initLifecycle } from './modules/lifecycle.js';
 import { initUnbox } from './modules/unbox.js';
-import { initPagedSwipe } from './modules/paged.js';
+import { initPagedSwipe, initStepScroll } from './modules/paged.js';
 import { product } from '../data/products.js';
 import { CONTACT, WEB3FORMS_ACCESS_KEY } from './config.js';
 
@@ -44,7 +44,7 @@ try {
 try {
   initUnbox();
 } catch (err) {
-  document.documentElement.classList.remove('motion', 'paged');
+  document.documentElement.classList.remove('motion', 'paged', 'stepped');
   console.warn('Lỗi cảnh Mở hộp:', err);
 }
 
@@ -55,7 +55,7 @@ try {
   const sheet = document.getElementById('product');
   const details = sheet?.querySelector('.product-details');
   const more = document.querySelector('.offer-more');
-  const paged = () => document.documentElement.classList.contains('paged');
+  const paged = () => /(^|\s)(paged|stepped)(\s|$)/.test(document.documentElement.className);
   if (sheet && details && more) {
     more.addEventListener('click', (e) => {
       if (!paged()) return;
@@ -89,6 +89,14 @@ try {
   initPagedSwipe();
 } catch (err) {
   console.warn('Lỗi chế độ từng màn:', err);
+}
+
+// Máy tính: mỗi lần lăn chuột một cảnh (lỗi thì bỏ lớp .stepped — trang cuộn liên tục như trước, thanh Chi tiết hiện lại)
+try {
+  initStepScroll();
+} catch (err) {
+  document.documentElement.classList.remove('stepped');
+  console.warn('Lỗi chế độ từng cảnh:', err);
 }
 
 // ===================================

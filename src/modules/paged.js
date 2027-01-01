@@ -107,3 +107,169 @@ export function initPagedSwipe() {
     window.addEventListener('scroll', () => { if (!touching) releaseWhenStill(); }, { passive: true });
     window.addEventListener('click', release, { capture: true }); // bấm menu / link: phải tới được mọi mục
 }
+
+// ===================================
+// MÁY TÍNH — MỖI LẦN LĂN MỘT CẢNH (01/01/2027, anh Kha: "chuyển cảnh không phụ thuộc con lăn, khi lăn thì qua cảnh mượt mà")
+// Trước đây cảnh chạy theo vị trí cuộn: lăn chậm thì chuyển cảnh chậm (màn 1 → 2 mất 1,4 tới 10 giây tùy tay), dừng tay
+// thì cảnh đứng lưng chừng. Giờ một lần lăn (một nấc hay nhiều nấc, nhanh hay chậm), phím ↓ ↑ / Space / Page Down / Up
+// = trang tự trượt tới cảnh kế trong một nhịp cố định. Không dùng CSS scroll-snap cho chuột: đã thử, lăn từng nấc thì
+// trang bật về cảnh cũ, lăn một hơi dài thì nhảy ba cảnh.
+// Các cảnh (cùng chuỗi với điện thoại): Mở hộp 5 màn → vòng đời 4 bước → Cách dùng → Đại lý; dưới Đại lý cuộn tự do.
+// Lớp .stepped trên <html> do public/chuyen-dong.js gắn trước lần vẽ đầu (máy không phải màn cảm ứng).
+// ===================================
+export const STEP_MS = 900; // một lần chuyển cảnh
+const LIFE_STOPS = [0, 0.375, 0.625, 0.875]; // vòng đời: chỗ ảnh + chữ của từng bước đứng yên
+
+export function isStepped() {
+    return document.documentElement.classList.contains('stepped');
+}
+
+// Cảnh kế theo hướng dir (1 xuống, -1 lên) tính từ vị trí y; lệch dưới near px vẫn coi là đang đứng ở cảnh đó
+export function stepTarget(stops, y, dir, near = 24) {
+    if (dir > 0) return stops.find((s) => s > y + near) ?? null;
+    for (let i = stops.length - 1; i >= 0; i -= 1) if (stops[i] < y - near) return stops[i];
+    return null;
+}
+
+// Lăn ở vị trí y theo hướng dir thì làm gì: trả về vị trí cảnh cần trượt tới, hoặc null = để trình duyệt cuộn thường.
+// free: các đoạn [đầu, cuối] có nội dung đọc được (tờ Chi tiết đang mở, mục Cách dùng, dưới mục Đại lý). Đoạn nào dài
+// hơn một màn (view) thì cuộn thường bên trong, còn cách đầu / cuối đoạn chưa tới một màn mới trượt tới đó.
+export function stepPlan(stops, free, y, dir, view) {
+    for (const [a, b] of free) {
+        if (y < a - 2 || y > b + 2 || b - a <= view * 1.05) continue;
+        if (dir > 0 ? b - y > view : y - a > view) return null;
+    }
+    return stepTarget(stops, y, dir);
+}
+
+export function initStepScroll() {
+    const html = document.documentElement;
+    if (!isStepped()) return;
+    const hero = document.getElementById('hero');
+    const life = document.getElementById('process');
+    const use = document.getElementById('use');
+    const dealer = document.getElementById('dealer');
+    const heroStage = hero?.querySelector('.unbox-stage');
+    const lifeStage = life?.querySelector('.life-stage');
+    if (!heroStage || !lifeStage || !use || !dealer || hero.dataset.mode !== 'live' || life.dataset.mode !== 'live') {
+        html.classList.remove('stepped');
+        return;
+    }
+    const docTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+
+    function layout() {
+        const head = parseFloat(getComputedStyle(heroStage).top) || 0;
+        const hTop = docTop(hero) - head;
+        const hRun = Math.max(1, hero.offsetHeight - heroStage.offsetHeight);
+        const lTop = docTop(life) - (parseFloat(getComputedStyle(lifeStage).top) || 0);
+        const lRun = Math.max(1, life.offsetHeight - lifeStage.offsetHeight);
+        const stops = [...PAGED_STOPS.map((p) => hTop + hRun * p), ...LIFE_STOPS.map((p) => lTop + lRun * p), docTop(use) - head, docTop(dealer) - head].map(Math.round);
+        const last = stops.length - 1;
+        return { stops, view: window.innerHeight - head, free: [[stops[4], stops[5]], [stops[last - 1], stops[last]], [stops[last], Infinity]] };
+    }
+    const plan = (dir) => {
+        const g = layout();
+        return stepPlan(g.stops, g.free, window.scrollY, dir, g.view);
+    };
+
+    let raf = 0;
+    let ended = 0;
+    function stop() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+    }
+    function go(to, ms = STEP_MS) {
+        stop();
+        const from = window.scrollY;
+        const t0 = performance.now();
+        const frame = (now) => {
+            const k = Math.min(1, (now - t0) / ms);
+            const e = 1 - (1 - k) ** 3; // đi ngay khi lăn, chậm dần về cuối (máy quay có quán tính riêng nên lúc đầu vẫn êm)
+            window.scrollTo({ top: from + (to - from) * e, behavior: 'instant' });
+            if (k < 1) raf = requestAnimationFrame(frame);
+            else { raf = 0; ended = performance.now(); }
+        };
+        raf = requestAnimationFrame(frame);
+    }
+
+    // Con lăn / bàn rê. Một "lần lăn" = chuỗi sự kiện cách nhau dưới 100ms; mỗi lần lăn chỉ đi một cảnh.
+    // Lăn liền tay lâu hơn một nhịp chuyển cảnh: chỉ con lăn chuột (nấc lớn) mới đi tiếp, đà trượt của bàn rê thì không.
+    let lastAt = 0;
+    let lastDir = 0;
+    let lastSize = 0;
+    let sum = 0;
+    let used = false;
+    window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || e.defaultPrevented || html.classList.contains('nav-open')) return;
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
+        if (!dy) return;
+        const now = performance.now();
+        const dir = Math.sign(dy);
+        const size = Math.abs(dy);
+        // Đà trượt của bàn rê đôi khi hở một nhịp (tới ~0,3 giây) rồi chạy tiếp với nấc nhỏ dần: vẫn là lần lăn cũ
+        const tail = now - lastAt <= 350 && size < 50 && size <= lastSize * 1.2;
+        lastSize = size;
+        if ((now - lastAt > 100 && !tail) || dir !== lastDir) {
+            sum = 0;
+            used = !!raf; // bắt đầu lăn lúc cảnh đang chuyển: không tính là một lần lăn mới
+        }
+        lastAt = now;
+        lastDir = dir;
+        if (raf) {
+            e.preventDefault();
+            return;
+        }
+        const to = plan(dir);
+        if (to === null) return;
+        e.preventDefault();
+        sum += Math.abs(dy);
+        if (used ? Math.abs(dy) >= 50 && now - ended > 150 : sum >= 8) {
+            used = true;
+            go(to);
+        }
+    }, { passive: false });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || html.classList.contains('nav-open')) return;
+        const el = e.target instanceof Element ? e.target : null;
+        if (el?.closest('input, textarea, select, [contenteditable]')) return;
+        let dir = 0;
+        if (e.key === 'ArrowDown' || e.key === 'PageDown') dir = 1;
+        else if (e.key === 'ArrowUp' || e.key === 'PageUp') dir = -1;
+        else if (e.key === ' ' && !el?.closest('a, button, summary, [role="switch"]')) dir = e.shiftKey ? -1 : 1;
+        if (!dir) return;
+        if (raf) {
+            e.preventDefault();
+            return;
+        }
+        const to = plan(dir);
+        if (to === null) return;
+        e.preventDefault();
+        go(to);
+    });
+
+    // Kéo thanh cuộn rồi thả: trang về cảnh gần nhất (trong đoạn nội dung dài thì ở yên, trừ khi sát đầu / cuối đoạn)
+    let dragging = false;
+    function settle() {
+        const g = layout();
+        const y = window.scrollY;
+        if (y > g.stops[g.stops.length - 1]) return;
+        const inside = g.free.find(([a, b]) => y > a && y < b && b - a > g.view * 1.05);
+        if (inside && Math.min(y - inside[0], inside[1] - y) > g.view / 2) return;
+        const to = g.stops.reduce((best, s) => (Math.abs(s - y) < Math.abs(best - y) ? s : best));
+        if (Math.abs(to - y) > 2) go(to, 500);
+    }
+    const drop = () => {
+        if (!dragging) return;
+        dragging = false;
+        settle();
+    };
+    window.addEventListener('mousedown', (e) => {
+        stop(); // bấm chuột (link, menu, thanh cuộn): nhường cho thao tác đó
+        if (e.clientX >= html.clientWidth) dragging = true;
+    }, true);
+    window.addEventListener('mouseup', drop, true);
+    window.addEventListener('mousemove', (e) => { if (e.buttons === 0) drop(); }, true);
+    window.addEventListener('touchstart', stop, { passive: true });
+}

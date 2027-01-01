@@ -116,6 +116,17 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 
 ---
 
+## Máy tính: mỗi lần lăn một cảnh — 01/01/2027 (anh Kha yêu cầu; chờ anh xem rồi mới commit)
+
+Anh Kha: trên máy tính "không phải kiểu con lăn chuột nó chậm thì chuyển cảnh chậm", chuyển cảnh không phụ thuộc con lăn.
+
+- [x] Một lần lăn (nhanh, chậm, một nấc, nhiều nấc) = sang đúng một cảnh trong ~1 giây; lăn ngược lùi một cảnh; phím ↓ ↑ / Space / Page Down / Up cũng vậy.
+- [x] Cùng chuỗi 11 cảnh với điện thoại; dưới mục Đại lý cuộn tự do; kéo thanh cuộn thả ra thì về cảnh gần nhất; menu nhảy thẳng tới mục.
+- [x] Tờ Chi tiết sản phẩm trên máy tính mở từ link "Chi tiết ›" ở màn chào giá (như điện thoại); thanh "Chi tiết sản phẩm" chỉ hiện khi tờ mở.
+- [x] Khung 877 × 755: nút "Đọc câu chuyện" hết bị cắt, mục Cách dùng nằm trọn một màn.
+- [x] 3 test e2e + 2 unit test mới; 10 test cũ cập nhật theo cách mở tờ Chi tiết mới. Chi tiết: DESIGN.md mục "Máy tính: mỗi lần lăn một cảnh".
+- [ ] Anh Kha thử bằng chuột thật và bàn rê (touchpad); Safari / Firefox chưa thử.
+
 ## Vuốt từng màn trên điện thoại — 01/01/2027 (anh Kha yêu cầu, duyệt và cho push)
 
 Anh Kha: vuốt trên điện thoại ở những đoạn đầu trang chủ "bị lướt qua nội dung chứ không khớp", muốn một cách hiển thị khác.
