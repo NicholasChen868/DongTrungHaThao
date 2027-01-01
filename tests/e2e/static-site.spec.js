@@ -906,16 +906,17 @@ test('một hệ giao diện trên 7 trang (1280 + 390): cỡ/độ đậm h1 h2
     }
 });
 
-test('nguồn: 0 Three.js, WebGL chỉ ở canh.js (phông núi tuyết của màn đầu, viết tay), dependencies không đổi, màu hình vẽ + lớp sáng chỉ từ token', async () => {
+test('nguồn: 0 Three.js, WebGL chỉ ở canh-ve.js (phông núi tuyết của màn đầu, viết tay), dependencies không đổi, màu hình vẽ + lớp sáng chỉ từ token', async () => {
     const read = (p) => fs.readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
     for (const file of ['src/modules/lifecycle.js', 'src/main.js', 'index.html', 'tuyen-dai-ly.html', 'cau-chuyen.html']) {
         expect(read(file), file).not.toMatch(/three|webgl/i);
     }
     // 01/01/2027 (anh Kha duyệt màn đầu núi tuyết): WebGL được dùng ở ĐÚNG MỘT file, viết tay, không nhập thư viện nào;
     // canvas do file đó tự tạo (không có thẻ <canvas> trong HTML)
-    const canh = read('src/modules/canh.js');
+    const canh = read('src/modules/canh-ve.js');
     expect(canh).toMatch(/getContext\('webgl'/);
     expect(canh).not.toMatch(/three|^import /im);
+    for (const file of ['src/modules/canh.js', 'src/modules/canh-tho.js']) expect(read(file), file).not.toMatch(/getContext\(|three/i);
     for (const file of ['src/modules/unbox.js', 'src/modules/paged.js', 'src/modules/render-sections.js', 'src/site.js']) expect(read(file), file).not.toMatch(/webgl|getContext\(/i);
     for (const file of ['src/modules/lifecycle.js', 'src/site.js']) expect(read(file), file).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     // Nền dải lụa (canvas) + chùm đèn nón đã gỡ hẳn
@@ -1049,6 +1050,56 @@ test('màn đầu núi tuyết chỉ có ở bản cuộn + giao diện Tối: g
     await expect(page.locator('#hero')).toHaveAttribute('data-canh', 'on');
     await expect(page.locator('#hero .canh')).toBeVisible();
     await ctx.close();
+});
+
+test('màn đầu núi tuyết: phần vẽ dựng ở luồng phụ, luồng chính của trang không mở WebGL lần nào (lúc mở trang không khựng); trình duyệt không cho vẽ ở luồng phụ thì cảnh vẫn hiện', async ({ browser }) => {
+    for (const cu of [false, true]) { // cu: giả lập trình duyệt cũ (không có transferControlToOffscreen)
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+        const page = await ctx.newPage();
+        const loi = [];
+        page.on('pageerror', (e) => loi.push(e.message));
+        const tho = [];
+        page.on('worker', (w) => tho.push(w.url()));
+        await page.addInitScript((cuLa) => {
+            window.__gl = 0;
+            const goc = HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext = function (kieu, ...a) { if (/webgl/.test(kieu)) window.__gl += 1; return goc.call(this, kieu, ...a); };
+            if (cuLa) delete HTMLCanvasElement.prototype.transferControlToOffscreen;
+        }, cu);
+        await page.goto('/');
+        await expect(page.locator('#hero .canh')).toHaveClass(/is-on/);
+        expect(await page.evaluate(() => window.__gl), cu ? 'trình duyệt cũ: dựng trên trang' : 'luồng chính không được mở WebGL').toBe(cu ? 1 : 0);
+        expect(tho.filter((u) => /canh-tho/.test(u)).length).toBe(cu ? 0 : 1);
+        // nắng vẫn tới bộ quà (không kẹt ở lúc trời tối)
+        await expect.poll(() => page.locator('#hero .unbox-view').evaluate((v) => Number(getComputedStyle(v).getPropertyValue('--nang'))), { timeout: 9000 }).toBe(1);
+        expect(loi).toEqual([]);
+        await ctx.close();
+    }
+});
+
+test('bố cục xếp dọc, màn đầu núi tuyết: dấu niêm "Hơn 15 năm" ở góc trời bên trái, không che bộ quà (điện thoại 360 … 430, cửa sổ 708 và 856, máy tính bảng 768, cửa sổ cao 1089), nằm trọn khung, chữ ≥ 10px', async ({ page }) => {
+    for (const [w, h] of [[360, 640], [375, 667], [390, 844], [430, 932], [708, 656], [768, 1024], [856, 794], [1089, 1009]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/');
+        await expect(page.locator('#hero')).toHaveAttribute('data-canh', 'on');
+        // chỉ chờ dấu niêm hiện xong (không chờ vệt sáng lướt qua hộp, dài hơn 5 giây mỗi cỡ)
+        await page.locator('#hero .hero-seal').evaluate((el) => Promise.all(el.getAnimations().map((x) => x.finished)));
+        const r = await page.evaluate(() => {
+            const root = document.getElementById('hero');
+            const n = root.querySelector('.hero-seal').getBoundingClientRect();
+            const t = root.querySelector('.unbox-move[data-shot="tui"] img').getBoundingClientRect();
+            const v = root.querySelector('.unbox-view').getBoundingClientRect();
+            const cx = n.left + n.width / 2; const cy = n.top + n.height / 2;
+            // khoảng cách từ tâm dấu niêm tới điểm gần nhất của khung ảnh bộ quà
+            const d = Math.hypot(Math.max(t.left - cx, 0, cx - t.right), Math.max(t.top - cy, 0, cy - t.bottom));
+            return { ho: d - n.width / 2, trai: n.left, tren: n.top - v.top, co: n.width, chu: parseFloat(getComputedStyle(root.querySelector('.hero-seal-small')).fontSize) };
+        });
+        expect(r.ho, `${w}: dấu niêm che bộ quà`).toBeGreaterThanOrEqual(0);
+        expect(r.trai, `${w}`).toBeGreaterThanOrEqual(8);
+        expect(r.tren, `${w}`).toBeGreaterThanOrEqual(4);
+        expect(r.co, `${w}`).toBeGreaterThanOrEqual(100);
+        expect(r.chu, `${w}`).toBeGreaterThanOrEqual(10);
+    }
 });
 
 test('cảnh Mở hộp: ở mọi cỡ màn hình và mọi màn, chữ không bị ảnh đè (C-2), không tràn ngang', async ({ page }) => {

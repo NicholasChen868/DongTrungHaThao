@@ -130,11 +130,18 @@ Xong là:
 - [x] Vòng vẽ dừng khi màn đầu khuất / tab ẩn; giao diện Sáng, giảm chuyển động, không JS: giữ màn đầu cũ, không tải ảnh nền
 - [x] Build + unit + e2e đạt; các test canh quy tắc cũ được sửa cho đúng quy tắc mới (ghi ở dưới)
 
-Quy tắc đổi theo màn này (anh Kha duyệt): trang chủ có **một** chỗ dùng WebGL và **một** vòng lặp vẽ (`canh.js`), cảnh Mở hộp có **một** ảnh AI
+Quy tắc đổi theo màn này (anh Kha duyệt): trang chủ có **một** chỗ dùng WebGL (`canh-ve.js`) và **một** vòng lặp vẽ (`canh.js`), cảnh Mở hộp có **một** ảnh AI
 làm phông nền; bộ quà ở màn đầu nhỏ hơn trước (khoảng 38% bề ngang thay vì ≥ 45%) để còn thấy núi.
 
 Test sửa kèm (không nới ngưỡng nào ngoài các quy tắc đổi ở trên): test mã QR Zalo trước đây gọi `decode()` ngay sau khi cuộn tới ảnh lazy —
 gọi sớm quá thì Chrome hủy lời gọi (lộ ra khi nhịp khung hình đổi); nay chờ ảnh tự tải xong rồi mới đo, các điều kiểm giữ nguyên.
+
+Vòng sửa sau khi lên web (01/01/2027, anh Kha yêu cầu, duyệt và cho push):
+- [x] Khử nhịp khựng lúc mở trang: phần vẽ chuyển sang luồng phụ. Đo trên Chrome máy này, máy tính 1440 × 900, trình duyệt mở mới:
+      trang bị chặn vì dựng cảnh 484 → 0 ms; khoảng đứng hình do cảnh thêm vào 250 → khoảng 130–150 ms (card đồ họa khởi động, lúc cảnh chưa hiện).
+      Khoảng ~300 ms trước đó là lần vẽ đầu của trình duyệt, bản chưa có cảnh núi cũng vậy.
+- [x] Điện thoại và mọi cửa sổ xếp dọc: dấu niêm "Hơn 15 năm" lên góc trời bên trái, không che túi (giao diện Tối; giao diện Sáng giữ chỗ cũ)
+- [x] Test mới: luồng chính không mở WebGL + đường dự phòng cho trình duyệt cũ; dấu niêm không che bộ quà ở 8 cỡ cửa sổ xếp dọc (360 … 1089)
 
 Chưa kiểm / còn lại:
 - Chưa thử trên điện thoại thật, Safari, Firefox (mới đo trên Chrome máy này: 60 hình / giây, kể cả giả lập CPU chậm 4 lần).

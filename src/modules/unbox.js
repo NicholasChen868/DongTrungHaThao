@@ -200,7 +200,19 @@ export function initUnbox() {
         M.hop.classList.add('is-driven');
         // Dấu niêm "Hơn 15 năm": đè lên góc dưới-trái của bộ quà ở tư thế mở đầu (màn hình cao hay thấp đều bám theo ảnh)
         const seal = view.querySelector('.unbox-seal');
-        if (seal) {
+        // Xếp dọc (điện thoại, máy tính bảng, cửa sổ cao) có cảnh núi tuyết: bộ quà nhỏ hơn nên dấu niêm lên góc trời bên trái,
+        // không che túi. Cỡ theo khoảng trời phía trên bộ quà (100 … 112px, từ 680px trở lên tới 128px)
+        const troi = !!tt && !side.matches;
+        seal?.classList.toggle('is-troi', troi);
+        if (seal && troi) {
+            const dinh = tt.fy - (tt.w / CANH.sp) * CANH.chan - vy; // đỉnh bộ quà trong khung nhìn
+            const gutter = parseFloat(getComputedStyle(gutterBox).paddingLeft) || 10;
+            const size = clamp(dinh - 18, 100, tablet.matches ? 128 : 112);
+            seal.style.setProperty('--seal', `${size.toFixed(0)}px`);
+            seal.style.setProperty('--sx', `${(gutter - 6).toFixed(1)}px`);
+            seal.style.setProperty('--sy', `${clamp(dinh - size - 6, 6, 12).toFixed(1)}px`);
+        } else if (seal) {
+            seal.style.removeProperty('--seal');
             const s0 = tl[0].U / T.u;
             const size = seal.offsetWidth;
             // Xếp dọc: mép trái dấu niêm không ra ngoài lề chữ quá 6px (hình tròn nhô nhẹ để nhìn thẳng hàng với chữ)

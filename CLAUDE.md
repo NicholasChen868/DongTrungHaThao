@@ -185,8 +185,9 @@ DongTrungHaThao/
 │   ├── config.js           ← SĐT, Zalo, key Web3Forms cho JS (form, toast); số hiển thị đã chép trong HTML — đổi số xem TASKS.md
 │   ├── site.js             ← Dùng chung mọi trang: menu mobile, header, hiện dần, ẩn/hiện nút nổi Gọi/Zalo
 │   ├── main.js             ← Trang chủ: hiển thị nội dung từ data/ (cả giá theo ngày) + cảnh Mở hộp + vòng đời + form Web3Forms
-│   ├── modules/            ← render-sections.js (sản phẩm, giá theo ngày), unbox.js (cảnh Mở hộp), canh.js (phông núi tuyết của màn đầu: chỗ DUY NHẤT dùng WebGL
-│   │                         và vòng lặp vẽ, tự dừng khi khuất), lifecycle.js (cuộn vòng đời viên nang),
+│   ├── modules/            ← render-sections.js (sản phẩm, giá theo ngày), unbox.js (cảnh Mở hộp), canh.js (phông núi tuyết của màn đầu: đặt chỗ, bình minh,
+│   │                         vòng lặp vẽ tự dừng khi khuất), canh-ve.js (chỗ DUY NHẤT dùng WebGL), canh-tho.js (luồng phụ chạy canh-ve.js
+│   │                         để mở trang không khựng), lifecycle.js (cuộn vòng đời viên nang),
 │   │                         paged.js (mỗi lần vuốt / lăn một màn: màn cảm ứng và máy tính — xem DESIGN.md)
 │   ├── utils/              ← sanitize
 │   ├── style.css           ← Nạp toàn bộ CSS — mọi trang link file này

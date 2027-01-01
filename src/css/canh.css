@@ -114,6 +114,15 @@ html.motion:not([data-theme="light"]) .unbox-view {
   opacity: calc(var(--glow, 1) * (1 - var(--canh, 1)));
 }
 
+/* Bố cục xếp dọc: dấu niêm "Hơn 15 năm" ở góc trời bên trái (unbox.js đặt chỗ + cỡ), chữ nhỏ co theo cỡ dấu để nằm gọn trong vòng */
+.motion .unbox-seal.hero-seal.is-troi {
+  padding: 0;
+}
+
+.unbox-seal.is-troi .hero-seal-small {
+  font-size: min(var(--fs-xs), calc(var(--seal) * 0.107));
+}
+
 /* Hai khối lớp phủ: canh.js đặt left / top / width / height trùng khung ảnh bộ quà */
 #hero[data-canh="on"] .canh-dat,
 #hero[data-canh="on"] .canh-as {
