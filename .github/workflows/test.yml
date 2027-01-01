@@ -13,7 +13,10 @@ jobs:
       - run: npm test
 
   e2e:
-    runs-on: ubuntu-latest
+    # Giữ ở Ubuntu 24.04: "ubuntu-latest" của GitHub đã lên 26.04, Playwright 1.58 chưa hỗ trợ bản đó nên không cài được
+    # trình duyệt và test không chạy. Khi nâng Playwright lên bản hỗ trợ 26.04 thì đổi lại "ubuntu-latest" được.
+    runs-on: ubuntu-24.04
+    # Test hỏng thì phần "e2e" hiện dấu đỏ, nhưng không làm đỏ cả lượt kiểm tra
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +27,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: npm run test:e2e || echo "⚠️ E2E tests have failures — review needed"
+      - run: npm run test:e2e
 
   lighthouse:
     runs-on: ubuntu-latest
