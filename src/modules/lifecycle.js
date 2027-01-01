@@ -8,6 +8,8 @@
 // Giảm chuyển động / JS lỗi: giữ danh sách bước tĩnh (CSS), không đăng ký gì.
 // ===================================
 
+import { isPaged } from './paged.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SCENES = 6; // 4 bước + Thành phẩm + Cách dùng khi cả hai đứng sau vòng đời; trang chủ từ 19/12/2026 chỉ có Cách dùng phía sau → 5 (xem initLifecycle)
 const BAR_AMP = 4; // px — biên độ sợi
@@ -67,12 +69,17 @@ export function initLifecycle() {
     const scenes = product && tail.length === 2 ? SCENES : 4 + tail.length;
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
+    // Bản cuộn chỉ bật khi đầu trang đã gắn lớp .motion (public/chuyen-dong.js): máy bật "giảm chuyển động" và điện thoại
+    // xoay ngang màn thấp thì dùng danh sách bước tĩnh, cùng lúc với cảnh Mở hộp
+    if (reduce || !document.documentElement.classList.contains('motion')) {
         life.dataset.mode = 'static';
         return;
     }
     life.classList.add('is-live');
     life.dataset.mode = 'live';
+    // Màn cảm ứng: mỗi lần vuốt một bước (bốn điểm dừng, xem paged.js). Ở chế độ này quãng cuộn của vòng đời là ba bước:
+    // điểm dừng k rơi đúng giữa bước k + 1 (t = k + 0,5), chỗ ảnh và chữ của bước đó đứng yên.
+    const paged = isPaged();
     // Vùng vòng đời vừa cao thêm 4 màn → nếu khách mở thẳng một neo (vd. /#product) thì cuộn lại cho đúng
     const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
     if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
@@ -125,7 +132,7 @@ export function initLifecycle() {
         const run = Math.max(1, life.offsetHeight - stage.offsetHeight);
         const header = parseFloat(getComputedStyle(stage).top) || 0;
         const p = clamp((y + header - lifeTop) / run); // tiến độ cảnh 1–4
-        const t = p * 4;
+        const t = paged ? 0.5 + p * 3 : p * 4;
 
         // Ảnh + nền + chữ của cảnh 1–4 (ảnh 2–4 gắn src khi sắp cần)
         const scrolled = y > 0;

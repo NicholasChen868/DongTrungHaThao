@@ -850,3 +850,181 @@ html.motion .section-details {
 html:not(.motion) .section-details {
   scroll-margin-top: calc(22rem + var(--section-y));
 }
+
+/* ===================================
+   MỖI LẦN VUỐT MỘT MÀN — màn cảm ứng (lớp .paged trên <html>, xem modules/paged.js; 01/01/2027)
+   Phần đầu trang chủ thành một chuỗi màn: Mở hộp (5 màn) → vòng đời (4 bước) → Cách dùng → Đại lý, mỗi màn là một
+   điểm dừng bắt buộc (scroll-snap-stop: always): vuốt mạnh hay nhẹ cũng dừng đúng màn kế tiếp. Từ mục Đại lý trở xuống
+   cuộn tự do như thường (mục cao hơn màn hình thì trình duyệt cho cuộn tự do bên trong).
+   =================================== */
+html.paged {
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: calc(var(--header-h) + 1px); /* mục dừng sát ngay dưới header (cao 68px + 1px viền đáy) */
+}
+
+/* Điểm dừng k (có sẵn trong HTML để trình duyệt dừng đúng ngay từ lần vẽ đầu): cách đầu mục k bước.
+   Một bước = 64% chiều cao màn hình: sân khấu đứng yên nên quãng cuộn không nhìn thấy, bước ngắn giúp một cú vuốt nhẹ
+   (kéo chừng một phần ba màn hình) cũng sang được màn kế tiếp; vuốt mạnh vẫn chỉ đi một màn. */
+.snap-stop {
+  display: none;
+}
+
+html.paged {
+  --step: 64svh;
+}
+
+html.paged .snap-stop {
+  position: absolute;
+  top: calc(var(--k, 0) * var(--step));
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.snap-stop[data-k="1"] {
+  --k: 1;
+}
+
+.snap-stop[data-k="2"] {
+  --k: 2;
+}
+
+.snap-stop[data-k="3"] {
+  --k: 3;
+}
+
+.snap-stop[data-k="4"] {
+  --k: 4;
+}
+
+/* Cảnh Mở hộp: năm điểm dừng, bốn bước cuộn */
+html.paged.motion #hero.unbox {
+  --unbox-run: calc(4 * var(--step));
+  position: relative;
+}
+
+/* Vòng đời: sân khấu một màn + ba bước cuộn (bốn điểm dừng) */
+html.paged .lifecycle {
+  position: relative;
+}
+
+html.paged .lifecycle.is-live {
+  height: calc(100svh - var(--header-h) + 3 * var(--step));
+}
+
+@container style(--js-wait: 1) {
+  html.paged .lifecycle:not([data-mode]) {
+    height: calc(100svh - var(--header-h) + 3 * var(--step));
+  }
+}
+
+/* Các mục sau: dừng ở đầu mục. Cách dùng và Đại lý là hai màn cuối của chuỗi (không vuốt lố qua được) */
+html.paged .home-main > section:not(.unbox):not(.lifecycle):not(.section-details) {
+  scroll-snap-align: start;
+}
+
+html.paged #use,
+html.paged #dealer {
+  scroll-snap-stop: always;
+}
+
+html.paged .site-footer {
+  scroll-snap-align: end;
+}
+
+/* Tờ Chi tiết sản phẩm: ở chế độ từng màn, thanh "Chi tiết sản phẩm" đang đóng không chiếm một điểm dừng riêng
+   (chỉ cao ~150px) mà mở từ link "Chi tiết" ở màn chào giá (main.js). Đang đóng: mục thu về 0 (vẫn là neo của
+   /#product, neo này dừng ở màn chào giá). Đang mở: mục là một vùng cuộn tự do nối liền sau màn chào giá. */
+html.paged .section-details {
+  scroll-margin-top: calc(100lvh - var(--header-h));
+}
+
+html.paged .section-details:not(:has(.product-details[open])) {
+  height: 0;
+  padding-block: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+html.paged .section-details:has(.product-details[open]) {
+  scroll-snap-align: start;
+}
+
+.offer-more {
+  display: none;
+}
+
+html.paged .product-buy--unbox .product-price {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-4);
+}
+
+html.paged .product-buy--unbox .offer-price {
+  grid-column: 1 / -1;
+}
+
+html.paged .offer-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-block: -12px; /* vùng bấm cao 44px mà không làm dòng cao thêm */
+  padding: 12px 0 12px 12px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-gold);
+  text-underline-offset: 4px;
+}
+
+html.paged .offer-more svg {
+  color: var(--accent-text);
+}
+
+/* Dòng "Khoảng 48.000đ mỗi ngày" + link "Chi tiết" luôn nằm một hàng (máy hẹp: chữ nhỏ hơn một cỡ) */
+html.paged .product-buy--unbox .product-price-day {
+  white-space: nowrap;
+}
+
+@media (max-width: 379px) {
+  html.paged .product-buy--unbox .product-price-day {
+    font-size: var(--fs-sm);
+  }
+
+  html.paged .product-buy--unbox .product-price {
+    column-gap: var(--space-2);
+  }
+}
+
+/* Vạch tiến độ thành năm đoạn = năm màn; đoạn của các màn đã qua và màn đang xem sáng vàng */
+html.paged .unbox-stage > .container::before,
+html.paged .unbox-stage > .container::after {
+  height: 2px;
+  -webkit-mask-image: repeating-linear-gradient(to right, #000 0, #000 calc(20% - 6px), transparent calc(20% - 6px), transparent 20%);
+  mask-image: repeating-linear-gradient(to right, #000 0, #000 calc(20% - 6px), transparent calc(20% - 6px), transparent 20%);
+  -webkit-mask-size: calc(100% + 6px) 100%;
+  mask-size: calc(100% + 6px) 100%;
+}
+
+html.paged .unbox-stage > .container::after {
+  transform: none;
+  clip-path: inset(0 calc((1 - var(--unbox-fill, 0.2)) * 100%) 0 0);
+  transition: clip-path 0.45s var(--ease-out);
+}
+
+/* Vòng đời ở chế độ từng màn: trang nhảy một bước trong ~0,3 giây nên ảnh và nền của bước đổi bằng chuyển tiếp riêng
+   (mềm, ~0,6 giây) thay vì bám sát từng điểm cuộn — không thành một nhát cắt cảnh */
+html.paged .lifecycle.is-live .life-shot {
+  transition: opacity 0.55s var(--ease-out), translate 0.7s var(--ease-out), scale 0.7s var(--ease-out);
+}
+
+html.paged .lifecycle.is-live .life-wash {
+  transition: opacity 0.6s var(--ease-out);
+}

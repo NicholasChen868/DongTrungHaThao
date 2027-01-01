@@ -180,13 +180,15 @@ DongTrungHaThao/
 │   ├── config.js           ← SĐT, Zalo, key Web3Forms cho JS (form, toast); số hiển thị đã chép trong HTML — đổi số xem TASKS.md
 │   ├── site.js             ← Dùng chung mọi trang: menu mobile, header, hiện dần, ẩn/hiện nút nổi Gọi/Zalo
 │   ├── main.js             ← Trang chủ: hiển thị nội dung từ data/ (cả giá theo ngày) + cảnh Mở hộp + vòng đời + form Web3Forms
-│   ├── modules/            ← render-sections.js (sản phẩm, giá theo ngày), unbox.js (cảnh Mở hộp), lifecycle.js (cuộn vòng đời viên nang)
+│   ├── modules/            ← render-sections.js (sản phẩm, giá theo ngày), unbox.js (cảnh Mở hộp), lifecycle.js (cuộn vòng đời viên nang),
+│   │                         paged.js (màn cảm ứng: mỗi lần vuốt một màn — xem DESIGN.md)
 │   ├── utils/              ← sanitize
 │   ├── style.css           ← Nạp toàn bộ CSS — mọi trang link file này
 │   └── css/                ← tokens.css (màu, font, khoảng cách — nguồn duy nhất), base.css,
 │                             layout.css (header / footer / nút nổi), home.css, unbox.css (cảnh Mở hộp), pages.css,
 │                             theme.css (nút Sáng / Tối + giao diện Sáng theo từng mục)
-├── public/                 ← Ảnh, manifest, sitemap, robots, sw.js (tự gỡ cache cũ), chuyen-dong.js (gắn lớp .motion trước lần vẽ đầu),
+├── public/                 ← Ảnh, manifest, sitemap, robots, sw.js (tự gỡ cache cũ), chuyen-dong.js (gắn lớp .motion, và .paged
+│                             cho màn cảm ứng, trước lần vẽ đầu),
 │                             giao-dien.js (mọi trang: gắn data-theme="light" trước lần vẽ đầu nếu người xem đã chọn Sáng)
 └── tests/                  ← Vitest (unit) + Playwright (e2e/static-site.spec.js)
 ```
@@ -265,6 +267,36 @@ SAU KHI LÀM: Thống nhất tất cả về 0903.940.171, widget + footer + con
 1. **Luôn `git pull` trước khi bắt đầu**
 2. Chỉ commit / push khi anh Kha đồng ý
 
+## 🧭 CÁCH LÀM VIỆC VỚI ANH KHA (ghi 01/01/2027 để phiên ở máy khác làm đúng ngay)
+
+- **Xưng hô:** anh Kha gọi "em", em gọi "anh". Trả lời tiếng Việt, nói kết quả trước, ngắn gọn.
+- **Duyệt bằng mắt, chấm điểm theo vòng** ("lên 8đ", "lên 9,5đ"): mỗi vòng mở localhost cho anh xem (khung Browser của app
+  Claude nếu có) và kiểm ở **đúng cỡ khung anh đang xem** — khung của anh không theo cỡ chuẩn (đã từng 530, 813, 1024, 1667px).
+- **Chuyển động / cuộn:** kiểm bằng quay phim lúc cuộn (Playwright `recordVideo`), không chỉ ảnh tĩnh. Điện thoại: thử bằng
+  **cú vuốt thật** ba mức lực (nhẹ / vừa / rất mạnh) + vuốt ngược. Máy Mac có iOS Simulator; máy Windows không có → dùng Chrome
+  giả lập cảm ứng (các test "từng màn" trong `tests/e2e`) và nhờ anh thử trên điện thoại thật.
+- **Một hệ thiết kế thống nhất**, không chắp vá. Theo mẫu tham khảo thì lấy ý đồ, không chép tiểu tiết trang trí
+  (anh đã bỏ dấu "//", biểu tượng ghép bằng chấm).
+- **Chỉ commit / push khi anh đồng ý.** Push lên `main` là Vercel tự đưa lên web https://maldala-duy-duc.vercel.app/
+  (khoảng nửa phút). Sau khi push: kiểm trên web thật rồi gửi anh URL.
+
+## 💻 LÀM TIẾP TRÊN MÁY KHÁC (Windows / Mac)
+
+```bash
+git clone https://github.com/NicholasChen868/DongTrungHaThao.git
+cd DongTrungHaThao
+npm install
+npx playwright install chromium   # trình duyệt cho test e2e
+npm run dev                       # xem ở http://localhost:5173
+npm run build                     # BẮT BUỘC trước khi chạy e2e (test chạy trên thư mục dist)
+npm test                          # unit test
+npx playwright test               # e2e, khoảng 6 phút
+node generate_policies.cjs        # sinh lại 3 trang pháp lý sau khi sửa header / footer chung
+```
+
+- Node 20 trở lên (đang dùng 24). Mọi file chữ dùng xuống dòng LF trên mọi máy (`.gitattributes`).
+- Việc đang dở và lịch sử từng đợt: `TASKS.md`. Quy ước giao diện, hiệu ứng: `DESIGN.md`.
+
 ## ⚠️ NHỮNG ĐIỀU TUYỆT ĐỐI KHÔNG LÀM
 
 1. ❌ Thay ảnh thật bằng ảnh AI mà không hỏi
@@ -294,5 +326,5 @@ SAU KHI LÀM: Thống nhất tất cả về 0903.940.171, widget + footer + con
 ---
 
 *File này được tạo bởi Antigravity AI — 20/02/2026*
-*Cập nhật lần cuối: 22/02/2026 — Thêm Luật Số 0 (Tiếng Việt, phân vai, GitHub Actions)*
+*Cập nhật lần cuối: 01/01/2027 — Thêm cách làm việc với anh Kha, hướng dẫn làm tiếp trên máy khác, chế độ vuốt từng màn*
 *Cập nhật khi có thay đổi lớn về brand, architecture, hoặc workflow.*

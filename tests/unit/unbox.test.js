@@ -54,3 +54,35 @@ describe('Mở hộp: màn chữ', () => {
         expect(beatAt(0.115)).toBe(-1); // giữa hai màn: chữ cũ tan trước khi chữ mới hiện
     });
 });
+
+// Chế độ "mỗi lần vuốt một màn" (màn cảm ứng): vị trí cuộn → tiến độ cú máy
+import { pagedP, pageAt, PAGED_STOPS } from '../../src/modules/paged.js';
+
+describe('chế độ từng màn (paged.js)', () => {
+    it('năm điểm dừng cách đều rơi đúng tư thế nghỉ của năm màn, và chữ của màn đó đang hiện', () => {
+        [0, 0.25, 0.5, 0.75, 1].forEach((s, k) => {
+            expect(pagedP(s)).toBeCloseTo(PAGED_STOPS[k], 3);
+            expect(beatAt(pagedP(s))).toBe(k);
+            expect(pageAt(pagedP(s))).toBe(k);
+        });
+    });
+    it('quanh mỗi điểm dừng máy quay gần như đứng yên (lệch ±3% quãng cuộn vẫn là màn đó)', () => {
+        [0.25, 0.5, 0.75].forEach((s, i) => {
+            for (const d of [-0.03, 0.03]) {
+                expect(Math.abs(pagedP(s + d) - pagedP(s))).toBeLessThan(0.02);
+                expect(beatAt(pagedP(s + d))).toBe(i + 1);
+            }
+        });
+    });
+    it('đi một chiều, không nhảy cóc: s tăng thì p tăng, từ 0 tới 1', () => {
+        let prev = -1;
+        for (let s = 0; s <= 1.0001; s += 0.005) {
+            const p = pagedP(s);
+            expect(p).toBeGreaterThanOrEqual(prev);
+            expect(p - Math.max(prev, 0)).toBeLessThan(0.02); // bước 0,5% quãng cuộn không làm máy quay nhảy quá 2%
+            prev = p;
+        }
+        expect(pagedP(-1)).toBe(0);
+        expect(pagedP(2)).toBe(1);
+    });
+});

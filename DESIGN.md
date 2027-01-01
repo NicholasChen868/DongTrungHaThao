@@ -85,6 +85,17 @@ Trang chủ mở đầu bằng **một lần mở hộp**, nói với người m
 - **Đường lùi:** máy bật "giảm chuyển động" hoặc tắt JS → không có `.motion`, năm khối chữ + ảnh xếp dọc. JS chính không chạy được (bị chặn, mất mạng) → `chuyen-dong.js` tự bỏ `.motion` sau 2,5 giây. JS lỗi khi dựng cảnh → `main.js` bỏ `.motion`.
 - **Thứ tự trang chủ:** Mở hộp → tờ Chi tiết → Vòng đời 4 bước (đếm "01 / 04"; thanh tiến trình 5 nút = 4 bước + Cách dùng) → Cách dùng → Đại lý → Liên hệ. Việc còn lại: TASKS.md.
 
+## Màn cảm ứng: mỗi lần vuốt một màn (01/01/2027)
+Anh Kha: trên điện thoại "lực vuốt bình thường so với nội dung hiển thị ra nó bị trượt nhau". Nguyên nhân: phần đầu trang chủ chạy theo vị trí cuộn liên tục, mà một cú vuốt có quán tính đi xa 1,5 – 3 màn hình nên lướt qua cả một màn chữ.
+- **Cách mới** (chỉ màn cảm ứng: `(hover: none) and (pointer: coarse)`, lớp `.paged` trên `<html>`): phần đầu trang là một chuỗi màn, mỗi màn một điểm dừng bắt buộc (CSS `scroll-snap-type: y mandatory` + `scroll-snap-stop: always`): Mở hộp 5 màn → vòng đời 4 bước → Cách dùng → Đại lý. Vuốt nhẹ, vừa hay rất mạnh đều dừng đúng màn kế tiếp; vuốt ngược thì lùi một màn. Từ mục Đại lý trở xuống cuộn tự do (mục cao hơn màn hình thì trình duyệt cho cuộn tự do bên trong).
+- **Cảm giác:** lúc ngón tay còn kéo, cảnh đi theo tay (quán tính ngắn 115ms). Nhả tay: trang trượt tới điểm dừng, máy quay lướt theo chậm và êm hơn (`TAU_GLIDE` 260ms, ~0,8 giây tới nơi) rồi chữ của màn mới hiện. Vòng đời: ảnh và nền của bước đổi bằng chuyển tiếp ~0,6 giây.
+- **Điểm dừng** (`.snap-stop`, có sẵn trong `index.html` để trang đứng đúng ngay lần vẽ đầu): cách nhau một "bước" = 64% chiều cao màn hình. Sân khấu đứng yên nên quãng cuộn không nhìn thấy; bước ngắn để kéo chừng một phần ba màn hình là sang màn.
+- **Tư thế nghỉ của từng màn Mở hộp** (`modules/paged.js`, `pagedP`): bộ quà → hộp mở nằm trọn khung → cầm lọ → viên nang → bộ quà + chào giá. Quanh mỗi điểm dừng máy quay gần như đứng yên.
+- **Vạch tiến độ** giữa ảnh và chữ thành năm đoạn = năm màn, đoạn đã qua sáng vàng. Lời mời: "Vuốt lên để mở hộp ↑".
+- **Tờ Chi tiết sản phẩm:** thanh "Chi tiết sản phẩm" đang đóng chỉ cao ~150px nên không làm một điểm dừng riêng; ở chế độ này nó mở từ link "Chi tiết ›" cùng hàng với giá theo ngày ở màn chào giá, đóng tờ thì về lại màn chào giá. Neo `/#product` vẫn dừng ở màn chào giá.
+- **Máy tính (chuột, bàn rê):** giữ cách cuộn liên tục như cũ. **Điện thoại xoay ngang** (màn cảm ứng cao ≤ 520px): sân khấu ghim không đủ chỗ cho cả ảnh lẫn chữ → dùng bản xếp dọc thường; xoay máy thì trang tải lại để đổi giữa hai bản.
+- Đã thử bằng cú vuốt thật trên iPhone giả lập (Safari iOS): nhẹ 120pt / 0,3 giây, vừa, và rất mạnh (gần hết màn trong 0,08 giây) đều đi đúng một màn.
+
 ## Nút nổi Gọi / Zalo (cập nhật 19/12/2026)
 - Cụm hai nút tròn ở góc phải dưới, **mọi cỡ màn hình** (từ 21/12/2026 máy tính cũng có — anh Kha không thấy nút Zalo khi xem ở máy tính). Gọi: nền vàng, biểu tượng điện thoại tối, viền mảnh để tách khỏi mục nền vàng.
 - Tự ẩn (site.js): ở mục Liên hệ, chân trang, khối kêu gọi liên hệ, tờ Chi tiết đang mở, và khi một dòng chữ đi qua chỗ nút. Khối mở đầu có sẵn nút Gọi / Zalo (`data-hide-fab="narrow"`) chỉ ẩn nút nổi ở màn hẹp; trong cảnh Mở hộp chỉ ẩn ở màn đầu và màn chào giá, ba màn giữa nút vẫn hiện. Vạch ngắm đáy của cảnh chừa góc phải cho nút.

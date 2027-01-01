@@ -43,8 +43,35 @@ try {
 try {
   initUnbox();
 } catch (err) {
-  document.documentElement.classList.remove('motion');
+  document.documentElement.classList.remove('motion', 'paged');
   console.warn('Lỗi cảnh Mở hộp:', err);
+}
+
+// ===================================
+// CHẾ ĐỘ TỪNG MÀN (màn cảm ứng): tờ Chi tiết sản phẩm mở từ link "Chi tiết" ở màn chào giá; đóng tờ thì về lại màn đó
+// ===================================
+try {
+  const sheet = document.getElementById('product');
+  const details = sheet?.querySelector('.product-details');
+  const more = document.querySelector('.offer-more');
+  const paged = () => document.documentElement.classList.contains('paged');
+  if (sheet && details && more) {
+    more.addEventListener('click', (e) => {
+      if (!paged()) return;
+      e.preventDefault();
+      details.open = true;
+      const header = document.getElementById('siteHeader')?.offsetHeight || 0;
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: sheet.getBoundingClientRect().top + window.scrollY - header, behavior: reduce ? 'auto' : 'smooth' });
+      });
+    });
+    details.addEventListener('toggle', () => {
+      if (!details.open && paged()) sheet.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
+} catch (err) {
+  console.warn('Lỗi link Chi tiết sản phẩm:', err);
 }
 
 // ===================================

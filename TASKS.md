@@ -116,6 +116,24 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 
 ---
 
+## Vuốt từng màn trên điện thoại — 01/01/2027 (anh Kha yêu cầu, duyệt và cho push)
+
+Anh Kha: vuốt trên điện thoại ở những đoạn đầu trang chủ "bị lướt qua nội dung chứ không khớp", muốn một cách hiển thị khác.
+
+- [x] Màn cảm ứng: mỗi lần vuốt một màn (Mở hộp 5 màn → vòng đời 4 bước → Cách dùng → Đại lý), vuốt nhẹ hay mạnh đều dừng
+      đúng màn kế tiếp. Máy quay lướt êm ~0,8 giây sau khi nhả tay. Chi tiết: DESIGN.md mục "Màn cảm ứng".
+- [x] Vạch tiến độ năm đoạn; link "Chi tiết ›" ở màn chào giá mở tờ Chi tiết sản phẩm.
+- [x] Thử vuốt thật trên iPhone giả lập (nhẹ / vừa / rất mạnh / vuốt ngược), quay phim màn hình soi đoạn chuyển cảnh.
+- [x] Sửa kèm: điện thoại xoay ngang bị vỡ bố cục (ảnh gần như biến mất) → dùng bản xếp dọc; máy 360 × 640 nút "Đọc câu chuyện"
+      bị cắt; nút nổi bị ẩn nhầm ở bước 1 vòng đời; biểu tượng Gọi điện / Nhắn Zalo ở khung liên hệ bị cắt góc (21/12).
+- [x] 4 test e2e + 3 unit test mới cho chế độ từng màn.
+- [ ] Anh Kha thử trên điện thoại thật (Android Chrome chưa thử trên máy thật, mới thử trên Chrome giả lập).
+- [x] Chuẩn bị cho anh làm tiếp trên máy Windows: lệnh build không còn dùng `rm -rf`, thêm `.gitattributes` (xuống dòng LF),
+      bỏ file kết quả test khỏi git, ghi cách làm việc + các bước cài đặt vào CLAUDE.md.
+- [ ] Hướng 3D / Blender anh gợi ý: máy chưa cài Blender, kho connector không có Blender. Dựng hộp bằng 3D nghĩa là thay ảnh thật
+      bằng hình dựng máy — cần anh quyết (quy tắc "không thay ảnh thật"). Đường cho "wow" thật vẫn là một đoạn phim 20 giây
+      bàn tay Bố mở hộp.
+
 ## Polish 10đ — 21/12/2026 (anh Kha yêu cầu, duyệt và cho push)
 
 - [x] Tiêu đề h2 bị cắt đuôi chữ ("g" trong "Ngày hai viên", anh Kha thấy): hiệu ứng hiện tiêu đề dùng mask, mask cắt mọi

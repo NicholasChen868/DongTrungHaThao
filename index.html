@@ -127,6 +127,12 @@
          qua bốn ảnh THẬT: túi + hộp + lọ → hộp mở → lọ → viên nang (unbox.js + css/unbox.css).
          Không JS / giảm chuyển động: bốn khối chữ + ảnh xếp dọc. -->
     <section class="unbox scene-dark" id="hero" aria-labelledby="heroTitle" data-hide-fab="narrow" data-fab-avoid>
+      <!-- Điểm dừng của chế độ "mỗi lần vuốt một màn" (màn cảm ứng, lớp .paged): năm màn của cảnh. Máy tính: không dùng. -->
+      <span class="snap-stop" data-k="0" aria-hidden="true"></span>
+      <span class="snap-stop" data-k="1" aria-hidden="true"></span>
+      <span class="snap-stop" data-k="2" aria-hidden="true"></span>
+      <span class="snap-stop" data-k="3" aria-hidden="true"></span>
+      <span class="snap-stop" data-k="4" aria-hidden="true"></span>
       <div class="unbox-stage">
         <div class="unbox-bg" aria-hidden="true"><svg class="hero-pattern" viewBox="0 0 600 600" focusable="false"><path d="M300 580C198 515 73 503 -11 441M300 580C199 484 63 435 -20 348M300 580C227 472 111 402 53 305M300 580C241 442 133 334 88 213M300 580C274 442 193 322 177 201M300 580C301 421 245 267 253 130M300 580C333 438 308 290 343 169M300 580C365 440 374 281 435 163M300 580C383 473 415 336 492 247M300 580C409 486 476 352 574 276M300 580C411 521 488 416 587 371M300 580C429 542 535 451 648 425M120 580A180 180 0 0 1 480 580M60 580A240 240 0 0 1 540 580" /></svg></div>
         <div class="unbox-view">
@@ -210,7 +216,8 @@
               </ul>
               <div class="product-buy product-buy--unbox">
                 <p class="product-price"><span class="offer-price"><span id="productPrice">1.450.000₫</span> <span class="product-price-unit">/ hộp</span></span>
-                  <span class="product-price-day" id="productPerDay">Khoảng 48.000đ mỗi ngày</span></p>
+                  <span class="product-price-day" id="productPerDay">Khoảng 48.000đ mỗi ngày</span>
+                  <a class="offer-more" href="#product" aria-label="Chi tiết sản phẩm">Chi tiết<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a></p>
                 <div class="btn-row">
               <a href="tel:0903940171" class="btn btn-primary" aria-label="Gọi 0903.940.171"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg> <span class="btn-long">Gọi 0903.940.171</span><span class="btn-short">Gọi điện</span></a>
               <a href="https://zalo.me/0903940171" target="_blank" rel="noopener" class="btn btn-secondary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg> Nhắn Zalo</a>
@@ -284,6 +291,11 @@
     <!-- VÒNG ĐỜI cảnh 1–4 (đúng 4 bước + số trong data/processSteps.js: chọn nguyên liệu Tây Tạng → sơ chế, kiểm định → sấy thăng hoa → đóng viên nang).
          Có JS: sân khấu dính, tiến độ cuộn đổi tư thế viên nang. Không JS / giảm chuyển động: danh sách bước tĩnh. -->
     <section class="lifecycle scene-dark" id="process" aria-labelledby="lifeKicker">
+      <!-- Điểm dừng của chế độ "mỗi lần vuốt một màn": bốn bước của vòng đời -->
+      <span class="snap-stop" data-k="0" aria-hidden="true"></span>
+      <span class="snap-stop" data-k="1" aria-hidden="true"></span>
+      <span class="snap-stop" data-k="2" aria-hidden="true"></span>
+      <span class="snap-stop" data-k="3" aria-hidden="true"></span>
       <div class="life-stage">
         <div class="life-wash" aria-hidden="true"></div>
         <div class="life-glow" aria-hidden="true"></div>

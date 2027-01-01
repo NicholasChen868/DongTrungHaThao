@@ -219,19 +219,23 @@ function initFabAutoHide() {
         covered = blocks.length > 0 && textHits(blocks, fabRect(fab));
         apply();
     };
-    // Gom các lần cuộn liên tiếp thành một lần tính mỗi 40ms (hẹn giờ, không dùng requestAnimationFrame: trang không có
-    // vòng lặp khung hình nào khi máy bật "giảm chuyển động")
+    // Tính ngay ở lần cuộn đầu, rồi gom các lần cuộn dồn dập thành tối đa một lần mỗi 40ms (hẹn giờ, không dùng
+    // requestAnimationFrame: trang không có vòng lặp khung hình nào khi máy bật "giảm chuyển động")
+    let last = 0;
     const schedule = () => {
         if (pending) return;
+        const wait = 40 - (performance.now() - last);
+        if (wait <= 0) { last = performance.now(); check(); return; }
         pending = true;
-        setTimeout(check, 40);
+        setTimeout(() => { last = performance.now(); check(); }, wait);
     };
 
     // Kiểm ngay lúc tải để nút không lóe lên rồi mới ẩn
     const vh = window.innerHeight || document.documentElement.clientHeight;
+    const top0 = (document.getElementById('siteHeader')?.offsetHeight || 0) + 1;
     targets.forEach((t) => {
         const r = t.getBoundingClientRect();
-        if (r.top < vh && r.bottom > 0) visible.add(t);
+        if (r.top < vh && r.bottom > top0) visible.add(t);
     });
     covered = blocks.length > 0 && textHits(blocks, fabRect(fab));
     apply();
@@ -239,13 +243,16 @@ function initFabAutoHide() {
     // Cảnh Mở hộp đổi màn: tính lại ngay, và tính lại lần nữa khi chữ của màn cũ đã ẩn hẳn (ẩn trễ 0,32 giây, unbox.css)
     targets.forEach((t) => t.addEventListener('unbox-beat', () => { apply(); schedule(); setTimeout(schedule, 450); }));
 
+    // Phần nằm dưới header dính không tính là "đang xem": ở chế độ từng màn, mục trước dừng sát ngay dưới header nên
+    // vẫn còn một dải của nó nằm khuất sau header
+    const headerH = document.getElementById('siteHeader')?.offsetHeight || 0;
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) visible.add(entry.target);
             else visible.delete(entry.target);
         });
         apply();
-    });
+    }, { rootMargin: `-${headerH + 1}px 0px 0px 0px` });
     targets.forEach((t) => observer.observe(t));
     if (blocks.length) {
         window.addEventListener('scroll', schedule, { passive: true });

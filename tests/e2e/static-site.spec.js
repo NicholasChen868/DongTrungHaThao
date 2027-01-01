@@ -2461,3 +2461,152 @@ test('màn 390: cảnh Mở hộp — nút nổi ẩn ở màn đầu và màn c
     await scrollUnbox(page, 1);
     await expect(fab, 'màn chào giá').toBeHidden();
 });
+
+test('biểu tượng trong vòng vàng (khung Gọi điện / Nhắn Zalo) không bị cắt góc: thẻ svg không bo tròn, không cắt phần tràn', async ({ page }) => {
+    await page.goto('/');
+    const icons = await page.locator('#partnership .contact-line svg').evaluateAll((ss) => ss.map((s) => { const cs = getComputedStyle(s); return { radius: cs.borderTopLeftRadius, overflow: cs.overflow, w: s.getBoundingClientRect().width }; }));
+    expect(icons).toHaveLength(2);
+    for (const i of icons) {
+        expect(i.radius).toBe('0px');
+        expect(i.overflow).toBe('visible');
+        expect(i.w).toBeGreaterThanOrEqual(44); // vòng 44px (điện thoại) – 54px (màn rộng)
+    }
+    // Không còn chỗ nào bo tròn chính thẻ svg có lề trong (cách làm cắt góc hình vẽ)
+    const bad = await page.evaluate(() => [...document.querySelectorAll('svg')].filter((s) => { const cs = getComputedStyle(s); return parseFloat(cs.paddingTop) > 0 && parseFloat(cs.borderTopLeftRadius) > 0 && cs.overflow !== 'visible'; }).map((s) => s.className.baseVal || s.parentElement.className));
+    expect(bad).toEqual([]);
+});
+
+// ===================================
+// 01/01/2027 — MÀN CẢM ỨNG: MỖI LẦN VUỐT MỘT MÀN (anh Kha: "lực vuốt bình thường so với nội dung hiển thị ra nó bị trượt nhau")
+// Cảnh Mở hộp (5 màn) → vòng đời (4 bước) → Cách dùng → Đại lý: mỗi màn là một điểm dừng bắt buộc (CSS scroll-snap).
+// ===================================
+const touchPage = async (browser, size = { width: 390, height: 844 }) => {
+    const ctx = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.route(/fonts\.(googleapis|gstatic)\.com|\/_vercel\//, (route) => route.fulfill({ status: 200, body: '' }));
+    return { ctx, page };
+};
+const pagedState = (page) => page.evaluate(() => ({
+    y: Math.round(window.scrollY),
+    beat: Number(document.getElementById('hero').dataset.beat),
+    progress: Number(document.getElementById('hero').dataset.progress),
+    life: Number(document.getElementById('process').dataset.scene),
+}));
+
+test('từng màn: màn cảm ứng có lớp .paged + scroll-snap bắt buộc; cuộn tới chỗ bất kỳ thì trang về điểm dừng gần nhất, mỗi điểm dừng đúng một màn chữ', async ({ browser }) => {
+    const { ctx, page } = await touchPage(browser);
+    const html = await (await page.request.get('/')).text();
+    expect(html.match(/class="snap-stop"/g), 'điểm dừng có sẵn trong HTML (5 màn Mở hộp + 4 bước vòng đời)').toHaveLength(9);
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(600);
+    const g = await page.evaluate(() => {
+        const top = (id) => Math.round(document.getElementById(id).getBoundingClientRect().top + window.scrollY);
+        return { paged: document.documentElement.classList.contains('paged'), snap: getComputedStyle(document.documentElement).scrollSnapType, step: window.innerHeight * 0.64, head: document.getElementById('siteHeader').offsetHeight, life: top('process'), use: top('use'), dealer: top('dealer') };
+    });
+    expect(g.paged).toBe(true);
+    expect(g.snap).toBe('y mandatory');
+    expect((await pagedState(page)).y, 'mở trang: đứng ở đầu trang (không bị kéo xuống điểm dừng khác)').toBe(0);
+    // Cảnh Mở hộp: năm điểm dừng cách nhau một bước; lệch ±35% bước vẫn về đúng điểm đó
+    for (let k = 0; k < 5; k += 1) {
+        for (const off of [-0.35, 0.35]) {
+            const want = Math.round(k * g.step);
+            await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), Math.max(0, want + off * g.step));
+            await expect.poll(async () => Math.abs((await pagedState(page)).y - want), { timeout: 4000 }).toBeLessThanOrEqual(2);
+        }
+        await expect.poll(async () => (await pagedState(page)).beat, { timeout: 4000 }).toBe(k);
+        await expect(page.locator('#hero .unbox-beat.is-current')).toHaveAttribute('data-beat', String(k));
+    }
+    // Vòng đời: bốn điểm dừng, mỗi điểm một bước; rồi tới Cách dùng và Đại lý
+    for (let k = 0; k < 4; k += 1) {
+        const want = Math.round(g.life - g.head + k * g.step);
+        await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), want + 0.3 * g.step * (k % 2 ? 1 : -1));
+        await expect.poll(async () => Math.abs((await pagedState(page)).y - want), { timeout: 4000 }).toBeLessThanOrEqual(2);
+        await expect.poll(async () => (await pagedState(page)).life, { timeout: 4000 }).toBe(k + 1);
+    }
+    for (const id of ['use', 'dealer']) {
+        await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), g[id] - g.head - 120);
+        await expect.poll(async () => Math.abs((await pagedState(page)).y - (g[id] - g.head)), { timeout: 4000 }).toBeLessThanOrEqual(2);
+    }
+    await ctx.close();
+});
+
+test('từng màn: vuốt thật bằng cử chỉ cảm ứng — vuốt vừa hay vuốt rất mạnh cũng chỉ đi đúng một màn; vuốt ngược thì lùi một màn', async ({ browser }) => {
+    const { ctx, page } = await touchPage(browser);
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(600);
+    const cdp = await ctx.newCDPSession(page);
+    const fling = async (dist, speed) => {
+        await cdp.send('Input.synthesizeScrollGesture', { x: 195, y: 600, yDistance: -dist, speed, gestureSourceType: 'touch' });
+        await page.waitForTimeout(1300);
+    };
+    const seen = [(await pagedState(page)).beat];
+    for (const [dist, speed] of [[350, 2500], [700, 9000], [400, 3000], [700, 9000]]) {
+        await fling(dist, speed);
+        seen.push((await pagedState(page)).beat);
+    }
+    expect(seen, 'mỗi cú vuốt một màn, không lướt qua màn nào').toEqual([0, 1, 2, 3, 4]);
+    // Vuốt mạnh tiếp: sang bước 1 của vòng đời, rồi từng bước
+    const life = [];
+    for (let i = 0; i < 3; i += 1) {
+        await fling(700, 9000);
+        life.push((await pagedState(page)).life);
+    }
+    expect(life).toEqual([1, 2, 3]);
+    // Vuốt ngược (kéo xuống) mạnh: lùi đúng một bước
+    await cdp.send('Input.synthesizeScrollGesture', { x: 195, y: 300, yDistance: 700, speed: 9000, gestureSourceType: 'touch' });
+    await page.waitForTimeout(1300);
+    expect((await pagedState(page)).life).toBe(2);
+    await ctx.close();
+});
+
+test('từng màn: link "Chi tiết" ở màn chào giá mở tờ Chi tiết (cuộn tự do bên trong), đóng tờ thì về lại màn chào giá; neo /#product dừng ở màn chào giá', async ({ browser }) => {
+    const { ctx, page } = await touchPage(browser);
+    await page.goto('/#product');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(900);
+    const offer = await pagedState(page);
+    expect(offer.beat).toBe(4);
+    expect(offer.progress).toBeGreaterThanOrEqual(0.99);
+    // Thanh "Chi tiết sản phẩm" đang đóng không chiếm chỗ; link nằm cùng hàng với giá theo ngày
+    expect(Math.round((await page.locator('#product').boundingBox()).height)).toBe(0);
+    const link = page.locator('.offer-more');
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('aria-label', 'Chi tiết sản phẩm');
+    const row = await page.evaluate(() => { const a = document.querySelector('.offer-more').getBoundingClientRect(); const d = document.getElementById('productPerDay').getBoundingClientRect(); return { sameRow: Math.abs((a.top + a.bottom) / 2 - (d.top + d.bottom) / 2) <= 6, tap: a.height, dayLines: Math.round(d.height / parseFloat(getComputedStyle(document.getElementById('productPerDay')).lineHeight)) }; });
+    expect(row.sameRow).toBe(true);
+    expect(row.tap, 'vùng bấm ≥ 44px').toBeGreaterThanOrEqual(44);
+    expect(row.dayLines).toBe(1);
+    await link.tap();
+    await expect(page.locator('#product .product-details')).toHaveAttribute('open', '');
+    await expect.poll(async () => Math.round((await page.locator('#product').boundingBox()).y), { timeout: 4000 }).toBeLessThanOrEqual(70);
+    await expect(page.locator('#productCapsules')).toBeVisible();
+    // Trong tờ: cuộn tự do, không bị kéo về điểm dừng
+    const y0 = (await pagedState(page)).y;
+    await page.evaluate(() => window.scrollBy({ top: 430, behavior: 'instant' }));
+    await page.waitForTimeout(700);
+    expect(Math.abs((await pagedState(page)).y - (y0 + 430))).toBeLessThanOrEqual(2);
+    // Đóng tờ → về màn chào giá
+    await page.locator('#product summary').evaluate((el) => el.click());
+    await expect.poll(async () => Math.abs((await pagedState(page)).y - offer.y), { timeout: 4000 }).toBeLessThanOrEqual(2);
+    await expect(page.locator('#hero .unbox-beat--offer')).toHaveClass(/is-current/);
+    await ctx.close();
+});
+
+test('từng màn: máy tính (chuột) giữ cách cuộn liên tục — không .paged, không scroll-snap, thanh Chi tiết vẫn hiện, link "Chi tiết" ẩn; điện thoại xoay ngang màn thấp dùng bản xếp dọc', async ({ page, browser }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const d = await page.evaluate(() => ({ paged: document.documentElement.classList.contains('paged'), snap: getComputedStyle(document.documentElement).scrollSnapType, stops: [...document.querySelectorAll('.snap-stop')].filter((s) => getComputedStyle(s).display !== 'none').length }));
+    expect(d).toEqual({ paged: false, snap: 'none', stops: 0 });
+    await expect(page.locator('.offer-more')).toBeHidden();
+    await expect(page.locator('#product summary')).toBeVisible();
+    const { ctx, page: land } = await touchPage(browser, { width: 844, height: 390 });
+    await land.goto('/');
+    await land.waitForLoadState('networkidle');
+    const s = await land.evaluate(() => ({ motion: document.documentElement.classList.contains('motion'), paged: document.documentElement.classList.contains('paged'), hero: document.getElementById('hero').dataset.mode, life: document.getElementById('process').dataset.mode, over: document.documentElement.scrollWidth - window.innerWidth }));
+    expect(s).toEqual({ motion: false, paged: false, hero: 'static', life: 'static', over: 0 });
+    await expect(land.locator('#hero .unbox-beat')).toHaveCount(5);
+    await ctx.close();
+});

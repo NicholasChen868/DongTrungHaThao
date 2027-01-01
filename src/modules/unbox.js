@@ -13,6 +13,8 @@
 // Bản tĩnh (giảm chuyển động / không JS) do CSS lo, file này không đụng tới.
 // ===================================
 
+import { isPaged, pagedP, pageAt } from './paged.js';
+
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, x) => {
     const t = clamp((x - a) / (b - a));
@@ -93,8 +95,11 @@ export function beatAt(p) {
 
 // Quán tính: sau dt mili-giây, máy quay đi được bao nhiêu phần quãng còn lại (hằng số thời gian TAU)
 export const TAU = 115;
-export function ease(cur, target, dt) {
-    const next = cur + (target - cur) * (1 - Math.exp(-dt / TAU));
+// Chế độ từng màn, sau khi nhả tay: máy quay lướt tới màn kế tiếp chậm và êm hơn (đi được 95% quãng trong ~0,8 giây).
+// Lúc ngón tay còn kéo thì dùng TAU thường để cảnh bám theo tay.
+export const TAU_GLIDE = 260;
+export function ease(cur, target, dt, tau = TAU) {
+    const next = cur + (target - cur) * (1 - Math.exp(-dt / tau));
     return Math.abs(target - next) < 0.0004 ? target : next;
 }
 
@@ -123,6 +128,13 @@ export function initUnbox() {
     const flash = view.querySelector('.unbox-flash');
     if (!M.tui || !M.hop || !M.vien || beats.length !== BEATS.length) throw new Error('Thiếu phần tử của cảnh Mở hộp');
     root.dataset.mode = 'live';
+    // Màn cảm ứng: mỗi lần vuốt một màn (năm điểm dừng, xem paged.js)
+    const paged = isPaged();
+    if (paged) {
+        root.dataset.paged = '1';
+        const cue = root.querySelector('.unbox-cue');
+        if (cue) cue.textContent = 'Vuốt lên để mở hộp ↑';
+    }
 
     const T = SHOTS.tui;
     const H = SHOTS.hop;
@@ -280,6 +292,7 @@ export function initUnbox() {
             '--b4': smooth(0.9, 0.96, p).toFixed(3), // màn kết: mặt bàn dưới bộ quà hiện lại
             '--glow': (1 - 0.6 * smooth(0.7, 0.76, p) + 0.6 * smooth(0.86, 0.93, p)).toFixed(3),
             '--end': smooth(0.86, 0.93, p).toFixed(3),
+            '--unbox-fill': ((pageAt(p) + 1) / BEATS.length).toFixed(2), // vạch năm đoạn của chế độ từng màn
         });
         if (root.dataset.beat !== String(cur)) {
             root.dataset.beat = String(cur);
@@ -289,15 +302,23 @@ export function initUnbox() {
     }
 
     // Vị trí cuộn → tiến độ đích; máy quay (cur) đuổi theo đích bằng quán tính
-    const targetP = () => clamp((window.scrollY + header - top) / run);
+    const targetP = () => {
+        const s = clamp((window.scrollY + header - top) / run);
+        return paged ? pagedP(s) : s;
+    };
     let cur = 0;
     let target = 0;
     let raf = 0;
     let last = 0;
     let inView = true;
+    let touching = false; // ngón tay đang đặt trên màn hình (chế độ từng màn)
+    if (paged) {
+        window.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+        for (const ev of ['touchend', 'touchcancel']) window.addEventListener(ev, () => { touching = false; }, { passive: true });
+    }
     function frame(now) {
         raf = 0;
-        cur = ease(cur, target, Math.min(64, Math.max(1, now - last)));
+        cur = ease(cur, target, Math.min(64, Math.max(1, now - last)), paged && !touching ? TAU_GLIDE : TAU);
         last = now;
         render(cur);
         if (cur !== target && inView) raf = requestAnimationFrame(frame);
@@ -305,8 +326,9 @@ export function initUnbox() {
     function onScroll() {
         if (window.scrollY > 0) loadRest();
         target = targetP();
-        // Nhảy xa (bấm menu, nút lên đầu trang, mở thẳng /#product): đặt thẳng vào chỗ, không tua nhanh qua cả cảnh
-        if (Math.abs(target - cur) > 0.3) {
+        // Nhảy xa (bấm menu, nút lên đầu trang, mở thẳng /#product): đặt thẳng vào chỗ, không tua nhanh qua cả cảnh.
+        // Chế độ từng màn: hai màn liền nhau cách nhau tới 0,41 (mở đầu → Hộp) nên ngưỡng "nhảy xa" cao hơn.
+        if (Math.abs(target - cur) > (paged ? 0.5 : 0.3)) {
             cur = target;
             render(cur);
             return;
@@ -338,6 +360,13 @@ export function initUnbox() {
     }
     document.fonts?.ready?.then(snap).catch(() => {});
     for (const ev of ['touchstart', 'pointerdown', 'keydown', 'wheel']) window.addEventListener(ev, loadRest, { once: true, passive: true });
+    // Chế độ từng màn: cú vuốt đầu tiên đã sang ngay màn Hộp, nên ba ảnh sau tải sớm (ngay khi trang tải xong, lúc rảnh)
+    // thay vì chờ chạm — không ảnh hưởng lần vẽ đầu
+    if (paged) {
+        const soon = () => setTimeout(loadRest, 250);
+        if (document.readyState === 'complete') soon();
+        else window.addEventListener('load', soon, { once: true });
+    }
     if (document.readyState !== 'complete') window.addEventListener('load', snap, { once: true });
     for (const img of [shotHop, shotVien]) img?.addEventListener('load', () => render(cur));
 
