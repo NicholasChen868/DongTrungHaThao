@@ -113,6 +113,11 @@ Anh Kha: "chuyển cảnh không phụ thuộc con lăn, khi lăn thì qua cản
 
 **Thông báo (toast)** hiện ngay dưới header, giữa màn (01/01/2027; trước đó sát đáy màn hình và đè lên nút gửi form khi báo lỗi).
 
+## Font tự lưu, mã QR Zalo, tờ in A4 (01/01/2027)
+- **Font tự lưu:** Lora + Be Vietnam Pro nằm ngay trong web (gói `@fontsource`, giấy phép OFL; `src/css/fonts.css`), không tải từ Google Fonts nữa. Vite chép file .woff2 vào `dist/assets`; trình duyệt chỉ tải phần latin + tiếng Việt của độ đậm trang dùng. CSP (`vercel.json`) đã bỏ hai tên miền Google. Giao diện không đổi; font dự phòng khớp kích thước vẫn giữ.
+- **Mã QR Zalo** (`.contact-qr`, mục Liên hệ, chỉ từ 960px): người xem bằng máy tính không bấm gọi được → đưa điện thoại lên quét. File tĩnh `public/images/qr-zalo.svg` (nét `--bg-primary` trên nền `--text-primary`), sinh bằng `node scripts/tao-qr-zalo.mjs` từ số Zalo trong `src/config.js`; có unit test canh file khớp số. Chú thích: "Quét để nhắn Zalo".
+- **Tờ giới thiệu in A4** (`src/css/print.css`): in trang chủ (nút "In tờ giới thiệu" trong tờ Chi tiết trên máy tính, hoặc Ctrl + P) ra đúng một trang: tờ Chi tiết sản phẩm + giá + số gọi / Zalo + mã QR + giờ làm việc + câu "không phải là thuốc". Lúc in `main.js` mở tờ, đổi sang giao diện Sáng, in xong trả lại như cũ. Tờ thu còn 70% để vừa một trang. Các trang khác in ra chỉ còn nội dung (bỏ header, chân trang, nút nổi).
+
 ## Nút nổi Gọi / Zalo (cập nhật 19/12/2026)
 - Cụm hai nút tròn ở góc phải dưới, **mọi cỡ màn hình** (từ 21/12/2026 máy tính cũng có — anh Kha không thấy nút Zalo khi xem ở máy tính). Gọi: nền vàng, biểu tượng điện thoại tối, viền mảnh để tách khỏi mục nền vàng.
 - Tự ẩn (site.js): ở mục Liên hệ, chân trang, khối kêu gọi liên hệ, tờ Chi tiết đang mở, và khi một dòng chữ đi qua chỗ nút. Khối mở đầu có sẵn nút Gọi / Zalo (`data-hide-fab="narrow"`) chỉ ẩn nút nổi ở màn hẹp; trong cảnh Mở hộp chỉ ẩn ở màn đầu và màn chào giá, ba màn giữa nút vẫn hiện. Vạch ngắm đáy của cảnh chừa góc phải cho nút.

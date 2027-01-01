@@ -1,13 +1,15 @@
 /* ===================================
    MALDALLA DUY ĐỨC — HỆ THIẾT KẾ
    Mọi trang HTML công khai nạp file này: <link rel="stylesheet" href="/src/style.css">
-   Thứ tự: tokens → base → layout (header/footer/nút nổi) → trang chủ → trang phụ
+   Thứ tự: fonts → tokens → base → layout (header/footer/nút nổi) → trang chủ → trang phụ
    =================================== */
 
+@import './css/fonts.css';
 @import './css/tokens.css';
 @import './css/base.css';
 @import './css/layout.css';
 @import './css/home.css';
 @import './css/unbox.css';
 @import './css/pages.css';
+@import './css/print.css';
 @import './css/theme.css'; /* nút Sáng / Tối + giao diện Sáng theo từng mục — đứng cuối để thắng quy tắc chung */

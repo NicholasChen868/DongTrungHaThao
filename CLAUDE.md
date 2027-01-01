@@ -184,9 +184,10 @@ DongTrungHaThao/
 │   │                         paged.js (mỗi lần vuốt / lăn một màn: màn cảm ứng và máy tính — xem DESIGN.md)
 │   ├── utils/              ← sanitize
 │   ├── style.css           ← Nạp toàn bộ CSS — mọi trang link file này
-│   └── css/                ← tokens.css (màu, font, khoảng cách — nguồn duy nhất), base.css,
+│   └── css/                ← fonts.css (font tự lưu, không tải từ Google), tokens.css (màu, font, khoảng cách — nguồn duy nhất), base.css,
 │                             layout.css (header / footer / nút nổi), home.css, unbox.css (cảnh Mở hộp), pages.css,
-│                             theme.css (nút Sáng / Tối + giao diện Sáng theo từng mục)
+│                             theme.css (nút Sáng / Tối + giao diện Sáng theo từng mục), print.css (tờ giới thiệu in A4)
+├── scripts/                ← tao-qr-zalo.mjs (sinh mã QR Zalo khi đổi số)
 ├── public/                 ← Ảnh, manifest, sitemap, robots, sw.js (tự gỡ cache cũ), chuyen-dong.js (gắn lớp .motion, và .paged
 │                             cho màn cảm ứng, trước lần vẽ đầu),
 │                             giao-dien.js (mọi trang: gắn data-theme="light" trước lần vẽ đầu nếu người xem đã chọn Sáng)

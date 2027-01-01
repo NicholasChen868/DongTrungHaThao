@@ -286,7 +286,7 @@ test('trang chủ: đúng 7 section theo thứ tự, 1 h1, 4 bước đúng nhã
     expect(await page.locator('.life-live .life-shot').evaluateAll((im) => im.map((i) => i.getAttribute('src') || i.dataset.src))).toEqual(SHOTS.map((n) => `/images/${n}-1200.webp`));
     expect(await page.locator('#use .stage img').evaluateAll((im) => im.map((i) => i.getAttribute('src')))).toEqual(['/images/vong-doi-6-su-dung-1200.webp']);
     // Tờ Chi tiết chỉ có ảnh lọ; mục Đại lý không dùng lại ảnh viên nang (đã là màn 3 của cảnh Mở hộp)
-    expect(await page.locator('#product img').evaluateAll((im) => im.map((i) => i.getAttribute('src')))).toEqual(['/images/that-lo-534.webp']);
+    expect(await page.locator('#product img').evaluateAll((im) => im.map((i) => i.getAttribute('src')))).toEqual(['/images/that-lo-534.webp', '/images/qr-zalo.svg']); // mã QR: chỉ hiện trên tờ in A4
     await expect(page.locator('#dealer img')).toHaveCount(0);
     await expect(page.locator('.sample-badge'), 'không còn nhãn "Ảnh mẫu" trên trang chủ (anh Kha bỏ 19/12/2026)').toHaveCount(0);
     // Ảnh có alt (trừ ảnh trang trí aria-hidden), có width/height. Chỉ ảnh đầu của cảnh tải ngay; ảnh khác lazy hoặc hoãn tải
@@ -914,8 +914,7 @@ test('nguồn: 0 Three.js / WebGL, dependencies không đổi, màu hình vẽ +
     for (const file of ['index.html', 'tuyen-dai-ly.html', 'cau-chuyen.html']) expect(read(file), file).not.toMatch(/(fill|stroke|stop-color)="#/i);
     const pkg = JSON.parse(read('package.json'));
     expect(pkg.dependencies ?? {}).toEqual({});
-    expect(Object.keys(pkg.devDependencies).sort()).toEqual(['@playwright/test', '@testing-library/dom',
-        '@vercel/analytics', '@vitest/coverage-v8', 'jsdom', 'terser', 'vite', 'vitest']);
+    expect(Object.keys(pkg.devDependencies).sort()).toEqual(['@fontsource/be-vietnam-pro', '@fontsource/lora', '@playwright/test', '@testing-library/dom', '@vercel/analytics', '@vitest/coverage-v8', 'jsdom', 'qrcode', 'terser', 'vite', 'vitest']);
 });
 
 test('mở đầu (cảnh Mở hộp): nền + hoa văn + bụi vàng + khung ngắm chỉ trang trí (aria-hidden, không bắt chuột), 0 canvas / 0 vòng lặp, dấu niêm "Hơn 15 năm · Một sản phẩm", dòng thông tin, h1 Lora; nút bấm được', async ({ page }) => {
@@ -1841,6 +1840,7 @@ test('Lora chỉ ở tiêu đề (h1, h2), số lớn, câu trích Câu chuyện
 // MD-UI-03 vòng 5 — vào thẳng neo ở CPU chậm (N-10), dấu niêm + dòng thông tin ở màn hẹp (N-11)
 // ===================================
 test('vào thẳng /#product, /#use, /#dealer ở CPU chậm 4×: CLS < 0.1 và dừng đúng mục (lặp 3 lần)', async ({ browser }) => {
+    test.setTimeout(60000); // 9 lần tải trang ở CPU chậm 4×; từ khi font tự lưu (tải thật trong test) mất ~30 giây
     for (const hash of ['#product', '#use', '#dealer']) {
         for (let i = 0; i < 3; i += 1) {
             const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -2800,4 +2800,68 @@ test('từng cảnh (máy tính): tờ Chi tiết đang mở là vùng cuộn t�
     }
     const use = await page.evaluate(() => { const u = document.getElementById('use'); return { h: u.offsetHeight, view: window.innerHeight - document.getElementById('siteHeader').offsetHeight }; });
     expect(use.h, 'mục Cách dùng nằm trọn một màn').toBeLessThanOrEqual(use.view);
+});
+
+// ===================================
+// 01/01/2027 — font tự lưu, mã QR Zalo, tờ giới thiệu in A4
+// ===================================
+test('font tự lưu: 7 trang không gọi Google Fonts, Lora + Be Vietnam Pro tải từ chính web; CSP không còn mở cho Google', async ({ page }) => {
+    const outside = [];
+    page.on('request', (r) => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) outside.push(r.url()); });
+    const fonts = [];
+    page.on('response', (r) => { if (/\.woff2$/.test(new URL(r.url()).pathname)) fonts.push([new URL(r.url()).origin, r.status()]); });
+    for (const path of PAGES) {
+        await page.goto(path);
+        await page.waitForLoadState('networkidle');
+        expect(await (await page.request.get(path)).text(), path).not.toMatch(/fonts\.(googleapis|gstatic)/);
+    }
+    await page.goto('/');
+    await coFontThat(page);
+    expect(outside).toEqual([]);
+    expect(fonts.length).toBeGreaterThan(0);
+    for (const [origin, status] of fonts) { expect(origin).toBe(new URL(page.url()).origin); expect(status).toBe(200); }
+    expect(fs.readFileSync('vercel.json', 'utf8')).not.toMatch(/fonts\.(googleapis|gstatic)/);
+});
+
+test('mã QR Zalo ở mục Liên hệ: hiện từ 960px (vuông, tải xong, có chú thích), ẩn trên điện thoại', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    const qr = page.locator('#partnership .contact-qr');
+    await qr.scrollIntoViewIfNeeded();
+    await expect(qr).toBeVisible();
+    await expect(qr.locator('figcaption')).toHaveText('Quét để nhắn Zalo');
+    const img = await qr.locator('img').evaluate(async (i) => { await i.decode(); const b = i.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), ok: i.naturalWidth > 0, alt: i.alt }; });
+    expect(img).toEqual({ w: 116, h: 116, ok: true, alt: `Mã QR mở Zalo ${CONTACT.phoneDisplay}` });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(page.locator('#partnership .contact-qr')).toBeHidden();
+});
+
+test('tờ giới thiệu in A4: in trang chủ ra đúng MỘT trang có tên sản phẩm, giá, số Zalo, câu "không phải là thuốc"; in xong trang trở lại như cũ', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const state = () => page.evaluate(() => ({ open: document.querySelector('#product .product-details').open, theme: document.documentElement.getAttribute('data-theme'), y: window.scrollY }));
+    const before = await state();
+    const pdf = await page.pdf({ format: 'A4', preferCSSPageSize: true });
+    expect((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, 'số trang').toBe(1);
+    expect(await state(), 'in xong: tờ đóng lại, giao diện và vị trí cuộn như trước').toEqual(before);
+    // Nội dung tờ in (giả lập lúc in)
+    await page.emulateMedia({ media: 'print' });
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    const sheet = page.locator('#product .leaflet');
+    await expect(sheet).toBeVisible();
+    await expect(page.locator('#siteHeader, .site-footer, .fab, #hero, #process, #partnership, #printSheet')).toHaveCount(7);
+    for (const sel of ['#siteHeader', '.site-footer', '.fab', '#hero', '#process', '#partnership', '#printSheet']) await expect(page.locator(sel), sel).toBeHidden();
+    const text = await sheet.innerText();
+    expect(text).toContain('Maldala Duy Đức');
+    expect(text).toContain('1.450.000₫');
+    expect(text).toContain(CONTACT.phoneDisplay);
+    expect(text).toContain('Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.');
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await page.emulateMedia({ media: 'screen' });
+    // Trên màn hình: nút in nằm trong tờ Chi tiết (máy tính)
+    await openSheet(page);
+    await expect(page.locator('#printSheet')).toBeVisible();
+    await expect(page.locator('#product .leaflet-print')).toBeHidden();
 });

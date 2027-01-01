@@ -1,0 +1,128 @@
+/* ===================================
+   TỜ GIỚI THIỆU IN A4 (01/01/2027) — in trang chủ ra giấy là ra đúng một tờ: tờ Chi tiết sản phẩm + giá + cách liên hệ + mã QR Zalo.
+   Bố bán theo lối truyền thống: nhân viên in tờ này đưa cho khách / đại lý. Bấm nút "In tờ giới thiệu" trong tờ Chi tiết
+   hoặc Ctrl + P ở trang chủ. main.js (beforeprint) mở tờ và đổi sang giao diện Sáng trong lúc in, in xong trả lại như cũ.
+   Các trang khác: in ra chỉ còn phần nội dung (bỏ header, chân trang, nút nổi).
+   =================================== */
+.leaflet-print {
+  display: none;
+}
+
+/* Nút "In tờ giới thiệu": chỉ từ 960px (máy tính có máy in), đứng bên phải đoạn mô tả cuối tờ nên tờ không cao thêm */
+.leaflet-actions {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .leaflet-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: var(--space-6);
+  }
+
+  .leaflet-actions {
+    display: block;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body,
+  main {
+    height: auto !important;
+    min-height: 0 !important;
+    background: none !important;
+  }
+
+  .leaflet-foot {
+    display: block;
+  }
+
+  body > *:not(main):not(svg) {
+    display: none !important;
+  }
+
+  .home-main > section:not(#product) {
+    display: none !important;
+  }
+
+  html .home-main > #product.section-details {
+    height: auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    background: none !important;
+  }
+
+  #product .container {
+    max-width: none;
+    padding: 0;
+  }
+
+  #product summary,
+  .leaflet-actions,
+  .leaflet .wm {
+    display: none !important;
+  }
+
+  .product-details-body {
+    animation: none !important;
+  }
+
+  /* Thu cả tờ còn 70% để nằm trọn MỘT trang A4, còn dư chừng một phần mười trang (chữ thân ~9pt, vẫn dễ đọc trên giấy) */
+  .leaflet {
+    zoom: 0.7;
+    background: none !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .leaflet-print {
+    display: block;
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .leaflet-print-price {
+    font-size: var(--fs-base);
+    line-height: 1.2;
+    color: var(--text-secondary);
+  }
+
+  #printPrice {
+    font-family: var(--font-quote);
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-semibold);
+    color: var(--text-primary);
+  }
+
+  .leaflet-print-contact {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    margin-top: var(--space-4);
+    font-size: var(--fs-base);
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+
+  .leaflet-print-contact img {
+    flex: none;
+    width: 96px;
+    height: 96px;
+  }
+
+  .leaflet-print-note {
+    margin-top: var(--space-4);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+}

@@ -68,11 +68,55 @@ try {
       });
     });
     details.addEventListener('toggle', () => {
+      if (details.dataset.keepScroll) { // in xong, tờ tự đóng lại: không kéo trang đi đâu
+        delete details.dataset.keepScroll;
+        return;
+      }
       if (!details.open && paged()) sheet.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
   }
 } catch (err) {
   console.warn('Lỗi link Chi tiết sản phẩm:', err);
+}
+
+// ===================================
+// IN TỜ GIỚI THIỆU A4 — in trang chủ là ra tờ Chi tiết sản phẩm (css/print.css). Trong lúc in: mở tờ, dùng giao diện Sáng
+// (chữ tối trên giấy trắng), điền giá; in xong trả lại đúng như trước.
+// ===================================
+try {
+  const details = document.querySelector('#product .product-details');
+  const root = document.documentElement;
+  let before = null;
+  const prepare = () => {
+    if (!details || before) return;
+    before = { open: details.open, theme: root.getAttribute('data-theme') };
+    details.open = true;
+    root.setAttribute('data-theme', 'light');
+    const price = document.getElementById('printPrice');
+    if (price) price.textContent = document.getElementById('productPrice')?.textContent || '';
+    details.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+  };
+  const restore = () => {
+    if (!before) return;
+    if (!before.open) details.dataset.keepScroll = '1';
+    details.open = before.open;
+    if (before.theme) root.setAttribute('data-theme', before.theme);
+    else root.removeAttribute('data-theme');
+    before = null;
+  };
+  window.addEventListener('beforeprint', prepare);
+  window.addEventListener('afterprint', restore);
+  document.getElementById('printSheet')?.addEventListener('click', async () => {
+    try {
+      prepare(); // mở sẵn để ảnh kịp tải xong rồi mới gọi hộp thoại in
+      await Promise.all([...details.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
+    } catch (err) {
+      console.warn('Lỗi chuẩn bị in:', err);
+    }
+    window.print();
+  });
+} catch (err) {
+  console.warn('Lỗi in tờ giới thiệu:', err);
 }
 
 // ===================================

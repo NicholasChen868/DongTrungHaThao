@@ -124,6 +124,13 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 - [ ] **Hỏi Bố:** có đồng ý đưa câu "Mỗi viên nang tôi làm ra…" ra trang chủ không; dòng người nói "Người làm ra Maldala Duy Đức"
       có đúng không (TASKS đang chờ xác nhận Bố là nhà sản xuất hay phân phối; vế "tôi bỏ cả mẻ" cũng thuộc việc đó).
 
+## Font tự lưu, mã QR Zalo, tờ in A4 — 01/01/2027 (anh Kha chọn hướng 2 + 3; chờ anh xem rồi mới commit)
+
+- [x] Font tự lưu trong web, bỏ Google Fonts ở cả 7 trang và CSP. Thêm 2 gói dev `@fontsource/lora`, `@fontsource/be-vietnam-pro`.
+- [x] Mã QR Zalo ở mục Liên hệ (màn từ 960px). Thêm gói dev `qrcode` + `scripts/tao-qr-zalo.mjs`.
+- [x] Tờ giới thiệu in A4 từ trang chủ (một trang). 3 test e2e + 2 unit test mới.
+- [ ] Anh Kha thử quét mã QR bằng điện thoại thật (em chưa quét thử được) và in thử một tờ ra giấy.
+
 ## Rà lại ở kích thước thật — 01/01/2027 (chờ anh Kha xem rồi mới commit)
 
 Soi 48 màn điện thoại (Tối + Sáng), máy tính 1440 × 900 (tờ Chi tiết, form báo lỗi, chân trang) và khung 877 × 755.
@@ -318,7 +325,7 @@ Sửa nội dung: sửa file → `npm run build` → `git push origin main` → 
 
 | Muốn sửa | File |
 | -------- | ---- |
-| Số điện thoại / Zalo / key form | `src/config.js` + các link `tel:` / `zalo.me` trong HTML (số ở góc phải header của 7 trang + `generate_policies.cjs`, nút nổi, chân trang, mục Liên hệ, trang đại lý) |
+| Số điện thoại / Zalo / key form | `src/config.js`, rồi chạy `node scripts/tao-qr-zalo.mjs` (sinh lại mã QR Zalo) + dòng số trong khối `.leaflet-print` của `index.html` + các link `tel:` / `zalo.me` trong HTML (số ở góc phải header của 7 trang + `generate_policies.cjs`, nút nổi, chân trang, mục Liên hệ, trang đại lý) |
 | Sản phẩm: giá, thành phần, cách dùng, lợi ích | `data/products.js` |
 | Quy trình sản xuất (câu tóm tắt + chi tiết) | `data/processSteps.js` |
 | Màu, font, khoảng cách toàn website | `src/css/tokens.css` (chỉ sửa ở đây) |

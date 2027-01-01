@@ -15,11 +15,14 @@
     "test:e2e": "npx playwright test"
   },
   "devDependencies": {
+    "@fontsource/be-vietnam-pro": "^6.0.2",
+    "@fontsource/lora": "^6.0.2",
     "@playwright/test": "^1.58.2",
     "@testing-library/dom": "^10.4.1",
     "@vercel/analytics": "^1.6.1",
     "@vitest/coverage-v8": "^4.0.18",
     "jsdom": "^28.1.0",
+    "qrcode": "^1.5.4",
     "terser": "^5.46.0",
     "vite": "^7.3.1",
     "vitest": "^4.0.18"

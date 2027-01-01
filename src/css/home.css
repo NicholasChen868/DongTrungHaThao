@@ -1138,7 +1138,7 @@
   }
 
   .leaflet-specs,
-  .leaflet-desc {
+  .leaflet-foot {
     grid-column: 1 / -1;
   }
 }
@@ -1810,4 +1810,30 @@
   margin-right: var(--space-3);
   vertical-align: middle;
   background: var(--accent-text);
+}
+
+/* ---------- LIÊN HỆ: mã QR mở Zalo (01/01/2027) ----------
+   Người xem bằng máy tính không bấm gọi được, bấm Zalo thì mở Zalo web: đưa điện thoại lên quét là nhắn được ngay.
+   Chỉ hiện từ 960px (điện thoại đã có nút bấm). Mã là file tĩnh public/images/qr-zalo.svg, nét tối trên nền ngà của bảng màu. */
+.contact-qr {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .contact-qr {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin: var(--space-6) 0 0;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .contact-qr img {
+    flex: none;
+    width: 116px;
+    height: 116px;
+    border-radius: var(--radius-sm);
+  }
 }

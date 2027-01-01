@@ -71,13 +71,9 @@
         }
       }
     </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="/images/that-tui-hop-lo-1200.webp" type="image/webp" fetchpriority="high"
     imagesrcset="/images/that-tui-hop-lo-640.webp 640w, /images/that-tui-hop-lo-1200.webp 1200w, /images/that-tui-hop-lo-1800.webp 1800w"
     imagesizes="(min-width: 960px) 54vw, 86vw" />
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;1,400;1,500&display=swap" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 
@@ -281,7 +277,19 @@
                   <dd class="spec-figure spec-figure--text" id="productOrigin">Việt Nam</dd>
                 </div>
               </dl>
-              <p class="leaflet-desc" id="productDesc">Nguyên liệu là Đông Trùng Hạ Thảo Tây Tạng (Cordyceps sinensis), được sấy thăng hoa ở nhiệt độ thấp trong chân không, nghiền mịn rồi đóng viên nang 500mg. Viên nang không có bột phụ, tá dược hay chất bảo quản.</p>
+              <div class="leaflet-foot">
+                <p class="leaflet-desc" id="productDesc">Nguyên liệu là Đông Trùng Hạ Thảo Tây Tạng (Cordyceps sinensis), được sấy thăng hoa ở nhiệt độ thấp trong chân không, nghiền mịn rồi đóng viên nang 500mg. Viên nang không có bột phụ, tá dược hay chất bảo quản.</p>
+                <p class="leaflet-actions"><button type="button" class="btn btn-secondary" id="printSheet">In tờ giới thiệu</button></p>
+              </div>
+              <!-- Tờ giới thiệu in A4 (01/01/2027): nút chỉ hiện trên màn hình; khối .leaflet-print chỉ hiện khi in (css/print.css) -->
+              <div class="leaflet-print" aria-hidden="true">
+                <p class="leaflet-print-price"><span id="printPrice"></span> / hộp</p>
+                <div class="leaflet-print-contact">
+                  <img src="/images/qr-zalo.svg" width="96" height="96" loading="lazy" decoding="async" alt="" aria-hidden="true" />
+                  <p>Gọi hoặc nhắn Zalo <strong>0903.940.171</strong><br />Thứ 2 đến Thứ 7, 8:00–17:30<br />maldala-duy-duc.vercel.app</p>
+                </div>
+                <p class="leaflet-print-note">Thực phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
+              </div>
             </article>
           </div>
         </details>
@@ -453,6 +461,11 @@
               </span>
             </a>
             <p class="note contact-hours">Thứ 2 đến Thứ 7, 8:00–17:30</p>
+            <!-- Mã QR mở Zalo (chỉ hiện trên màn rộng: người xem bằng máy tính không bấm gọi / Zalo được). Sinh từ scripts/tao-qr-zalo.mjs -->
+            <figure class="contact-qr">
+              <img src="/images/qr-zalo.svg" width="116" height="116" loading="lazy" decoding="async" alt="Mã QR mở Zalo 0903.940.171" />
+              <figcaption>Quét để nhắn Zalo</figcaption>
+            </figure>
           </div>
         </div>
 
