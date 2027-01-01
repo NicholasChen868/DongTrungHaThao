@@ -154,7 +154,7 @@ Nguồn gốc: tin đăng "Đông Trùng Hạ Thảo Maldala Duy Đức" (shop "
 
 **Ảnh chia sẻ link** (`og-share.jpg`, 1200×630, hiện khi gửi link qua Zalo / Facebook): ghép từ ảnh THẬT hộp mở + chữ cùng kiểu banner trang chủ (dựng 07/12/2026, thay ảnh AI viên nang vàng cũ). Đổi chữ banner thì dựng lại ảnh này.
 
-**Biểu tượng web** (`icon-192.png`, `icon-512.png`): chữ **M** Lora vàng trong vòng vàng kép trên nền đỏ thẫm – tối, cùng họ con dấu "15 năm" (anh Kha chọn 07/12/2026, thay hình cây nấm AI cũ). Nền tràn mép để hệ điều hành tự bo góc. Khi Bố có file logo "DUY DUC" thật thì thay bằng logo thật.
+**Biểu tượng web** (`icon-192.png`, `icon-512.png`; dựng lại 01/01/2027 bằng `node scripts/dung-anh-chia-se.mjs`, chữ Noto Serif Display — script này dựng luôn ảnh chia sẻ link): chữ **M** vàng trong vòng vàng kép trên nền đỏ thẫm – tối, cùng họ con dấu "15 năm" (anh Kha chọn 07/12/2026, thay hình cây nấm AI cũ). Nền tràn mép để hệ điều hành tự bo góc. Khi Bố có file logo "DUY DUC" thật thì thay bằng logo thật.
 
 **Ảnh AI** (không gắn nhãn trên web từ 19/12/2026; trong mã là `data-photo="mau"`):
 ```
@@ -187,7 +187,7 @@ DongTrungHaThao/
 │   └── css/                ← fonts.css (font tự lưu, không tải từ Google), tokens.css (màu, font, khoảng cách — nguồn duy nhất), base.css,
 │                             layout.css (header / footer / nút nổi), home.css, unbox.css (cảnh Mở hộp), pages.css,
 │                             theme.css (nút Sáng / Tối + giao diện Sáng theo từng mục), print.css (tờ giới thiệu in A4)
-├── scripts/                ← tao-qr-zalo.mjs (sinh mã QR Zalo khi đổi số)
+├── scripts/                ← tao-qr-zalo.mjs (sinh mã QR Zalo khi đổi số), dung-anh-chia-se.mjs (dựng lại ảnh chia sẻ link + biểu tượng web)
 ├── public/                 ← Ảnh, manifest, sitemap, robots, sw.js (tự gỡ cache cũ), chuyen-dong.js (gắn lớp .motion, và .paged
 │                             cho màn cảm ứng, trước lần vẽ đầu),
 │                             giao-dien.js (mọi trang: gắn data-theme="light" trước lần vẽ đầu nếu người xem đã chọn Sáng)
@@ -200,7 +200,7 @@ DongTrungHaThao/
 - **Form liên hệ**: Web3Forms (gửi email, miễn phí) — key trong `src/config.js`
 - **Hosting**: Vercel (auto-deploy from `main`), Vercel Analytics
 - **CSS**: Vanilla CSS với CSS Variables (KHÔNG Tailwind)
-- **Font**: Be Vietnam Pro (chữ thân, h3, nhãn, nút), Lora (tiêu đề h1 + h2, số lớn, tên sản phẩm, câu trích; cùng giọng chữ trên bao bì; h2 đổi sang Lora 19/12/2026) — xem DESIGN.md
+- **Font** (tự lưu trong web, không tải từ Google): Be Vietnam Pro (chữ thân, h3, nhãn, nút), **Noto Serif Display** (tiêu đề h1 + h2, số lớn, tên sản phẩm, câu trích; anh Kha chọn 01/01/2027, thay Lora) — xem DESIGN.md
 - **Test**: Vitest + Playwright
 
 ## 📐 CODE CONVENTIONS

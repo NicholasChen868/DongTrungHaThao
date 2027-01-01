@@ -43,8 +43,8 @@
   padding-block: 0.5rem; /* vùng bấm ≥ 44px, giữ khoảng trắng giữa "Maldala" và "Duy Đức" */
   font-family: var(--font-quote); /* tên thương hiệu cùng giọng serif với chữ trên nắp hộp */
   font-size: 1.3125rem;
-  font-weight: var(--fw-semibold);
-  letter-spacing: -0.005em;
+  font-weight: var(--fw-bold); /* Noto Serif Display nét mảnh rất thanh: chữ nhỏ cần đậm hơn tiêu đề lớn một nấc */
+  letter-spacing: 0;
   color: var(--text-primary);
   text-decoration: none;
   white-space: nowrap;

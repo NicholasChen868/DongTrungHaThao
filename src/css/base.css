@@ -53,7 +53,7 @@ h3 {
   text-rendering: optimizeLegibility; /* kerning + chữ ghép cho chữ lớn */
 }
 
-/* h1 + h2: Lora 600 (serif cổ điển như chữ trên nắp hộp) — chất "nhà làm lâu năm"; chữ thân, h3, nút: Be Vietnam Pro */
+/* h1 + h2: Noto Serif Display 600 (từ 01/01/2027, trước là Lora) — chất "nhà làm lâu năm"; chữ thân, h3, nút: Be Vietnam Pro */
 h1 {
   font-family: var(--font-quote);
   font-size: var(--fs-display);
@@ -62,7 +62,7 @@ h1 {
   letter-spacing: -0.02em;
 }
 
-/* h2: cùng giọng Lora với h1 (19/12/2026) — cả trang một giọng tiêu đề, không đổi từ serif sang sans giữa chừng */
+/* h2: cùng giọng chữ với h1 (19/12/2026) — cả trang một giọng tiêu đề, không đổi từ serif sang sans giữa chừng */
 h2 {
   font-family: var(--font-quote);
   font-size: var(--fs-2xl);

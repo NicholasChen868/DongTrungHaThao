@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@fontsource/be-vietnam-pro": "^6.0.2",
-    "@fontsource/lora": "^6.0.2",
+    "@fontsource/noto-serif-display": "^6.0.2",
     "@playwright/test": "^1.58.2",
     "@testing-library/dom": "^10.4.1",
     "@vercel/analytics": "^1.6.1",

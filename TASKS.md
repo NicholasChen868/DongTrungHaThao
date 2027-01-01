@@ -124,6 +124,13 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 - [ ] **Hỏi Bố:** có đồng ý đưa câu "Mỗi viên nang tôi làm ra…" ra trang chủ không; dòng người nói "Người làm ra Maldala Duy Đức"
       có đúng không (TASKS đang chờ xác nhận Bố là nhà sản xuất hay phân phối; vế "tôi bỏ cả mẻ" cũng thuộc việc đó).
 
+## Chữ tiêu đề mới: Noto Serif Display — 01/01/2027 (anh Kha chọn; chờ anh xem rồi mới commit)
+
+- [x] Đổi chữ tiêu đề cả web từ Lora sang Noto Serif Display (tự lưu, gói `@fontsource/noto-serif-display`; gỡ gói Lora).
+- [x] Chữ nhỏ đậm hơn một nấc (tên thương hiệu); font dự phòng đo lại; tiêu đề bước vòng đời khép khoảng cách chữ ở màn 1280–1365px.
+- [x] Dựng lại ảnh chia sẻ link và biểu tượng web bằng font mới (`scripts/dung-anh-chia-se.mjs`).
+- [ ] Anh Kha xem trên điện thoại thật và ở giao diện Sáng.
+
 ## Font tự lưu, mã QR Zalo, tờ in A4 — 01/01/2027 (anh Kha chọn hướng 2 + 3; chờ anh xem rồi mới commit)
 
 - [x] Font tự lưu trong web, bỏ Google Fonts ở cả 7 trang và CSP. Thêm 2 gói dev `@fontsource/lora`, `@fontsource/be-vietnam-pro`.

@@ -113,8 +113,16 @@ Anh Kha: "chuyển cảnh không phụ thuộc con lăn, khi lăn thì qua cản
 
 **Thông báo (toast)** hiện ngay dưới header, giữa màn (01/01/2027; trước đó sát đáy màn hình và đè lên nút gửi form khi báo lỗi).
 
+## Chữ tiêu đề: Noto Serif Display (01/01/2027, anh Kha chọn, thay Lora)
+Dựng thử bốn kiểu trên màn thật (Lora, Fraunces, Cormorant Garamond, Noto Serif Display); anh Kha chọn Noto Serif Display: nét thanh nét đậm tương phản mạnh, sang như bìa tạp chí, hợp hộp quà. Mọi chỗ trong tài liệu này ghi "Lora" nay là Noto Serif Display (biến `--font-quote`).
+- **Vai chữ không đổi:** h1 + h2, số lớn, tên sản phẩm, câu trích, tên thương hiệu, dấu niêm. Chữ thân và nút vẫn Be Vietnam Pro.
+- **Độ đậm:** tiêu đề lớn 600. Nét mảnh của font này rất thanh nên **chữ nhỏ phải đậm hơn một nấc**: tên thương hiệu trên header 700, dòng tên thương hiệu dưới h1 ở cảnh Mở hộp 600 (với Lora là 600 / 500).
+- **Font dự phòng** (`tokens.css`, "Serif Du Phong") đã đo lại theo font mới: 400–500 co 105,5%, nghiêng 103%, 600–700 co 94,6%.
+- **Tiêu đề bước vòng đời ở màn 1280–1365px:** giữ cỡ 55px, khép khoảng cách chữ còn -0,035em (font mới rộng hơn, "Sơ chế, kiểm định" lấn sang khung ảnh 3px ở khoảng cách thường).
+- **Ảnh chia sẻ link + biểu tượng web** dựng lại bằng font mới: `node scripts/dung-anh-chia-se.mjs` (chạy lại khi đổi chữ banner hoặc đổi font).
+
 ## Font tự lưu, mã QR Zalo, tờ in A4 (01/01/2027)
-- **Font tự lưu:** Lora + Be Vietnam Pro nằm ngay trong web (gói `@fontsource`, giấy phép OFL; `src/css/fonts.css`), không tải từ Google Fonts nữa. Vite chép file .woff2 vào `dist/assets`; trình duyệt chỉ tải phần latin + tiếng Việt của độ đậm trang dùng. CSP (`vercel.json`) đã bỏ hai tên miền Google. Giao diện không đổi; font dự phòng khớp kích thước vẫn giữ.
+- **Font tự lưu:** chữ tiêu đề + Be Vietnam Pro nằm ngay trong web (gói `@fontsource`, giấy phép OFL; `src/css/fonts.css`), không tải từ Google Fonts nữa. Vite chép file .woff2 vào `dist/assets`; trình duyệt chỉ tải phần latin + tiếng Việt của độ đậm trang dùng. CSP (`vercel.json`) đã bỏ hai tên miền Google. Giao diện không đổi; font dự phòng khớp kích thước vẫn giữ.
 - **Mã QR Zalo** (`.contact-qr`, mục Liên hệ, chỉ từ 960px): người xem bằng máy tính không bấm gọi được → đưa điện thoại lên quét. File tĩnh `public/images/qr-zalo.svg` (nét `--bg-primary` trên nền `--text-primary`), sinh bằng `node scripts/tao-qr-zalo.mjs` từ số Zalo trong `src/config.js`; có unit test canh file khớp số. Chú thích: "Quét để nhắn Zalo".
 - **Tờ giới thiệu in A4** (`src/css/print.css`): in trang chủ (nút "In tờ giới thiệu" trong tờ Chi tiết trên máy tính, hoặc Ctrl + P) ra đúng một trang: tờ Chi tiết sản phẩm + giá + số gọi / Zalo + mã QR + giờ làm việc + câu "không phải là thuốc". Lúc in `main.js` mở tờ, đổi sang giao diện Sáng, in xong trả lại như cũ. Cuối tờ là một hàng trọn bề ngang: giá bên trái, mã QR + cách liên hệ bên phải, dưới cùng là câu "không phải là thuốc". Tờ thu còn 86% để vừa khít một trang. Ảnh trong tờ tải sẵn 4 giây sau khi trang tải xong để in lúc nào cũng có ảnh. **Kiểm tờ in phải mở đúng file PDF ra xem**, không chỉ giả lập trên màn hình (bản giả lập từng cho kết quả đẹp trong khi bản in thật bị dồn vào một cột hẹp và thiếu ảnh). Các trang khác in ra chỉ còn nội dung (bỏ header, chân trang, nút nổi).
 

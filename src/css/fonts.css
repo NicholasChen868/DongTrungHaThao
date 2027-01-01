@@ -1,17 +1,19 @@
 /* ===================================
    FONT CHỮ — tự lưu trên web (01/01/2027), không tải từ Google Fonts nữa.
-   Lora (tiêu đề, số lớn, câu trích) và Be Vietnam Pro (chữ thân, nút), giấy phép OFL, lấy từ gói @fontsource.
+   Noto Serif Display (tiêu đề, số lớn, câu trích; thay Lora từ 01/01/2027) và Be Vietnam Pro (chữ thân, nút), giấy phép OFL, lấy từ gói @fontsource.
    Vite chép file .woff2 vào dist/assets lúc build; trình duyệt chỉ tải đúng phần chữ trang cần (latin + tiếng Việt).
    Thêm độ đậm / kiểu nghiêng mới thì thêm dòng ở đây. Font dự phòng khớp kích thước: tokens.css.
    =================================== */
-@import '@fontsource/lora/latin-500.css';
-@import '@fontsource/lora/vietnamese-500.css';
-@import '@fontsource/lora/latin-600.css';
-@import '@fontsource/lora/vietnamese-600.css';
-@import '@fontsource/lora/latin-400-italic.css';
-@import '@fontsource/lora/vietnamese-400-italic.css';
-@import '@fontsource/lora/latin-500-italic.css';
-@import '@fontsource/lora/vietnamese-500-italic.css';
+@import '@fontsource/noto-serif-display/latin-500.css';
+@import '@fontsource/noto-serif-display/vietnamese-500.css';
+@import '@fontsource/noto-serif-display/latin-600.css';
+@import '@fontsource/noto-serif-display/vietnamese-600.css';
+@import '@fontsource/noto-serif-display/latin-700.css';
+@import '@fontsource/noto-serif-display/vietnamese-700.css';
+@import '@fontsource/noto-serif-display/latin-400-italic.css';
+@import '@fontsource/noto-serif-display/vietnamese-400-italic.css';
+@import '@fontsource/noto-serif-display/latin-500-italic.css';
+@import '@fontsource/noto-serif-display/vietnamese-500-italic.css';
 @import '@fontsource/be-vietnam-pro/latin-400.css';
 @import '@fontsource/be-vietnam-pro/vietnamese-400.css';
 @import '@fontsource/be-vietnam-pro/latin-500.css';

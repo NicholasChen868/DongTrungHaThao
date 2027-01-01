@@ -462,6 +462,15 @@
   }
 }
 
+/* Màn 1280–1365px: cột chữ hẹp nhất trong dải "một dòng" (460px). Với Noto Serif Display (01/01/2027) tên bước dài nhất
+   "Sơ chế, kiểm định" rộng 463px ở cỡ 55px → lấn sang khung ảnh. Giữ nguyên cỡ chữ h2 của cả site (một vai một cỡ),
+   chỉ khép khoảng cách chữ ở riêng dải này: -0,035em thay vì -0,015em (còn dư ~3%). */
+@media (min-width: 1280px) and (max-width: 1365px) {
+  .lifecycle.is-live .life-step h2 {
+    letter-spacing: -0.035em;
+  }
+}
+
 /* Số cảnh "01 / 06": chữ hoa giãn, số vàng, "/ 06" mờ (đếm cả 2 cảnh Thành phẩm, Cách dùng phía dưới) */
 .lifecycle.is-live .life-step .step-num {
   display: block;

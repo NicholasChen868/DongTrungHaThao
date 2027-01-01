@@ -81,7 +81,7 @@ const coFontThat = async (page) => {
     await expect.poll(() => page.evaluate(async () => {
         await document.fonts.ready;
         const loaded = [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, ''));
-        return ['Lora', 'Be Vietnam Pro'].filter((name) => !loaded.includes(name));
+        return ['Noto Serif Display', 'Be Vietnam Pro'].filter((name) => !loaded.includes(name));
     }), { message: 'chưa tải được font thật từ Google Fonts (test này cần có mạng)', timeout: 10000 }).toEqual([]);
 };
 
@@ -866,8 +866,8 @@ test('một hệ giao diện trên 7 trang (1280 + 390): cỡ/độ đậm h1 h2
                 allowed.pad.push(halfPad);
                 const bad = [];
                 const cs = (el) => getComputedStyle(el);
-                // h1: Lora 600 trên mọi trang (vòng 4, chất "nhà làm lâu năm"), cỡ --fs-display
-                document.querySelectorAll('h1').forEach((el) => { if (cs(el).fontSize !== allowed.h1 || cs(el).fontWeight !== '600' || !/Lora/.test(cs(el).fontFamily)) bad.push(`h1 ${cs(el).fontSize}/${cs(el).fontWeight}/${cs(el).fontFamily}`); });
+                // h1: Noto Serif Display 600 trên mọi trang (vòng 4, chất "nhà làm lâu năm"), cỡ --fs-display
+                document.querySelectorAll('h1').forEach((el) => { if (cs(el).fontSize !== allowed.h1 || cs(el).fontWeight !== '600' || !/Noto Serif Display/.test(cs(el).fontFamily)) bad.push(`h1 ${cs(el).fontSize}/${cs(el).fontWeight}/${cs(el).fontFamily}`); });
                 document.querySelectorAll('h2').forEach((el) => {
                     const named = el.matches('.footer-heading, .legal-article h2');
                     const ok = named ? allowed.h2Named.includes(cs(el).fontSize) : allowed.h2.includes(cs(el).fontSize) && cs(el).fontWeight === '600';
@@ -914,10 +914,10 @@ test('nguồn: 0 Three.js / WebGL, dependencies không đổi, màu hình vẽ +
     for (const file of ['index.html', 'tuyen-dai-ly.html', 'cau-chuyen.html']) expect(read(file), file).not.toMatch(/(fill|stroke|stop-color)="#/i);
     const pkg = JSON.parse(read('package.json'));
     expect(pkg.dependencies ?? {}).toEqual({});
-    expect(Object.keys(pkg.devDependencies).sort()).toEqual(['@fontsource/be-vietnam-pro', '@fontsource/lora', '@playwright/test', '@testing-library/dom', '@vercel/analytics', '@vitest/coverage-v8', 'jsdom', 'qrcode', 'terser', 'vite', 'vitest']);
+    expect(Object.keys(pkg.devDependencies).sort()).toEqual(['@fontsource/be-vietnam-pro', '@fontsource/noto-serif-display', '@playwright/test', '@testing-library/dom', '@vercel/analytics', '@vitest/coverage-v8', 'jsdom', 'qrcode', 'terser', 'vite', 'vitest']);
 });
 
-test('mở đầu (cảnh Mở hộp): nền + hoa văn + bụi vàng + khung ngắm chỉ trang trí (aria-hidden, không bắt chuột), 0 canvas / 0 vòng lặp, dấu niêm "Hơn 15 năm · Một sản phẩm", dòng thông tin, h1 Lora; nút bấm được', async ({ page }) => {
+test('mở đầu (cảnh Mở hộp): nền + hoa văn + bụi vàng + khung ngắm chỉ trang trí (aria-hidden, không bắt chuột), 0 canvas / 0 vòng lặp, dấu niêm "Hơn 15 năm · Một sản phẩm", dòng thông tin, h1 Noto Serif Display; nút bấm được', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -939,7 +939,7 @@ test('mở đầu (cảnh Mở hộp): nền + hoa văn + bụi vàng + khung ng
     await expect(page.locator('#hero .hero-kicker')).toHaveText('Cordyceps sinensis · Tây Tạng');
     // 07/12/2026 anh Kha bỏ dấu "//": không còn ở chữ, nhãn hay vạch ngắm
     expect(await page.locator('main').innerText()).not.toContain('//');
-    expect(await page.locator('#heroTitle').evaluate((h) => getComputedStyle(h).fontFamily)).toMatch(/Lora/);
+    expect(await page.locator('#heroTitle').evaluate((h) => getComputedStyle(h).fontFamily)).toMatch(/Noto Serif Display/);
     // Menu: nút "Liên hệ hợp tác" là nút viền (không tranh nút vàng của mở đầu)
     expect(await page.locator('#navLinks .nav-cta').evaluate((a) => getComputedStyle(a).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
     for (const sel of ['a[href^="tel:"]', 'a[href*="zalo"]']) {
@@ -1377,7 +1377,7 @@ test('mở Chi tiết sản phẩm: tờ thông tin trọn bề ngang, đủ 5 m
         expect(m.items.map((i) => i.label)).toEqual(['Thành phần', 'Cách dùng', 'Quy cách', 'Bảo quản', 'Xuất xứ']);
         expect(m.sheetPct, `${w}: tờ trọn bề ngang`).toBeGreaterThanOrEqual(0.98);
         expect(m.seal).toBe(true);
-        expect(m.nameFont).toMatch(/Lora/);
+        expect(m.nameFont).toMatch(/Noto Serif Display/);
         expect(m.photo).toMatch(/^\/images\/that-lo-/);
         // Thành phần là mục chính: diện tích lớn nhất
         expect(Math.max(...m.items.map((i) => i.area))).toBe(m.items[0].area);
@@ -1643,7 +1643,7 @@ test('Câu chuyện: chữ chính trực + bố cục bài ngắn (0 "Chương",
     const paras = await page.locator('.story-col > p').allInnerTexts();
     expect(paras.length).toBeGreaterThan(8);
     for (const p of paras) expect(countWords(p), p.slice(0, 40)).toBeLessThanOrEqual(75);
-    // Câu trích Lora nghiêng, viền trái vàng
+    // Câu trích Noto Serif Display nghiêng, viền trái vàng
     const q = await page.locator('main blockquote').evaluate((el) => {
         const p = getComputedStyle(el.querySelector('p'));
         const probe = document.createElement('div');
@@ -1653,7 +1653,7 @@ test('Câu chuyện: chữ chính trực + bố cục bài ngắn (0 "Chương",
         probe.remove();
         return { font: p.fontFamily, style: p.fontStyle, border: getComputedStyle(el).borderLeftColor, gold };
     });
-    expect(q.font).toMatch(/Lora/);
+    expect(q.font).toMatch(/Noto Serif Display/);
     expect(q.style).toBe('italic');
     expect(q.border).toBe(q.gold);
 });
@@ -1809,11 +1809,11 @@ test('nút nổi 390: trang Đại lý (thẻ, các bước) và cảnh Sử d�
     expect(b.bad, b.bad.join('\n')).toEqual([]);
 });
 
-test('Lora chỉ ở tiêu đề (h1, h2), số lớn, câu trích Câu chuyện, tên sản phẩm, dấu niêm; sprite mỗi trang chỉ có symbol được dùng; không dùng ảnh túi + hộp ở trang Câu chuyện', async ({ page }) => {
+test('Noto Serif Display chỉ ở tiêu đề (h1, h2), số lớn, câu trích Câu chuyện, tên sản phẩm, dấu niêm; sprite mỗi trang chỉ có symbol được dùng; không dùng ảnh túi + hộp ở trang Câu chuyện', async ({ page }) => {
     const loraOf = () => page.evaluate(() => [...document.querySelectorAll('main *')]
-        .filter((el) => /Lora/.test(getComputedStyle(el).fontFamily) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+        .filter((el) => /Noto Serif Display/.test(getComputedStyle(el).fontFamily) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
         .map((el) => (el.closest('h1') ? 'h1' : el.closest('h2') ? 'h2' : el.closest('.story-quote, .voice-quote') ? 'trích dẫn' : el.closest('#productName') ? 'tên sản phẩm' : el.closest('.hero-seal') ? 'dấu niêm'
-            // 19/12/2026: số lớn (500mg, giá, thông số tờ Chi tiết, ba con số cách dùng) cùng giọng Lora với tiêu đề
+            // 19/12/2026: số lớn (500mg, giá, thông số tờ Chi tiết, ba con số cách dùng) cùng giọng Noto Serif Display với tiêu đề
             : el.closest('.life-num, .product-price, .spec-figure, .use-fact-figure, .plain-num') ? 'số lớn' : `${el.tagName}.${el.className}`)));
     await page.goto('/cau-chuyen.html');
     expect([...new Set(await loraOf())].sort()).toEqual(['h1', 'h2', 'trích dẫn']);
@@ -1831,7 +1831,7 @@ test('Lora chỉ ở tiêu đề (h1, h2), số lớn, câu trích Câu chuyện
     expect([...new Set(await loraOf())].sort()).toEqual(['dấu niêm', 'h1', 'h2', 'số lớn', 'trích dẫn', 'tên sản phẩm'].sort());
     // Chữ thân, h3, nút, nhãn vẫn là Be Vietnam Pro; đơn vị cạnh số lớn cũng vậy
     expect(await page.evaluate(() => [...document.querySelectorAll('main h3:not(#productName), main .btn, main .section-lead, main .use-fact-unit, main .life-desc')]
-        .filter((el) => /Lora/.test(getComputedStyle(el).fontFamily)).map((el) => el.className))).toEqual([]);
+        .filter((el) => /Noto Serif Display/.test(getComputedStyle(el).fontFamily)).map((el) => el.className))).toEqual([]);
     // Watermark con dấu GMP ≥ 120px (đo sau hiệu ứng "đặt xuống")
     expect((await page.locator('.wm--seal').boundingBox()).height).toBeGreaterThanOrEqual(119.5);
 });
@@ -2100,7 +2100,7 @@ test('19/12 font dự phòng khớp kích thước: đứng ngay sau font web, c
         return { body: getComputedStyle(document.body).fontFamily, h1: getComputedStyle(document.querySelector('h1')).fontFamily, faces: faces.filter((t) => /Du Phong/.test(t)) };
     });
     expect(r.body).toMatch(/^"?Be Vietnam Pro"?, "?Sans Du Phong"?,/);
-    expect(r.h1).toMatch(/^"?Lora"?, "?Serif Du Phong"?,/);
+    expect(r.h1).toMatch(/^"?Noto Serif Display"?, "?Serif Du Phong"?,/);
     expect(r.faces.filter((t) => /Serif Du Phong/.test(t))).toHaveLength(3);
     expect(r.faces.filter((t) => /Sans Du Phong/.test(t))).toHaveLength(4);
     for (const t of r.faces) {
@@ -2805,7 +2805,7 @@ test('từng cảnh (máy tính): tờ Chi tiết đang mở là vùng cuộn t�
 // ===================================
 // 01/01/2027 — font tự lưu, mã QR Zalo, tờ giới thiệu in A4
 // ===================================
-test('font tự lưu: 7 trang không gọi Google Fonts, Lora + Be Vietnam Pro tải từ chính web; CSP không còn mở cho Google', async ({ page }) => {
+test('font tự lưu: 7 trang không gọi Google Fonts, Noto Serif Display + Be Vietnam Pro tải từ chính web; CSP không còn mở cho Google', async ({ page }) => {
     const outside = [];
     page.on('request', (r) => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) outside.push(r.url()); });
     const fonts = [];
