@@ -1752,3 +1752,13 @@
     width: min(100%, max(17.5rem, calc((100svh - var(--header-h) - 28rem) * 1.25)));
   }
 }
+
+/* Cách dùng + Đại lý trên máy tính (01/01/2027): mỗi mục là một cảnh trọn màn như các cảnh Mở hộp / vòng đời đứng trước,
+   nội dung nằm giữa màn. Trước đây mục thấp hơn màn hình: dưới cảnh vàng hở một dải nền đen, dưới mục Đại lý lộ mép mục Liên hệ. */
+@media (min-width: 960px) {
+  html.motion :is(#use, #dealer) {
+    display: grid;
+    align-content: center;
+    min-height: calc(100svh - var(--header-h));
+  }
+}
