@@ -1,0 +1,10 @@
+# Mọi file chữ dùng xuống dòng LF trên mọi máy (Mac, Windows, máy dựng của Vercel): test đọc thẳng file nguồn và file dist,
+# xuống dòng CRLF của Windows sẽ làm lệch kết quả so chữ.
+* text=auto eol=lf
+
+*.webp binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary
