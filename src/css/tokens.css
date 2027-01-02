@@ -235,6 +235,9 @@
   --text-muted: color-mix(in srgb, var(--ink) 60%, var(--paper));     /* ~5,8 : 1 */
   --accent-text: color-mix(in srgb, var(--gold-primary) 60%, var(--ink));   /* vàng đồng cổ, ~5,4 : 1 */
   --accent-strong: color-mix(in srgb, var(--gold-primary) 60%, var(--ink));
+  /* Vòng tiêu điểm khi dùng bàn phím: vàng nhạt trên nền ngà chỉ 1,9 : 1 (đo 02/01/2027), gần như không thấy → đỏ thẫm của hộp:
+     9,5 : 1 trên nền ngà, 3,9 : 1 trên nền vàng của cảnh Cách dùng (cần ≥ 3 : 1) */
+  --focus-ring: 2px solid var(--crimson);
   --border: color-mix(in srgb, var(--ink) 12%, transparent);
   --border-strong: color-mix(in srgb, var(--ink) 24%, transparent);
   --border-gold: color-mix(in srgb, var(--gold-primary) 60%, transparent);

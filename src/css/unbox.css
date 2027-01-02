@@ -1074,3 +1074,27 @@ html.paged .lifecycle.is-live .life-wash {
     white-space: pre;
   }
 }
+
+/* Màn rất hẹp (dưới 320px, xem layout.css): màn chào giá — hàng ba con số và hai nút thu khe cho vừa, không bị cắt ở mép phải */
+@media (max-width: 319px) {
+  .offer-facts .use-fact {
+    padding-right: var(--space-2);
+  }
+
+  .offer-facts .use-fact + .use-fact {
+    padding-left: var(--space-2);
+  }
+
+  .offer-facts .use-fact-figure {
+    font-size: 1.375rem;
+  }
+
+  .motion .unbox-beat--offer .btn-row .btn {
+    padding-inline: var(--space-2);
+    font-size: var(--fs-sm);
+  }
+
+  html:is(.paged, .stepped) .product-buy--unbox .product-price-day {
+    font-size: var(--fs-xs);
+  }
+}

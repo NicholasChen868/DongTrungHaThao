@@ -8,13 +8,18 @@
 // cùng một ảnh, nâng sáng nhưng giữ tương phản và màu (trong, rực), và "rise" thành sương tan (núi hiện dần ra từ màn
 // sương màu ngà) thay cho trời hửng.
 const VS = 'attribute vec2 a; varying vec2 v; void main(){ v=vec2(a.x*.5+.5,.5-a.y*.5); gl_Position=vec4(a,0.,1.); }';
-const FS = `precision highp float; uniform sampler2D T, B; uniform float t, rise, nang, ngay; uniform vec3 P; uniform vec2 px; varying vec2 v;
+const FS = `precision highp float; uniform sampler2D T, B; uniform float t, rise, nang, ngay; uniform vec3 P; uniform vec2 px, M; varying vec2 v;
 // Phiến đá trong ảnh: mép xa và mép gần (gờ trước) của mặt trên, đo trên ảnh
 float xa(float x){ return x<.44 ? mix(.795,.745,clamp((x-.375)/.065,0.,1.)) : x<.5 ? mix(.745,.727,(x-.44)/.06) : x<.6 ? mix(.727,.722,(x-.5)/.1) : mix(.722,.76,(x-.6)/.4); }
 float gan(float x){ return x<.44 ? mix(.80,.845,clamp((x-.37)/.07,0.,1.)) : x<.47 ? mix(.845,.875,(x-.44)/.03) : x<.6 ? mix(.875,.885,(x-.47)/.13) : mix(.885,.893,clamp((x-.6)/.25,0.,1.)); }
 float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
-void main(){ vec2 u=v; vec3 b=texture2D(T,u).rgb; float lum=dot(b,vec3(.299,.587,.114));
+void main(){ vec2 u=v;
+  // Chiều sâu theo con trỏ (02/01/2027): rê chuột thì hậu cảnh (núi, mây, trời) xê dịch rất nhẹ ngược hướng, còn phiến đá và
+  // bộ quà đứng yên — như nhìn qua cửa sổ. M = độ lệch (theo tỉ lệ ảnh); hậu cảnh phóng thêm 1,8% để mép ảnh không lộ khi lệch.
+  float e0=xa(v.x); float xa0=1.-smoothstep(e0-.03,e0+.006,v.y)*smoothstep(.335,.372,v.x);
+  u=(v-.5)*(1.-.018*xa0)+.5+M*xa0;
+  vec3 b=texture2D(T,u).rgb; float lum=dot(b,vec3(.299,.587,.114));
   // Độ xa: phiến đá (chỗ bộ quà đứng) nét; núi, mây, trời chỉ mềm đi một chút (pha 34% bản mờ) cho có chiều sâu; mép đá sát
   // máy cũng hơi mờ. Bản đầu pha tới 90%: bộ quà tách khỏi nền rõ nhưng núi nhòe, mất vẻ hùng vĩ — 02/01/2027 giảm lại
   float e2=xa(u.x); float near=smoothstep(e2-.03,e2+.006,u.y)*smoothstep(.335,.372,u.x); float mo=max((1.-near)*.34, smoothstep(.87,1.,u.y)*.5);
@@ -142,7 +147,8 @@ export async function taoNen(canvas, img) {
     const uG = gl.getUniformLocation(main, 'ngay');
     gl.uniform2f(gl.getUniformLocation(main, 'px'), 1 / iw, 1 / ih); // bước một điểm ảnh của ảnh nguồn (cho bước làm nét)
     // Vẽ một khung hình vào canvas rộng w điểm ảnh
-    const ve = (w, t, rise, nang, frac, ngay = 0) => {
+    const uM = gl.getUniformLocation(main, 'M');
+    const ve = (w, t, rise, nang, frac, ngay = 0, mx = 0, my = 0) => {
         const hh = Math.round(w / TI_LE);
         if (canvas.width !== w || canvas.height !== hh) {
             canvas.width = w;
@@ -154,6 +160,7 @@ export async function taoNen(canvas, img) {
         gl.uniform1f(uN, nang);
         gl.uniform3f(uP, FX, DAY, frac);
         gl.uniform1f(uG, ngay);
+        gl.uniform2f(uM, -mx * 0.0075, -my * 0.003);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     return { ve };

@@ -197,6 +197,16 @@
   color: var(--crimson-deep);
 }
 
+/* Form báo lỗi (02/01/2027): ở giao diện Sáng dòng báo lỗi và viền ô sai dùng đỏ thẫm — chữ vàng đồng trên nền ngà trông như một
+   ghi chú thường, không ra "có lỗi". Giao diện Tối giữ vàng (đỏ thẫm trên nền tối không đủ tương phản). */
+[data-theme="light"] .form-error {
+  color: var(--crimson);
+}
+
+[data-theme="light"] .contact-form [aria-invalid="true"] {
+  border-color: var(--crimson);
+}
+
 /* Cảnh đỏ thẫm → dải kem lụa (ngà pha vàng); thẻ / form trong dải là giấy ngà nên nổi rõ. Mép dải tan về nền ngà.
    (Bản đầu pha đỏ thẫm vào ngà ra màu hồng đục, lệch khỏi cặp ngà – vàng; đổi 19/12/2026.) */
 [data-theme="light"] .scene-crimson {

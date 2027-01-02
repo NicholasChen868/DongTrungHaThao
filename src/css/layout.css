@@ -404,6 +404,65 @@
   backdrop-filter: blur(16px) saturate(140%);
 }
 
+/* Nút menu và nút Sáng / Tối không bao giờ bị ép nhỏ (02/01/2027): ở màn 320–359px hàng header thiếu chỗ, trình duyệt ép nút menu
+   còn 3–7px bề ngang — khách dùng điện thoại nhỏ gần như không mở được menu. */
+.nav-toggle,
+.theme-toggle {
+  flex: none;
+}
+
+/* Điện thoại nhỏ (dưới 360px): tên thương hiệu + nút Sáng / Tối + nút menu (+ dấu "‹" ở trang con) cần ~358px mới đủ một hàng →
+   thu khe và cỡ chữ tên thương hiệu; vùng bấm của tên thương hiệu vẫn cao 44px */
+@media (max-width: 359px) {
+  .nav {
+    gap: var(--space-2);
+  }
+
+  .nav-logo {
+    padding-block: 0.625rem;
+    font-size: 1.0625rem;
+  }
+
+  /* rãnh nút Sáng / Tối ngắn hơn một chút cho ba thành phần không dính sát nhau */
+  .theme-toggle {
+    --tw: 3rem;
+  }
+}
+
+/* Màn rất hẹp (dưới 320px: màn ngoài của điện thoại gập 280px, hoặc khách phóng to trang): thanh header gồm tên thương hiệu +
+   nút Sáng / Tối + nút menu không đủ chỗ, cả trang bị tràn ngang ~15–19px. Thu khe, lề, cỡ chữ tên thương hiệu và rãnh nút lại
+   cho vừa (02/01/2027). */
+@media (max-width: 319px) {
+  :root {
+    --gutter: 0.75rem;
+  }
+
+  .nav {
+    gap: 0.375rem;
+  }
+
+  .nav-logo {
+    padding-block: 0.75rem;
+    font-size: 1rem;
+  }
+
+  .theme-toggle {
+    --tw: 2.5rem;
+    padding: 0;
+  }
+
+  /* Nút có chữ dài ("Xem chương trình đại lý") rộng hơn màn hình: cho chữ trong nút xuống dòng, cột không bị nút đẩy rộng ra */
+  .split > * {
+    min-width: 0;
+  }
+
+  .btn-row .btn {
+    padding-inline: var(--space-3);
+    white-space: normal;
+    text-align: center;
+  }
+}
+
 /* --- Footer --- */
 .site-footer {
   padding-block: var(--space-8) var(--space-6);
@@ -1443,6 +1502,19 @@
   filter: blur(1.5px) saturate(0.92);
 }
 
+/* Bố cục xếp dọc (dưới 960px) ở giao diện Tối: chữ chạy hết bề ngang nên có dòng nằm ngay trên mảng tuyết sáng (đo tương phản
+   chỉ còn ~2,9 : 1). Phông mờ hơn để chữ phụ vẫn đạt 4,5 : 1; giao diện Sáng đã đạt nên giữ nguyên. */
+@media (max-width: 959px) {
+  html:not([data-theme="light"]) .nui-xa > img {
+    opacity: 0.42;
+  }
+
+  /* Giao diện Sáng: câu dẫn (chữ phụ) của trang 404 ở máy tính bảng nằm trên sườn núi xám, chỉ 3,4 : 1 → phông nhạt bớt */
+  [data-theme="light"] .nui-xa > img {
+    opacity: 0.5;
+  }
+}
+
 /* Chìm vào nền: tối dần về bên trái (chỗ chữ), tan hẳn vào nền ở mép dưới, dịu ở mép trên */
 .nui-xa::after {
   content: "";
@@ -1451,7 +1523,7 @@
   background:
     linear-gradient(to top, var(--bg-primary), color-mix(in srgb, var(--bg-primary) 72%, transparent) 16%, transparent 46%),
     linear-gradient(to bottom, color-mix(in srgb, var(--bg-primary) 70%, transparent), transparent 24%),
-    linear-gradient(to right, color-mix(in srgb, var(--bg-primary) 82%, transparent), color-mix(in srgb, var(--bg-primary) 50%, transparent) 42%, color-mix(in srgb, var(--bg-primary) 18%, transparent));
+    linear-gradient(to right, color-mix(in srgb, var(--bg-primary) 84%, transparent), color-mix(in srgb, var(--bg-primary) 64%, transparent) 40%, color-mix(in srgb, var(--bg-primary) 32%, transparent) 62%, color-mix(in srgb, var(--bg-primary) 16%, transparent));
 }
 
 /* ===================================

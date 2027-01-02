@@ -382,7 +382,27 @@ function initThemeToggle() {
     sync();
 }
 
-for (const init of [initThemeToggle, initNav, initBackHome, initHeader, initShowReveal, () => observeReveal(), initReadingProgress, initFabAutoHide, initStageMotion, initPointerTilt, initToTop]) {
+// In ra giấy (02/01/2027): trang đang ở giao diện Tối mà bấm in thì chữ sáng nằm trên giấy trắng, không đọc được (máy in thường
+// không in nền). Lúc in đổi tạm sang giao diện Sáng (chữ tối), in xong trả lại. Trang chủ đã tự lo việc này cùng tờ giới thiệu A4
+// (main.js) nên ở đây chỉ làm cho các trang còn lại. Không lưu lựa chọn: chỉ đổi thuộc tính trong lúc in.
+function initPrintTheme() {
+    if (document.querySelector('.home-main')) return;
+    const root = document.documentElement;
+    let truoc = null;
+    window.addEventListener('beforeprint', () => {
+        if (truoc !== null) return;
+        truoc = root.getAttribute('data-theme') || '';
+        root.setAttribute('data-theme', 'light');
+    });
+    window.addEventListener('afterprint', () => {
+        if (truoc === null) return;
+        if (truoc) root.setAttribute('data-theme', truoc);
+        else root.removeAttribute('data-theme');
+        truoc = null;
+    });
+}
+
+for (const init of [initThemeToggle, initPrintTheme, initNav, initBackHome, initHeader, initShowReveal, () => observeReveal(), initReadingProgress, initFabAutoHide, initStageMotion, initPointerTilt, initToTop]) {
     try {
         init();
     } catch (err) {

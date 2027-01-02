@@ -110,7 +110,8 @@ người xem (localStorage, khóa `giao-dien`). Giao diện Sáng chỉ dùng 5 
 bóng đổ) dùng `--ink`, chỗ phải **luôn sáng** (chữ trên nền đỏ thẫm) dùng `--paper`. Khác biệt theo từng mục nằm ở
 `src/css/theme.css`. Từ 02/01/2027 chữ tiêu đề (h1, h2) và câu trích ở giao diện Sáng màu đỏ thẫm tối (`--crimson-deep`, như chữ in trên
 mặt hộp), chữ thân vẫn tối (anh Kha cho push). Lưu ý: ở giao diện Sáng "Duy Đức" dùng vàng đậm hơn `--gold-primary` (vàng gốc trên nền ngà chỉ ~2,3 : 1,
-không đọc được) — anh Kha xem lại nếu muốn giữ đúng vàng gốc.
+không đọc được) — anh Kha xem lại nếu muốn giữ đúng vàng gốc. Tương tự, từ 02/01/2027 "Duy Đức" trên nền đỏ thẫm ở giao diện Tối dùng
+vàng sáng pha chút ngà (vàng gốc ở đó chỉ ~3,7 : 1).
 
 ## 📸 QUY TẮC HÌNH ẢNH — QUAN TRỌNG
 

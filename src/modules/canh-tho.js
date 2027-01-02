@@ -1,7 +1,7 @@
 // ===================================
 // CANH-THO.JS — luồng phụ (Web Worker) vẽ phông núi tuyết của màn mở đầu (xem canh.js)
 // Mở WebGL và biên dịch hiệu ứng mất vài trăm mili-giây: làm ở đây thì trang chính vẫn hiện, vẫn cuộn bình thường.
-// Nhận: { canvas, anh, dau } lúc dựng; rồi mỗi khung hình một mảng [rộng, giây, trời hửng, nắng, bề rộng bộ quà, ban ngày].
+// Nhận: { canvas, anh, dau } lúc dựng; rồi mỗi khung hình một mảng [rộng, giây, trời hửng, nắng, bề rộng bộ quà, ban ngày, con trỏ ngang, con trỏ dọc].
 // Gửi:  { kq: 've' | 'mem' | 'khong' } khi dựng xong (đã vẽ khung đầu); { kq: 'mat' } khi card đồ họa bị thu lại.
 // ===================================
 import { taoNen } from './canh-ve.js';

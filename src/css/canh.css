@@ -66,7 +66,16 @@ html.motion .canh.is-on {
   background:
     linear-gradient(to bottom, color-mix(in srgb, var(--bg-primary) 46%, transparent), transparent 14%),
     linear-gradient(to top, color-mix(in srgb, var(--bg-primary) 50%, transparent), transparent 13%),
-    linear-gradient(to right, color-mix(in srgb, var(--bg-primary) 80%, transparent), color-mix(in srgb, var(--bg-primary) 48%, transparent) 24%, transparent 47%);
+    linear-gradient(to right, color-mix(in srgb, var(--bg-primary) 84%, transparent), color-mix(in srgb, var(--bg-primary) 62%, transparent) 24%, color-mix(in srgb, var(--bg-primary) 34%, transparent) 40%, transparent 58%);
+}
+
+/* Chữ trên cảnh (02/01/2027): đo tương phản thật thấy vài chỗ tuyết sáng nằm ngay sau chữ (đuôi tiêu đề, nhãn nhỏ) làm chữ dưới
+   ngưỡng 4,5 : 1. Ngoài lớp tối ở trên, chữ của màn đầu và màn giá có thêm một quầng mờ cùng màu nền ôm sát nét chữ — chỉ tối
+   đúng chỗ có chữ, cảnh không tối thêm. Giao diện Sáng: quầng tự thành màu ngà (pha từ --bg-primary). */
+#hero[data-canh="on"] :is(.unbox-beat--hero, .unbox-beat--offer) :is(h1, h2, p, li, .hero-title-brand, .offer-more) {
+  text-shadow:
+    0 0 14px color-mix(in srgb, var(--bg-primary) 78%, transparent),
+    0 1px 3px color-mix(in srgb, var(--bg-primary) 60%, transparent);
 }
 
 /* Màn kết (--end: 0 → 1), bố cục ngang: khối giá có chữ nhỏ ("mỗi hộp", "/ hộp", giá theo ngày) nằm trên mây sáng →
@@ -76,7 +85,7 @@ html.motion .canh.is-on {
   position: absolute;
   inset: 0;
   opacity: var(--end, 0);
-  background: linear-gradient(to right, color-mix(in srgb, var(--bg-primary) 58%, transparent), color-mix(in srgb, var(--bg-primary) 42%, transparent) 26%, transparent 46%);
+  background: linear-gradient(to right, color-mix(in srgb, var(--bg-primary) 62%, transparent), color-mix(in srgb, var(--bg-primary) 50%, transparent) 28%, transparent 50%);
 }
 
 .canh--doc .canh-toi::after {
@@ -118,6 +127,12 @@ html.motion .unbox-view {
 /* Mép trên của hộp trong ảnh cắt nền bị răng cưa: xén thẳng lại đúng theo mép hộp (chừng 2 điểm ảnh) */
 .motion .unbox-move[data-shot="tui"] > .unbox-shot {
   clip-path: polygon(0 0, 47.2% 0, 47.2% 37.75%, 87.3% 32.45%, 87.3% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Chữ phụ cỡ nhỏ nằm trên mây sáng (nhãn trên tiêu đề, "/ hộp", "mỗi hộp"…): màu chữ mờ thường ngày không đủ tương phản ở màn rộng
+   (đo 02/01/2027: nhãn màn đầu chỉ 2,9 : 1 ở màn 1920px) → có cảnh thì dùng màu chữ chính */
+#hero[data-canh="on"] :is(.unbox-beat--hero .hero-kicker, .unbox-beat--offer .page-kicker, .unbox-beat--offer .product-price-unit, .unbox-beat--offer .use-fact-label, .unbox-beat--offer .use-fact-unit) {
+  color: var(--text-primary);
 }
 
 /* Hoa văn nét mảnh ở góc sân khấu: có cảnh thì ẩn (ở giao diện Sáng nó lộ ra dưới mép ảnh nền) */

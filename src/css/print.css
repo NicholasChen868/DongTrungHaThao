@@ -44,9 +44,38 @@
     display: block;
   }
 
-  /* Phông núi (chỉ trang trí) không in ra giấy: trang Đại lý, trang 404 in ra chỉ còn chữ và ảnh sản phẩm */
+  /* Nội dung "hiện dần khi cuộn tới" phải có mặt trên giấy (02/01/2027): trước đó in trang Đại lý thì từ trang 2 trở đi trắng trơn,
+     vì các mục phía dưới chưa từng được cuộn tới nên vẫn đang ẩn. Lúc in: hiện hết, bỏ mọi hiệu ứng mở màn. */
+  .reveal-ready .reveal,
+  .reveal-ready .reveal-media,
+  .reveal-ready .reveal-media > svg,
+  .reveal-ready .reveal-media > img,
+  .reveal-ready h2.reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    scale: none !important;
+    translate: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Lớp kính mờ (backdrop-filter) làm Chrome bỏ hẳn phần tử khi in ra giấy / PDF: các thẻ của trang Đại lý và khung nổi bật ở
+     trang chính sách biến mất khỏi bản in (lúc có lúc không). Khi in không cần hiệu ứng này: bỏ ở mọi phần tử. */
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Phông nền (chỉ trang trí) không in ra giấy: phông núi và ảnh nền lớn của mục "Bắt đầu thế nào" (ảnh này tải chậm nên lúc in
+     thường chỉ ra một khung trống đè lên chữ). Trang Đại lý, trang 404 in ra chỉ còn chữ và ảnh sản phẩm */
   .nui-xa,
-  .canh {
+  .canh,
+  .scene-photo-bg {
     display: none !important;
   }
 

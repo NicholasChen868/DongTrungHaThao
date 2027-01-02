@@ -462,6 +462,13 @@
   }
 }
 
+/* Màn rất hẹp (dưới 320px): một dòng không đủ chỗ cho "Chọn nguyên liệu" / "Sơ chế, kiểm định" (bị cắt ở mép phải) → cho xuống hai dòng */
+@media (max-width: 319px) {
+  .lifecycle.is-live .life-step h2 {
+    white-space: normal;
+  }
+}
+
 /* Màn 1280–1365px: cột chữ hẹp nhất trong dải "một dòng" (460px). Với Noto Serif Display (01/01/2027) tên bước dài nhất
    "Sơ chế, kiểm định" rộng 463px ở cỡ 55px → lấn sang khung ảnh. Giữ nguyên cỡ chữ h2 của cả site (một vai một cỡ),
    chỉ khép khoảng cách chữ ở riêng dải này: -0,035em thay vì -0,015em (còn dư ~3%). */
@@ -1266,6 +1273,12 @@
 }
 
 /* ---------- LIÊN HỆ: thẻ Gọi / Zalo + form ---------- */
+/* Dùng phím Tab đi qua form: ô / nút được chọn cách mép màn hình một khoảng, không dính sát đáy (nút "Gửi thông tin" từng nằm sát mép) */
+.contact-form :is(input, select, textarea, button),
+.contact-line {
+  scroll-margin-block: calc(var(--header-h) + var(--space-5)) var(--space-6);
+}
+
 .contact-direct {
   display: grid;
   gap: var(--space-3);
@@ -1798,6 +1811,12 @@
   justify-items: start;
   gap: var(--space-6);
   margin: 0;
+}
+
+/* "Duy Đức" trên nền đỏ thẫm (giao diện Tối): vàng gốc chỉ đạt khoảng 3,7 : 1 ở chỗ nền sáng nhất → dùng vàng sáng của bảng màu
+   (cùng nguyên tắc với giao diện Sáng, nơi "Duy Đức" dùng vàng đậm hơn để đọc được trên nền ngà) */
+html:not([data-theme="light"]) .scene-crimson .brand-accent {
+  color: color-mix(in srgb, var(--gold-light) 86%, var(--paper));
 }
 
 .voice-quote {

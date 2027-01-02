@@ -117,13 +117,19 @@ export function taoCanh(root, stage, view) {
     let truoc = 0;
     let dem = 0; // đo nhịp khung hình trong đoạn bình minh
     let tong = 0;
+    // Chiều sâu theo con trỏ (chỉ chuột): mx, my = vị trí con trỏ trên sân khấu (-1 … 1) đã làm mượt; dx, dy = đích
+    let mx = 0;
+    let my = 0;
+    let dx = 0;
+    let dy = 0;
+    let veTruoc = 0;
 
     const batDau = (giay = 0) => { // bình minh bắt đầu (giay > 0: coi như đã diễn xong từng ấy giây)
         clearTimeout(hen);
         if (!t0 || giay) t0 = performance.now() - giay * 1000;
     };
     // Số của một khung hình gửi cho phần vẽ. Ảnh nguồn rộng 1344 điểm ảnh và hậu cảnh vốn mờ: vẽ lớn hơn cũng không nét thêm
-    const so = (s, nang) => [Math.round(Math.min(img.naturalWidth, tuThe.kw * Math.min(window.devicePixelRatio || 1, 2))), s, em(s / 3.6), nang, tuThe.w / tuThe.kw, ngay()];
+    const so = (s, nang) => [Math.round(Math.min(img.naturalWidth, tuThe.kw * Math.min(window.devicePixelRatio || 1, 2))), s, em(s / 3.6), nang, tuThe.w / tuThe.kw, ngay(), mx, my];
     function canvasMoi() {
         canvas?.remove();
         canvas = document.createElement('canvas');
@@ -193,8 +199,14 @@ export function taoCanh(root, stage, view) {
         } else if (img.complete) dung();
     }
 
+    const dangRe = () => Math.abs(dx - mx) > 0.003 || Math.abs(dy - my) > 0.003; // hậu cảnh còn đang trôi theo con trỏ
     function ve(now) {
         const s = t0 ? (now - t0) / 1000 : 0;
+        // con trỏ: đuổi theo đích bằng quán tính (đi được ~63% quãng còn lại mỗi 0,22 giây), dừng hẳn khi tới nơi
+        const k = 1 - Math.exp(-Math.min(64, Math.max(1, now - veTruoc)) / 220);
+        veTruoc = now;
+        mx = Math.abs(dx - mx) < 0.003 ? dx : mx + (dx - mx) * k;
+        my = Math.abs(dy - my) < 0.003 ? dy : my + (dy - my) * k;
         const nang = em((s - 1.1) / 3.4);
         if (Math.abs(nang - nangCu) > 0.002 || (nang === 1 && nangCu !== 1)) {
             nangCu = nang;
@@ -210,7 +222,7 @@ export function taoCanh(root, stage, view) {
         if (!nen()) { chay(); return; } // khuất thì dừng hẳn
         le = !le;
         const s = t0 ? (now - t0) / 1000 : 0;
-        if (s < 6 || le) ve(now);
+        if (s < 6 || le || dangRe()) ve(now); // đang trôi theo con trỏ thì vẽ đủ 60 hình / giây cho mượt
         // Đo nhịp trong đoạn bình minh (giây 1 → 5); chậm quá thì xong bình minh cho mây đứng yên
         if (truoc && s > 1 && s < 5) { dem += 1; tong += now - truoc; }
         truoc = now;
@@ -233,6 +245,14 @@ export function taoCanh(root, stage, view) {
         }).observe(stage);
     }
     document.addEventListener('visibilitychange', chay);
+    // Rê chuột trên sân khấu: hậu cảnh xê dịch nhẹ (xem canh-ve.js). Chỉ chuột — màn cảm ứng không có; rời sân khấu thì về giữa.
+    stage.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = stage.getBoundingClientRect();
+        dx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+        dy = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+    }, { passive: true });
+    stage.addEventListener('pointerleave', () => { dx = 0; dy = 0; }, { passive: true });
 
     return {
         bat,

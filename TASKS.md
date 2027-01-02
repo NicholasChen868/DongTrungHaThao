@@ -152,7 +152,65 @@ Vòng 6:
       Trước đó giao diện Sáng chỉ có ngà + đen + vàng, mất hẳn màu đỏ của hộp. Vẫn không có mảng tối nào (đúng quy tắc 19/12).
       Tương phản trên nền ngà khoảng 13 : 1, trên nền vàng (cảnh Cách dùng) khoảng 6 : 1
 
-Đã kiểm sau vòng 6: build đạt, 67 unit test đạt, e2e 118 đạt + 1 bỏ qua.
+Đã kiểm sau vòng 6: build đạt, 67 unit test đạt, e2e 118 đạt + 1 bỏ qua. Anh Kha cho commit và push: `644026e` (02/01/2027), đã kiểm trên web thật.
+
+Vòng 7 (sau khi push; không đổi mã):
+- [x] Soi các trạng thái ít xem sau đợt đổi: tờ Chi tiết mở (hai giao diện), menu điện thoại mở (hai giao diện), các mục giữa trang Đại lý
+      (giao diện Sáng, tiêu đề đỏ thẫm): không thấy lỗi
+- [ ] **Chờ anh Kha quyết:** đổi ảnh hiện khi gửi link qua Zalo / Facebook (`og-share.jpg`) sang cảnh núi mới. Bản thử: `thu/og-share-nui.jpg`
+      (dựng từ chính màn đầu, chưa gắn vào web). Ảnh hiện tại ghép từ ảnh THẬT hộp mở; bản mới có phông núi là ảnh AI nên phải hỏi trước.
+      Anh đồng ý thì sửa `scripts/dung-anh-chia-se.mjs` để dựng theo cảnh núi rồi chạy lại.
+- [x] Vòng 8 (anh Kha cho push 02/01/2027): **chiều sâu theo con trỏ** ở cảnh núi trên máy tính — rê chuột thì hậu cảnh (núi, mây, trời)
+      xê dịch rất nhẹ ngược hướng (tối đa khoảng ±9 điểm ảnh ở màn 1239px), phiến đá và bộ quà đứng yên. Chỉ chuột, chỉ khi cảnh đang vẽ;
+      máy yếu và màn cảm ứng không có. Đã đo: núi lệch, đá lệch 0; không lỗi hình ở mép đá. Build + 67 unit + e2e 118 đạt.
+- [x] Vòng 9 (anh Kha cho push 02/01/2027): **bản in các trang con** — mở đúng file PDF thì thấy ba lỗi có từ trước, đã sửa:
+      (1) trang đang ở giao diện Tối in ra chữ sáng trên giấy trắng, không đọc được → lúc in đổi tạm sang chữ tối (`site.js`), in xong trả lại;
+      (2) trang Đại lý in ra từ trang 2 trở đi gần như trắng: các mục "hiện khi cuộn tới" chưa cuộn tới thì vẫn ẩn, và các thẻ bị Chrome bỏ
+      hẳn vì lớp kính mờ (backdrop-filter) → lúc in hiện hết, bỏ kính mờ; (3) ảnh nền lớn mục "Bắt đầu thế nào" in ra một khung trống đè chữ → ẩn khi in.
+      Kiểm bằng PDF thật (in 3 lần, đủ 8 thẻ cả 3 lần). Thêm 1 test e2e. Tờ giới thiệu A4 của trang chủ không đổi.
+      Cũng đã xem cảnh núi ở màn 1920 và 2560: bố cục ổn, núi hơi mềm ở 2560 vì ảnh nguồn nhỏ (chờ ảnh lớn hơn).
+- [x] Vòng 10 (anh Kha cho push 02/01/2027): **màn rất hẹp dưới 320px** (màn ngoài điện thoại gập 280px, hoặc khách lớn tuổi phóng to trang) — trước đó cả
+      5 trang tràn ngang 15–19px vì header không đủ chỗ; ở màn giá, vòng đời và cảnh Đại lý chữ / nút bị cắt mép phải. Đã thu header, hàng ba
+      con số, nút; tiêu đề bước vòng đời được xuống dòng. Màn từ 320px trở lên không đổi. Thêm 1 test e2e (280px + canh 320px).
+      Cũng đã dựng bản in trang chính sách ra PDF: chữ tối, đủ nội dung.
+- [x] Vòng 11 (anh Kha cho push 02/01/2027): **đo tương phản thật của chữ nằm trên ảnh nền** (chụp nền không có chữ, lấy điểm ảnh xấu nhất sau từng dòng).
+      Giao diện Sáng đạt hết. Giao diện Tối có chỗ chưa đạt vì tuyết sáng nằm ngay sau chữ: tiêu đề màn đầu 2,1 : 1 (cần 3), nhãn nhỏ màn
+      giá 3,7 (cần 4,5), câu dẫn trang Đại lý trên điện thoại 2,9. Đã chỉnh: lớp tối bên trái cảnh núi kéo dài thêm, chữ màn đầu + màn giá
+      có quầng mờ cùng màu nền ôm nét chữ, phông núi xa ở bố cục xếp dọc (giao diện Tối) mờ hơn. Đo lại: mọi dòng đều đạt
+      (chữ thường ≥ 4,5 : 1, chữ lớn ≥ 3 : 1) ở máy tính 1239 và điện thoại 390, hai giao diện.
+      Cũng đã xem điện thoại xoay ngang 844 × 390 và màn dọc cao 1080 × 1920: không thấy lỗi.
+- [x] Vòng 12 (anh Kha cho push 02/01/2027): đo tương phản thêm ở 990, 856, 768, 1440, 1920 (hai giao diện). Chưa đạt ở giao diện Tối, màn rộng: nhãn nhỏ
+      trên tiêu đề màn đầu (2,9 : 1 ở 1920) và "/ hộp" ở màn giá (3,7 ở 990) → các dòng chữ phụ nhỏ trên cảnh dùng màu chữ chính. Đo lại: đạt hết
+      ở mọi cỡ đã đo (390, 768, 856, 990, 1239, 1440, 1920).
+      Ghi nhận: bài test "form hợp tác: có key…" hỏng một lần khi chạy song song 8 luồng (ô đồng ý không tick được), chạy riêng 4 lần đều đạt,
+      chạy lại cả nhóm cũng đạt → chập chờn do tải máy, có từ trước, không liên quan thay đổi của vòng này.
+- [x] Vòng 13 (anh Kha cho push 02/01/2027): thêm bài test e2e **tự đo tương phản chữ trên cảnh núi** (màn đầu + màn giá; Tối + Sáng; 1280 / 1920 / 390) để
+      sau này đổi ảnh nền hay lớp tối mà chữ khó đọc thì test báo. Đã thử làm hỏng có chủ đích (bỏ lớp tối): test báo đúng (2,71 < 4,5), rồi trả lại.
+      Đã kiểm sau vòng 13: build đạt, 67 unit test đạt, e2e 121 đạt + 1 bỏ qua.
+- [x] Vòng 14 (anh Kha cho push 02/01/2027): **dùng web bằng bàn phím + form báo lỗi**. Vòng tiêu điểm ở giao diện Sáng là vàng nhạt trên nền ngà, chỉ 1,9 : 1,
+      gần như không thấy → đổi sang đỏ thẫm (9,5 : 1 trên nền ngà, 3,9 : 1 trên nền vàng). Giao diện Sáng: dòng báo lỗi form + viền ô sai dùng
+      đỏ thẫm (trước là vàng đồng, trông như ghi chú thường). Ô form / thẻ Gọi được chọn bằng phím không còn dính sát mép màn hình.
+      Đã đi Tab qua 40 điểm dừng của trang chủ ở chế độ "mỗi lần lăn một cảnh": phần tử được chọn luôn nằm trong màn hình. Thêm 1 test e2e.
+      Đã kiểm sau vòng 14: build đạt, 67 unit test đạt, e2e 122 đạt + 1 bỏ qua.
+- [x] Vòng 15 (anh Kha cho push 02/01/2027): **đo tương phản thật của mọi dòng chữ trên 5 trang** (trang chủ, Đại lý, Câu chuyện, 404, chính sách; bản tĩnh để
+      mọi mục nằm trong dòng trang; 390, 768, 1024, 1280, 1440; hai giao diện — mỗi lượt hơn 400 dòng chữ). Chưa đạt và đã sửa:
+      (1) "đi cùng Maldala Duy Đức" ở hero trang Đại lý (máy tính, giao diện Tối) 2,9 : 1 vì tuyết sáng sau chữ → lớp tối của phông núi xa dày hơn ở giữa;
+      (2) "Duy Đức" trên nền đỏ thẫm (dòng "Người làm ra Maldala Duy Đức", giao diện Tối) 3,7 : 1 → dùng vàng sáng pha chút ngà — **anh Kha xem
+      lại nếu muốn giữ đúng vàng gốc** (cùng nguyên tắc với giao diện Sáng đã ghi ở CLAUDE.md);
+      (3) câu dẫn trang 404 ở máy tính bảng, giao diện Sáng 3,4 : 1 → phông núi nhạt bớt ở bố cục xếp dọc.
+      Đo lại: đạt hết ở các cỡ đã đo. Hai chỗ máy báo nhưng xem hình thì không phải lỗi (công cụ đo bị nút nổi / ảnh chưa che mặt nạ làm nhiễu).
+- [x] Vòng 16 (anh Kha cho push 02/01/2027): **điện thoại nhỏ 320–359px: nút mở menu bị ép còn 3–7px bề ngang**, gần như không bấm được (hàng header cần ~358px
+      mới đủ chỗ cho tên thương hiệu + nút Sáng / Tối + nút menu). Lỗi có từ trước (nặng thêm từ khi đổi chữ tên thương hiệu sang Noto Serif Display).
+      Đã sửa: nút menu và nút Sáng / Tối không bao giờ bị ép; dưới 360px thu khe, cỡ chữ tên thương hiệu (17px) và rãnh nút. Đo lại ở 280, 300, 320,
+      340, 359, 360, 375: mọi vùng bấm ≥ 44px, không tràn ngang, menu mở đủ 6 mục. Test e2e của màn hẹp mở rộng thêm các cỡ này.
+      Cũng đã xem máy tính bảng xoay ngang (cảm ứng) 1024 × 768 và 1180 × 820: không thấy lỗi.
+- [x] Vòng 17 + 18 (không đổi mã): quét tự động tìm tràn ngang và chữ bị cắt. Bản tĩnh: 32 bề ngang từ 280 đến 1920px × 5 trang; chế độ cuộn:
+      22 bề ngang × mọi cảnh (Mở hộp 5 màn, vòng đời 4 bước, Cách dùng, Lời người làm, Đại lý); chiều dọc: 16 cỡ màn hình thấp
+      (vd. 1366 × 625, 1280 × 600, 360 × 560). **Không tìm ra lỗi nào.** (Lượt đầu báo nhầm do tính cả hình mờ trang trí trong thẻ; đã sửa công cụ
+      đo rồi quét lại. Công cụ đã thử ở cỡ cực thấp 430px: có bắt được lỗi.) Hai vòng liền không tìm ra gì → dừng vòng lặp tự rà.
+      **Trạng thái cuối:** build đạt, 67 unit test đạt, e2e 122 đạt + 1 bỏ qua. Các vòng 8–16 anh Kha cho commit và push 02/01/2027.
+- [ ] **Chờ anh Kha cho phép:** cài thêm trình duyệt thử của Playwright (WebKit ≈ Safari, Firefox; tải khoảng 200 MB từ máy chủ Playwright)
+      để kiểm trang trên Safari / Firefox — hiện mới kiểm trên Chrome.
 
 Việc cho các vòng sau (chưa làm):
 - Giao diện Sáng, các mục giữa trang chủ: chờ anh Kha quyết có cho dải đỏ thẫm trở lại không (chữ tiêu đề đã đỏ thẫm ở vòng 6)
