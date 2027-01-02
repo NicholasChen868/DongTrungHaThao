@@ -83,6 +83,78 @@
     display: none !important;
   }
 
+  /* Trang con in ra gọn trang (02/01/2027, đợt tối; trang Đại lý từ 5 trang giấy còn 3, trang Câu chuyện từ 5 còn 4): đệm trên / dưới
+     mỗi mục nhỏ lại, ảnh mở đầu nhỏ lại, mỗi mục / mỗi hàng của danh sách / mỗi ảnh / câu trích nằm trọn một trang giấy (không bị cắt đôi),
+     tiêu đề không đứng lẻ ở cuối trang. Không áp cho trang chủ (tờ giới thiệu A4 có quy tắc riêng ở dưới). */
+  main:not(.home-main) > :is(.section, .hero, article) {
+    min-height: 0 !important;
+    padding-block: 4mm !important;
+    background: none !important;
+  }
+
+  /* Chữ in ra cỡ sách báo (chữ thân ~10pt thay vì cỡ màn hình): thu cỡ chữ gốc, mọi cỡ chữ và khoảng cách tính bằng rem co theo.
+     Không dùng zoom: Chrome tính ngắt trang theo chiều cao chưa thu nên mỗi tờ chỉ in tới ~60% rồi sang trang. */
+  html:has(main:not(.home-main)) {
+    font-size: 78%;
+  }
+
+  /* Tiêu đề trên màn hình co theo bề ngang cửa sổ (vw) nên in ra vẫn to: ghi cỡ in riêng */
+  main:not(.home-main) h1 {
+    font-size: 2.75rem;
+  }
+
+  main:not(.home-main) h2 {
+    font-size: 2rem;
+  }
+
+  main:not(.home-main) .choice-name {
+    font-size: 1.5rem;
+  }
+
+  /* Khối hai cột dàn ngang như ở máy tính (chữ hẹp bên trái, danh sách / ảnh bên phải) — bằng flex, KHÔNG bằng lưới:
+     mục dàn bằng lưới thì Chrome bỏ qua "không cắt mục" và cắt ngang giữa nhãn mục với tiêu đề của nó. */
+  main:not(.home-main) .split {
+    display: flex;
+    gap: 8mm;
+    align-items: flex-start;
+  }
+
+  main:not(.home-main) .split > .split-text {
+    flex: 0 0 36%;
+  }
+
+  main:not(.home-main) .split > :is(.split-side, .split-media) {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-top: 0;
+    order: 0;
+  }
+
+  /* Ảnh mở đầu nhỏ lại, đứng sát mép phải */
+  main:not(.home-main) .split > .hero-media {
+    flex: 0 0 64mm;
+    margin-left: auto;
+  }
+
+  /* Cảnh ảnh nền (mục "Bắt đầu thế nào"): ảnh nền không in, khối chữ + ba bước trải hết bề ngang */
+  main:not(.home-main) .scene-photo .split > .split-text {
+    flex: 1 1 auto;
+  }
+
+  main:not(.home-main) :is(h1, h2, h3, .page-kicker) {
+    break-after: avoid;
+  }
+
+  main:not(.home-main) :is(.plain-item, .choice, .term, .step, .story-quote, figure, .btn-row),
+  main:not(.home-main) > .section {
+    break-inside: avoid;
+  }
+
+  /* Nút tròn mũi tên của hàng lựa chọn chỉ để bấm: không in */
+  .choice-go {
+    display: none !important;
+  }
+
   .home-main > section:not(#product) {
     display: none !important;
   }

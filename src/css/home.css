@@ -483,11 +483,13 @@
   display: block;
   width: auto;
   height: auto;
+  font-family: inherit;
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   letter-spacing: 0.16em;
   color: var(--accent-text);
   background: none;
+  border: 0;
   border-radius: 0;
 }
 
@@ -597,8 +599,7 @@
   inset: 0;
   background-image: var(--grain);
   background-size: 180px 180px;
-  opacity: 0.07;
-  mix-blend-mode: overlay;
+  opacity: 0.035; /* không dùng chế độ hòa trộn: có điện thoại bỏ qua nó (xem canh.css) */
 }
 
 /* Mép dưới sân khấu tan hẳn về nền tối: rời cảnh 4 (đỏ thẫm) sang Thành phẩm không còn đường cắt cứng */
@@ -1531,6 +1532,11 @@
   background-repeat: no-repeat;
 }
 
+/* Ô hình thức được chọn sẵn từ trang Đại lý (main.js, link /?hinh-thuc=…): viền vàng để khách thấy lựa chọn của mình được giữ lại */
+.contact-form select[data-chon-san] {
+  border-color: var(--accent-strong);
+}
+
 .contact-form input::placeholder,
 .contact-form textarea::placeholder {
   color: var(--text-muted);
@@ -1652,18 +1658,9 @@
   padding-top: 0;
 }
 
-.scene-photo > .container,
-.scene-photo-main > .container {
+.scene-photo > .container {
   position: relative;
   z-index: 1;
-}
-
-/* Cảnh có thêm nội dung dưới (trang Đại lý: thẻ Chiết khấu): ảnh + cột chữ gói trong .scene-photo-main,
-   ảnh chỉ phủ phần đó (từ mép trên mục), nội dung dưới nằm trên nền tối. */
-.scene-photo-main {
-  position: relative;
-  isolation: isolate;
-  margin-bottom: var(--space-7);
 }
 
 .scene-photo-bg {
@@ -1684,7 +1681,7 @@
   object-position: 60% 45%;
 }
 
-/* Lớp phủ: vũng sáng vàng giữa ảnh (soft-light) + tan mép về nền tối */
+/* Lớp phủ: vũng sáng vàng rất mỏng giữa ảnh + tan mép về nền tối */
 .scene-photo-bg::before,
 .scene-photo-bg::after {
   content: "";
@@ -1695,8 +1692,7 @@
 
 .scene-photo-bg::before {
   z-index: 1;
-  background: radial-gradient(55% 50% at 55% 50%, color-mix(in srgb, var(--gold-light) 30%, transparent), transparent 70%);
-  mix-blend-mode: soft-light;
+  background: radial-gradient(55% 50% at 55% 50%, color-mix(in srgb, var(--gold-light) 8%, transparent), transparent 70%);
 }
 
 /* Mép tan bằng mask (ảnh tự mờ dần về trong suốt → lộ đúng nền mục, không để lại vệt viền);
@@ -1748,16 +1744,6 @@
     max-height: none;
     aspect-ratio: auto;
     margin: 0;
-  }
-
-  .scene-photo-main {
-    display: grid;
-    align-items: center;
-    min-height: min(72svh, 640px);
-  }
-
-  .scene-photo-main > .scene-photo-bg {
-    inset: calc(-1 * var(--section-y)) 0 calc(-1 * var(--space-5)) auto;
   }
 
   .scene-photo-bg {
@@ -1819,6 +1805,16 @@ html:not([data-theme="light"]) .scene-crimson .brand-accent {
   color: color-mix(in srgb, var(--gold-light) 86%, var(--paper));
 }
 
+/* Link nằm trong câu chữ trên nền đỏ thẫm (giao diện Tối), vd. "Đổi trả" ở bảng quyền lợi trang Đại lý: vàng sáng của link chỉ ~4,4 : 1
+   trên nền đỏ thẫm (trước 02/01/2027 link này nằm trong thẻ kính tối nên đủ) → cùng màu vàng sáng pha ngà như "Duy Đức" ở trên (~4,9 : 1) */
+html:not([data-theme="light"]) .scene-crimson :is(p, dd, li) > a:not(.btn) {
+  color: color-mix(in srgb, var(--gold-light) 86%, var(--paper));
+}
+
+html:not([data-theme="light"]) .scene-crimson :is(p, dd, li) > a:not(.btn):hover {
+  color: var(--text-primary);
+}
+
 .voice-quote {
   margin: 0;
 }
@@ -1833,6 +1829,15 @@ html:not([data-theme="light"]) .scene-crimson .brand-accent {
   letter-spacing: -0.01em;
   color: var(--text-primary);
   text-wrap: balance;
+}
+
+/* Dấu ngoặc kép mở treo ra ngoài lề (02/01/2027): chữ "M" đầu câu thẳng trục trái với nhãn và nút, dấu ngoặc đứng ngoài — như sách in.
+   0,45em = bề ngang dấu “ của chữ tiêu đề nghiêng (đo). Không treo ở hai chỗ thiếu lề: điện thoại (lề 16px) và máy tính 960–1439px
+   (lề trái chỉ vừa đủ cho thanh menu dọc cho tới ~1440px, dấu ngoặc treo ra sẽ chạm thanh). */
+@media (min-width: 600px) and (max-width: 959px), (min-width: 1440px) {
+  .voice-quote p {
+    text-indent: -0.45em;
+  }
 }
 
 .voice-by {

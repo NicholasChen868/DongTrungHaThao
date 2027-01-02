@@ -211,17 +211,24 @@ html.motion .unbox-view {
 }
 
 /* ---------- Ánh sáng trên từng mặt (trước ảnh bộ quà) ---------- */
+/* KHÔNG dùng mix-blend-mode ở đây (sửa 02/01/2027): trên điện thoại của anh Kha trình duyệt bỏ qua chế độ hòa trộn, lớp nhuộm
+   màu kem đặc đè kín thành một khối trắng xóa đúng hình bộ quà, cả hai giao diện. Mọi lớp dưới đây là màu mỏng trong suốt phủ
+   bình thường; độ đặc tính bằng phép đo cho khớp màu nắng đã duyệt. Thêm lớp mới cũng phải theo cách này (có test canh). */
 .canh-as > i {
-  mix-blend-mode: multiply;
   opacity: var(--canh, 1);
   clip-path: polygon(0 0, 47.2% 0, 47.2% 37.75%, 87.3% 32.45%, 87.3% 0, 100% 0, 100% 100%, 0 100%);
   -webkit-mask: url(/images/canh-mat-na.webp) center / 100% 100% no-repeat;
   mask: url(/images/canh-mat-na.webp) center / 100% 100% no-repeat;
 }
 
-/* Nhuộm cả bộ quà theo màu nắng sớm (nắng cam vàng, không phải đèn trắng phòng chụp) */
+/* Nhuộm cả bộ quà theo màu nắng sớm (ấm và trầm hơn đèn trắng phòng chụp). Lớp phủ thường làm màu vàng hơi nhạt đi nên ảnh được
+   tăng nhẹ độ đậm màu bù lại (--dam; trình duyệt nào không có bộ lọc thì chỉ nhạt hơn một chút, không hỏng ảnh). */
+#hero[data-canh="on"] .unbox-move[data-shot="tui"] > .unbox-shot {
+  filter: saturate(var(--dam, 1.25));
+}
+
 .canh-as > .canh-as--nhuom {
-  background: color-mix(in srgb, var(--gold-light) 40%, var(--paper));
+  background: color-mix(in srgb, var(--crimson) 21%, transparent);
 }
 
 /* Mặt trước túi và hộp: sáng phía nắng, tối dần sang phải; tối thêm sát mặt đá */
@@ -250,15 +257,13 @@ html.motion .unbox-view {
 
 /* Hông đỏ của túi đón nắng: ấm và sáng lên, có viền nắng ở mép ngoài */
 .canh-as > .canh-as--don {
-  mix-blend-mode: screen;
   opacity: calc(var(--canh, 1) * var(--nang, 0));
-  background: linear-gradient(90deg, color-mix(in srgb, var(--gold-light) 50%, transparent), color-mix(in srgb, var(--gold-primary) 20%, transparent) 1.8%, color-mix(in srgb, var(--crimson) 30%, transparent) 8.9%, transparent 9.1%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold-light) 50%, transparent), color-mix(in srgb, var(--gold-light) 24%, transparent) 1.8%, color-mix(in srgb, var(--gold-light) 12%, transparent) 8.9%, transparent 9.1%);
 }
 
 /* Lọ thủy tinh mờ: sáng ấm bên nắng, tối bên khuất (mép mềm, không lộ hình) */
 .canh-as > .canh-as--lo {
-  mix-blend-mode: soft-light;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--paper) 55%, transparent) 32%, transparent 38.5%, transparent 43%, color-mix(in srgb, var(--ink) 60%, transparent) 51%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--paper) 18%, transparent) 32%, transparent 38.5%, transparent 43%, color-mix(in srgb, var(--ink) 18%, transparent) 51%);
   -webkit-mask: url(/images/canh-mat-na.webp) center / 100% 100% no-repeat, radial-gradient(10.2% 23.5% at 41.5% 79.5%, #000 70%, transparent);
   -webkit-mask-composite: source-in;
   mask: url(/images/canh-mat-na.webp) center / 100% 100% no-repeat, radial-gradient(10.2% 23.5% at 41.5% 79.5%, #000 70%, transparent);
@@ -267,7 +272,6 @@ html.motion .unbox-view {
 
 /* Nắng bắt vào mép trên của túi và của hộp: hai đường sáng mảnh, cho vật có khối */
 .canh-as > .canh-as--vien {
-  mix-blend-mode: screen;
   opacity: calc(var(--canh, 1) * var(--nang, 0));
   clip-path: polygon(9% 0.4%, 46.8% 6.3%, 46.8% 7.1%, 9% 1.2%, 9% 50%, 47.2% 50%, 47.2% 37.75%, 87.3% 32.45%, 87.3% 33.15%, 47.2% 38.45%, 47.2% 50%, 9% 50%);
   background: linear-gradient(90deg, color-mix(in srgb, var(--paper) 60%, transparent), color-mix(in srgb, var(--gold-light) 38%, transparent) 88%);
@@ -275,14 +279,12 @@ html.motion .unbox-view {
 
 /* Nắng ấm phủ chung lên phía trái */
 .canh-as > .canh-as--nang {
-  mix-blend-mode: soft-light;
   opacity: calc(var(--canh, 1) * var(--nang, 0));
-  background: linear-gradient(97deg, color-mix(in srgb, var(--gold-light) 80%, transparent), transparent 46%);
+  background: linear-gradient(97deg, color-mix(in srgb, var(--gold-light) 14%, transparent), transparent 46%);
 }
 
 /* Vệt nắng lướt qua mặt hộp MỘT lần khi nắng vừa tới (không lặp) */
 .canh-as > .canh-as--loe {
-  mix-blend-mode: screen;
   background: linear-gradient(104deg, transparent 42%, color-mix(in srgb, var(--paper) 50%, transparent) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat;
   animation: canh-loe 2s var(--ease-expo) 3.6s both;
 }

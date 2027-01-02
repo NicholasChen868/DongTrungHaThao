@@ -136,6 +136,33 @@ function initReadingProgress() {
     window.addEventListener('scroll', update, { passive: true });
 }
 
+// Trang Câu chuyện, máy tính (từ 960px, CSS pages.css): tấm ảnh thật ở lề phải đổi theo đoạn đang đọc — lọ trong hộp từ đầu bài,
+// viên nang khi người đọc tới câu trích "Mỗi viên nang tôi làm ra…" (đầu câu trích lên trên vạch 60% chiều cao màn hình); cuộn ngược thì đổi lại.
+// Điện thoại: hai ảnh nằm trong dòng bài, lớp này không có tác dụng.
+// Tính theo vị trí cuộn (mỗi khung hình một lần), không dùng IntersectionObserver: nhảy thẳng từ cuối bài lên đầu bài (nút lên đầu trang
+// khi máy bật giảm chuyển động, phím Home) không đi qua câu trích nên IntersectionObserver không báo, ảnh sẽ đứng sai.
+function initStoryPhotos() {
+    const col = document.querySelector('.story-col');
+    const quote = col?.querySelector('.story-quote');
+    if (!col || !quote || !col.querySelector('.story-photo-fig--sau')) return;
+    const wide = window.matchMedia?.('(min-width: 960px)');
+    col.classList.add('story-doi');
+    let pending = false;
+    const update = () => {
+        pending = false;
+        if (wide && !wide.matches) return;
+        col.classList.toggle('is-sau', quote.getBoundingClientRect().top < window.innerHeight * 0.6);
+    };
+    const schedule = () => {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+}
+
 // Mọi cỡ màn hình (từ 19/12/2026 máy tính cũng có nút nổi): ẩn cụm nút Gọi / Zalo khi
 //  (1) khách đang xem mục Liên hệ, chân trang hoặc vùng có data-hide-fab (khối kêu gọi liên hệ đã có nút gọi / Zalo,
 //      tờ Chi tiết sản phẩm đang mở). Vùng data-hide-fab="narrow" (khối mở đầu: nút gọi / Zalo nằm ngay đó, màn hẹp
@@ -145,9 +172,9 @@ function initReadingProgress() {
 // Ở chỗ trống (mở đầu trang, khoảng giữa các đoạn) nút hiện lại.
 const FAB_GAP = 8; // px — khoảng hở quanh nút khi so với chữ
 const REVEAL_LIFT = 18; // px — quãng trượt của hiệu ứng hiện chữ (base.css .reveal)
-const FAB_TEXT = 'p, li, h1, h2, h3, blockquote, figcaption, dt, dd, summary, a.btn, .sample-badge';
+const FAB_TEXT = 'p, li, h1, h2, h3, blockquote, figcaption, dt, dd, summary, a.btn, .sample-badge, .choice-go';
 // Khối bấm / nhãn: so cả khung (nền, viền, đệm), không chỉ dòng chữ
-const FAB_BOX = 'a.btn, .sample-badge';
+const FAB_BOX = 'a.btn, .sample-badge, .choice-go'; // .choice-go: nút tròn mũi tên cuối hàng lựa chọn (trang Đại lý)
 
 // Khung nút ở vị trí đứng yên (bỏ qua hiệu ứng trượt khi ẩn): tính từ right / bottom trong CSS
 export function fabRect(fab) {
@@ -402,7 +429,7 @@ function initPrintTheme() {
     });
 }
 
-for (const init of [initThemeToggle, initPrintTheme, initNav, initBackHome, initHeader, initShowReveal, () => observeReveal(), initReadingProgress, initFabAutoHide, initStageMotion, initPointerTilt, initToTop]) {
+for (const init of [initThemeToggle, initPrintTheme, initNav, initBackHome, initHeader, initShowReveal, () => observeReveal(), initReadingProgress, initStoryPhotos, initFabAutoHide, initStageMotion, initPointerTilt, initToTop]) {
     try {
         init();
     } catch (err) {

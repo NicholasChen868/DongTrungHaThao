@@ -199,6 +199,21 @@ function initPartnershipForm() {
 
   const fallbackMsg = `Vui lòng gọi hoặc nhắn Zalo ${CONTACT.phoneDisplay} (Thứ 2 đến Thứ 7, 8:00–17:30).`;
 
+  // Khách bấm một hình thức ở trang Đại lý (link /?hinh-thuc=dealer#partnership): ô "hình thức hợp tác" chọn sẵn đúng mục đó.
+  // Giá trị lạ thì bỏ qua, giữ mục đầu.
+  try {
+    const chon = new URLSearchParams(window.location.search).get('hinh-thuc');
+    const typeSelect = document.getElementById('partnerType');
+    if (chon && typeSelect && [...typeSelect.options].some((o) => o.value === chon)) {
+      typeSelect.value = chon;
+      // Viền vàng cho khách thấy lựa chọn ở trang Đại lý được giữ lại (CSS: select[data-chon-san]); khách tự đổi thì bỏ
+      typeSelect.dataset.chonSan = '';
+      typeSelect.addEventListener('change', () => { delete typeSelect.dataset.chonSan; }, { once: true });
+    }
+  } catch (err) {
+    console.warn('Lỗi chọn sẵn hình thức hợp tác:', err);
+  }
+
   // Lỗi hiện ngay dưới ô (gắn bằng aria-describedby), tự xóa khi khách sửa
   const setError = (id, show) => {
     const input = document.getElementById(id);

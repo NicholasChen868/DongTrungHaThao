@@ -132,6 +132,16 @@ main:focus {
   outline: none;
 }
 
+/* Chữ chỉ dành cho máy đọc màn hình (vd. "Liên hệ về hình thức này" trong hàng lựa chọn của trang Đại lý) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .skip-link {
   position: fixed;
   top: var(--space-3);

@@ -5,14 +5,6 @@
    =================================== */
 
 /* ---------- ĐẠI LÝ ---------- */
-.terms-card {
-  margin-top: var(--space-7);
-}
-
-.terms-card .note {
-  margin-top: var(--space-2);
-}
-
 /* Giờ làm việc dưới hàng nút ở dải cuối */
 .cta-hours {
   margin-top: var(--space-5);
@@ -80,6 +72,7 @@
   font-size: var(--fs-xl);
   font-style: italic;
   line-height: var(--lh-quote);
+  text-indent: -0.45em; /* dấu ngoặc kép mở treo ra ngoài mép chữ (vào khoảng đệm bên trái), chữ đầu câu thẳng mép với các dòng dưới */
   color: var(--text-primary);
 }
 
@@ -145,7 +138,11 @@
     grid-column: 1;
   }
 
-  .story-col > .story-photo-fig {
+  /* Ảnh ở lề: ảnh lọ đi theo người đọc từ đầu bài. Ảnh viên nang (.story-photo-fig--sau) nằm chồng đúng chỗ đó và chỉ hiện khi
+     người đọc tới câu trích "Mỗi viên nang tôi làm ra…" (site.js gắn .story-doi, rồi .is-sau khi đã tới câu trích);
+     không có JS thì ảnh viên nang nằm trong cột chữ như ở điện thoại. */
+  .story-col > .story-photo-fig:not(.story-photo-fig--sau),
+  .story-doi > .story-photo-fig--sau {
     position: sticky;
     top: calc(var(--header-h) + var(--space-7));
     grid-column: 2;
@@ -155,12 +152,23 @@
     margin: 0;
   }
 
-  .story-col > .story-photo-fig .story-photo {
+  .story-col > .story-photo-fig:not(.story-photo-fig--sau) .story-photo,
+  .story-doi > .story-photo-fig--sau .story-photo {
     width: 100%;
   }
 
-  .story-col > .story-photo-fig figcaption {
+  .story-col > .story-photo-fig:not(.story-photo-fig--sau) figcaption,
+  .story-doi > .story-photo-fig--sau figcaption {
     text-align: left;
+  }
+
+  .story-doi > .story-photo-fig {
+    transition: opacity 0.7s var(--ease-out);
+  }
+
+  .story-doi:not(.is-sau) > .story-photo-fig--sau,
+  .story-doi.is-sau > .story-photo-fig:not(.story-photo-fig--sau) {
+    opacity: 0;
   }
 
   /* Câu trích: lớn hơn một nấc, là điểm dừng của bài */

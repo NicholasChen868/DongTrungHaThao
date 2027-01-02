@@ -193,8 +193,30 @@
 /* Chữ tiêu đề màu đỏ thẫm (02/01/2027): giao diện Sáng trước đây chỉ có ngà + đen + vàng, mất hẳn màu đỏ của hộp. Tiêu đề lớn
    (h1, h2) và hai câu trích đổi sang đỏ thẫm tối — như chữ in trên mặt hộp vàng — cho giao diện Sáng ấm và đúng nhận diện
    mà vẫn không có mảng tối nào. Tương phản trên nền ngà khoảng 13 : 1, trên nền vàng khoảng 6 : 1 (chữ lớn). */
-[data-theme="light"] :is(h1, h2, .voice-quote p, .story-quote p) {
+[data-theme="light"] :is(h1, h2, .voice-quote p, .story-quote p, .choice-name) {
   color: var(--crimson-deep);
+}
+
+/* Chữ nằm trên phông núi xa ở giao diện Sáng (02/01/2027, đợt tối): đo điểm ảnh xấu nhất sau từng dòng chữ thì dòng phụ vàng đồng của
+   tiêu đề trang Đại lý chỉ ~3,1 : 1 (điện thoại) và câu dẫn trang 404 ~3,3 : 1 (máy tính) — chỗ chữ đi ngang sườn núi xám. Cùng cách với
+   màn đầu trang chủ ở giao diện Sáng: một quầng sương ngà mềm chỉ quanh khối chữ (núi chung quanh giữ nguyên), nằm sau chữ, trước phông núi. */
+[data-theme="light"] .hero:has(> .nui-xa) .split-text,
+[data-theme="light"] .page-hero:has(> .nui-xa) > .container {
+  isolation: isolate;
+}
+
+[data-theme="light"] .hero:has(> .nui-xa) .split-text::before,
+[data-theme="light"] .page-hero:has(> .nui-xa) > .container::before {
+  content: "";
+  position: absolute;
+  inset: -3rem -10rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg-primary) 84%, transparent) 56%, color-mix(in srgb, var(--bg-primary) 52%, transparent) 78%, transparent);
+  pointer-events: none;
+}
+
+[data-theme="light"] .hero:has(> .nui-xa) .split-text {
+  position: relative;
 }
 
 /* Form báo lỗi (02/01/2027): ở giao diện Sáng dòng báo lỗi và viền ô sai dùng đỏ thẫm — chữ vàng đồng trên nền ngà trông như một
@@ -286,7 +308,11 @@
    --bg-primary, ở giao diện Sáng là màu ngà, nên thành màn sương cho chữ tối đọc rõ (bố cục ngang: thu gọn quanh khối chữ, xem dưới).
    Ánh sáng trên bộ quà dịu hơn bình minh: nắng ban ngày trắng hơn (nhuộm ít), bóng trên các mặt nhạt hơn. */
 [data-theme="light"] .canh-as > .canh-as--nhuom {
-  background: color-mix(in srgb, var(--gold-light) 14%, var(--paper));
+  background: color-mix(in srgb, var(--crimson) 13%, transparent);
+}
+
+[data-theme="light"] .unbox-move[data-shot="tui"] {
+  --dam: 1.12;
 }
 
 [data-theme="light"] .canh-as > .canh-as--mat {
@@ -318,9 +344,14 @@
   background: radial-gradient(40% 70% at 14% 58%, color-mix(in srgb, var(--bg-primary) 50%, transparent) 40%, transparent);
 }
 
+/* "Khoảng 48.000đ mỗi ngày" ở màn chào giá, cảnh núi ban ngày (02/01/2027, đợt tối): vàng đồng của giao diện Sáng đạt ~5,4 : 1 trên nền ngà
+   phẳng nhưng chỉ 4,49 : 1 ở chỗ sương mỏng sau dòng này (bài test đo trước đây đọc sai màu pha nên không thấy) → đậm hơn một nấc */
+[data-theme="light"] #hero[data-canh="on"] .unbox-beat--offer .product-price-day {
+  color: color-mix(in srgb, var(--gold-primary) 52%, var(--ink));
+}
+
 /* Lúc sương chưa tan, bộ quà cũng chìm trong sương (ở bình minh là chìm trong tối) */
 [data-theme="light"] .canh-as > .canh-as--dem {
-  mix-blend-mode: normal;
   background: color-mix(in srgb, var(--paper) 72%, transparent);
 }
 
@@ -345,8 +376,7 @@
   stroke: color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
-/* Thẻ, form, khung liên hệ: viền mảnh + bóng rất nhẹ thay cho ánh sáng mép trên (trên nền sáng không thấy) */
-[data-theme="light"] .card,
+/* Form, khung liên hệ, tờ Chi tiết: viền mảnh + bóng rất nhẹ thay cho ánh sáng mép trên (trên nền sáng không thấy) */
 [data-theme="light"] .contact-form,
 [data-theme="light"] .contact-line,
 [data-theme="light"] .leaflet {

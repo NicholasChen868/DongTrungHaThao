@@ -116,6 +116,82 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 
 ---
 
+## Nâng cấp tiếp — 02/01/2027, đợt tối (anh Kha: "tiếp tục nâng cấp giao diện cho đến khi hết token"; anh Kha cho commit và push 02/01/2027)
+
+Chụp lại toàn web ở cỡ thật (trang chủ 15 cảnh, ba trang con, tờ Chi tiết; máy tính 1239 × 765 + điện thoại 390 × 844; hai giao diện) rồi chọn chỗ yếu nhất.
+
+Vòng 19 — **trang Đại lý: ba mục giữa lên cùng tầng với trang chủ** (trước là 8 thẻ kính có biểu tượng, kiểu "bộ giao diện có sẵn", lệch hẳn phần còn lại):
+- [x] "Hình thức hợp tác": ba hàng chữ tiêu đề lớn, **bấm được** — sang form liên hệ ở trang chủ, ô "hình thức" đã chọn sẵn đúng mục
+      (trước đó ba thẻ là ngõ cụt). Rê chuột: đường chỉ vàng chạy dọc đáy hàng, nút tròn mũi tên thành vàng đặc
+- [x] "Chúng tôi hỗ trợ gì": bảng năm dòng (tên quyền lợi · nội dung) thay bốn thẻ; "Chiết khấu và thanh toán" + câu "Thu nhập phụ thuộc nỗ lực,
+      không đảm bảo." vào bảng này (trước là một thẻ lẻ dưới mục Ba bước). **Không đổi chữ nào**
+- [x] "Bắt đầu thế nào": số bước là vòng mảnh viền vàng nối nhau bằng một sợi chỉ (trước là đĩa vàng đặc); bản tĩnh của vòng đời trang chủ dùng chung kiểu này
+- [x] Ba mục danh sách cùng một khuôn (chữ 5 cột, danh sách 8 cột, hai cột thẳng mép trên, đường kẻ đầu danh sách thẳng hàng với gạch vàng của nhãn mục)
+- [x] Đã xem: máy tính 1239 + 1440, máy tính bảng 768, điện thoại 390 / 360 / 320; hai giao diện; rê chuột, tiêu điểm bàn phím; nút nổi tự ẩn khi nút mũi tên đi qua
+- [x] Test viết lại theo quy tắc mới (ghi dưới); build + unit + e2e: xem dòng "Đã kiểm" cuối mục
+
+Đã kiểm sau vòng 19: build đạt, 77 unit test đạt, e2e 124 đạt + 1 bỏ qua (chưa có key Web3Forms).
+
+Vòng 20 — **dấu ngoặc của câu trích lớn** (trang chủ cảnh "Lời người làm" + trang Câu chuyện):
+- [x] Ngoặc kép cong “ ” thay ngoặc thẳng kiểu máy đánh chữ (ở cỡ chữ 48px lộ rất rõ). Vẫn nguyên văn một câu ở hai trang
+- [x] Dấu ngoặc mở treo ra ngoài lề, chữ đầu câu thẳng trục với các dòng dưới — như sách in. Cảnh "Lời người làm" chỉ treo khi đủ lề
+      (máy tính 960–1439px dấu ngoặc sẽ chạm thanh menu dọc nên không treo)
+- [ ] Ba trang pháp lý còn 9 chỗ ngoặc thẳng (chữ nhỏ): chưa đổi, vì quy ước không tự sửa câu chữ pháp lý
+
+Vòng 21 — **trang Câu chuyện: ảnh ở lề đổi theo đoạn đang đọc**:
+- [x] Thêm ảnh thật thứ hai vào bài: viên nang (ảnh anh Kha cho dùng 07/12/2026), đứng sau đoạn "Bố mẹ tôi tuổi đã cao…", chú thích
+      "Viên nang Maldala Duy Đức, tên in trên từng viên." Không đổi chữ bài
+- [x] Máy tính: ảnh ở lề là lọ trong hộp; đọc tới câu trích "Mỗi viên nang tôi làm ra…" thì chuyển sang ảnh viên nang; cuộn ngược thì đổi lại
+- [x] Điện thoại, không có JS: hai ảnh nằm trong dòng bài
+- [x] Bài test mới bắt được một lỗi của chính bản đầu (nhảy thẳng từ cuối bài lên đầu thì ảnh không đổi lại) → đã sửa cách theo dõi
+
+Vòng 22 — **bản in trang Đại lý và trang Câu chuyện** (mở đúng file PDF ra xem):
+- [x] Trang Đại lý in ra 5 trang giấy, có hàng bị cắt đôi qua hai trang (tên hình thức một trang, mô tả trang sau), nhãn mục đứng lẻ cuối trang →
+      còn **3 trang**, mỗi mục nằm trọn một trang, bố cục hai cột như trên máy tính, chữ cỡ sách báo (~10pt), ảnh bộ quà ở góc phải
+- [x] Trang Câu chuyện: 5 → 4 trang, hai ảnh và câu trích không bị cắt
+- [x] Đã in thử thêm: trang chính sách (3 trang), trang 404 (1 trang), tờ giới thiệu A4 của trang chủ (vẫn đúng 1 trang)
+- [ ] Gợi ý, chưa làm: thêm nút "In chương trình đại lý" ở cuối trang Đại lý (máy tính), như nút "In tờ giới thiệu" của trang chủ
+
+Vòng 23 — **đo lại tương phản thật của mọi dòng chữ** (5 trang; 390, 768, 1024, 1280, 1440; hai giao diện; mỗi lượt hơn 420 dòng) sau các thay đổi trên:
+- [x] Link "Đổi trả" ở bảng quyền lợi (giao diện Tối) 4,4 : 1 — do vòng 19 đưa nó từ thẻ kính tối ra nền đỏ thẫm → vàng sáng pha ngà, 4,9 : 1
+- [x] Giao diện Sáng, chữ trên phông núi: dòng "đi cùng Maldala Duy Đức" ở hero trang Đại lý (điện thoại) 3,1 : 1; câu dẫn trang 404 (máy tính) 3,3 : 1
+      → thêm quầng sương ngà mềm quanh khối chữ (như màn đầu trang chủ); đo lại 4,7 và 6,8. Núi quanh đó giữ nguyên
+- [x] **Hàm đo tương phản trong bộ test đọc sai màu pha** (màu dạng `color(srgb …)` của giao diện Sáng bị coi như gần đen → đo lỏng hơn thực tế).
+      Sửa xong thì lộ ra một chỗ thật: "Khoảng 48.000đ mỗi ngày" ở màn chào giá giao diện Sáng 4,49 : 1 (cần 4,5) → chữ đậm hơn một nấc
+- [x] Test mới: chữ trên phông núi xa (hero trang Đại lý + trang 404, hai giao diện, 1280 / 768 / 390) và bảng quyền lợi trên nền đỏ thẫm
+- Ghi nhận: công cụ đo báo "Đóng viên nang" 2,4 : 1 ở bản tĩnh 768px, soi hình thì chữ trắng trên nền tối (17,8 : 1) — báo nhầm như lần trước
+
+Vòng 24 — chi tiết nhỏ nối hai trang: khách bấm một hình thức ở trang Đại lý rồi sang form, ô "hình thức" chọn sẵn có **viền vàng** (khách thấy
+lựa chọn được giữ lại); khách tự đổi thì trở lại viền thường. Có trong bài test của hàng lựa chọn.
+
+**Đã kiểm sau vòng 24 (cả đợt):** build đạt, 77 unit test đạt, e2e 126 đạt + 1 bỏ qua (chưa có key Web3Forms). Quét tràn ngang / chữ bị cắt ở 32 bề ngang
+(280 … 1920) trên 5 trang: không thấy lỗi. Chưa thử được: điện thoại thật, Safari, Firefox.
+
+Chờ anh Kha quyết (em chưa làm):
+- Dòng bản quyền ở chân trang vẫn ghi "© 2026" (nay đã 2027; CLAUDE.md quy định đúng chữ "© 2026"). Muốn web không bao giờ "cũ năm": bỏ hẳn số năm,
+  hoặc ghi "© 2026–nay". Đổi thì sửa 7 trang + `generate_policies.cjs` + dòng quy định trong CLAUDE.md.
+- Có thêm nút "In chương trình đại lý" ở cuối trang Đại lý không (bản in đã gọn 3 trang).
+
+Quy tắc đổi (anh Kha cho push 02/01/2027): trang Đại lý **không còn thẻ, không còn icon + watermark** (chỉ còn ở tờ Chi tiết sản phẩm); chữ tiêu đề
+(Noto Serif Display) dùng thêm cho **tên ba hình thức hợp tác** và **số bước**; trang chủ nhận tham số `?hinh-thuc=` để chọn sẵn ô hình thức.
+Test viết lại: "AC-7… mục giữa ngắn" (đếm từ của 3 hàng + 5 dòng thay cho 8 thẻ), "tờ Chi tiết + thẻ trang Đại lý…" (trang Đại lý giờ phải **không có** thẻ / icon),
+"Noto Serif Display chỉ ở…" (thêm hai vai chữ mới), "bốn thẻ Quyền lợi cao bằng nhau" → "bảng Quyền lợi thẳng cột", "in trang con…" (đếm 14 mục thay cho 8 thẻ).
+Test mới: hàng lựa chọn → form chọn sẵn (bấm thật), giá trị lạ giữ mục đầu, nút nổi không đè nút mũi tên, tên hình thức ≤ 2 dòng ở 390 / 360 / 320.
+Trang Câu chuyện giờ có **hai ảnh thật trong bài** (bài test cũ "ảnh trong bài: một ảnh lọ, không có ảnh viên nang" viết lại: lúc viết bài test đó ảnh viên nang
+còn là ảnh AI; nay là ảnh thật). Test mới: ảnh ở lề đổi đúng lúc, đổi lại khi cuộn ngược / nhảy lên đầu bài, không JS thì ảnh nằm trong bài.
+Test sửa cho hết chập chờn: bài "lớp ánh sáng không che ảnh sản phẩm" của lần sửa lỗi trắng xóa chụp đúng lúc vệt sáng lướt qua mặt hộp khi máy tải nặng
+(số đo 0,49 < 0,5) → chờ vệt sáng đi hết rồi mới đo; ngưỡng giữ nguyên.
+
+## Sửa lỗi ảnh sản phẩm ở banner trắng xóa trên điện thoại — 02/01/2027 (anh Kha báo; cho commit và push 02/01/2027)
+
+- **Lỗi:** trên điện thoại của anh Kha, bộ quà ở màn đầu thành một khối trắng, cả giao diện Tối lẫn Sáng. Có từ lúc có cảnh núi tuyết.
+- **Nguyên nhân:** lớp nhuộm nắng là màu kem đặc, chỉ trong suốt nhờ chế độ hòa trộn (`mix-blend-mode`). Trình duyệt bỏ qua chế độ đó
+  thì lớp kem đè kín ảnh. Chrome trên máy tính có hòa trộn nên các lần kiểm trước không thấy. Tắt hòa trộn trên máy tính thì ra đúng cảnh anh tả.
+- **Sửa:** bỏ hẳn `mix-blend-mode` khỏi cả web (màn đầu, màn chào giá, nền vòng đời, ảnh viên nang trang Đại lý). Các lớp ánh sáng giờ là
+  màu mỏng trong suốt; độ đặc đo cho khớp bản anh đã duyệt (lệch trung bình khoảng 9/255 ở Tối, 6/255 ở Sáng).
+- **Test canh:** unit cấm `mix-blend-mode` trong `src/css`; e2e ép tắt hòa trộn rồi đo ảnh bộ quà còn rõ (bản cũ: còn 2%, không đạt).
+- [ ] Anh Kha xem lại trên chính chiếc điện thoại đã thấy lỗi (em không có điện thoại thật để thử).
+
 ## Rà toàn web, nâng một tầng — 02/01/2027 (anh Kha: "rà lại toàn web… nó phải chất, mở ra phải wow"; anh Kha cho commit và push 02/01/2027)
 
 Anh Kha xem vòng đầu (mục dưới) và chưa ưng hai điều: **giao diện Sáng chưa đẹp**, và muốn **làm tiếp các chỗ khác** của web.

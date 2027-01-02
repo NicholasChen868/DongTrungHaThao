@@ -108,7 +108,7 @@
     </section>
 
     <section class="section scene-crimson" aria-labelledby="whoTitle" data-fab-avoid>
-      <div class="container split">
+      <div class="container split split--top">
         <div class="split-text">
           <p class="page-kicker">01 · Đối tác</p>
           <h2 id="whoTitle">Chúng tôi tìm ai</h2>
@@ -122,68 +122,80 @@
       </div>
     </section>
 
+    <!-- Hình thức hợp tác — ba hàng chữ lớn, bấm là sang form liên hệ ở trang chủ với hình thức đó đã chọn sẵn
+         (?hinh-thuc=… khớp value của ô chọn #partnerType; main.js đọc). Không thẻ, không icon (02/01/2027). -->
     <section class="section scene-dark" aria-labelledby="formsTitle" data-fab-avoid>
-      <div class="container">
-        <div class="section-head">
+      <div class="container split split--top">
+        <div class="split-text">
           <p class="page-kicker">02 · Lựa chọn</p>
-          <h2 class="section-title" id="formsTitle">Hình thức hợp tác</h2>
+          <h2 id="formsTitle">Hình thức hợp tác</h2>
           <p class="section-lead">Chọn cách phù hợp với bạn.</p>
         </div>
-        <ul class="cards">
-          <li class="card">
-            <svg class="wm" aria-hidden="true" focusable="false"><use href="#i-store" /></svg><svg class="icon card-icon" aria-hidden="true" focusable="false"><use href="#i-store" /></svg>
-            <h3>Đại lý phân phối</h3>
-            <p>Nhập sỉ, phân phối tại khu vực bạn.</p>
+        <ul class="choice-list split-side">
+          <li>
+            <a class="choice" href="/?hinh-thuc=dealer#partnership">
+              <h3 class="choice-name">Đại lý phân phối</h3>
+              <p class="choice-desc">Nhập sỉ, phân phối tại khu vực bạn.</p>
+              <span class="choice-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4.5 12h15M13.5 6l6 6-6 6" /></svg></span>
+              <span class="visually-hidden">Liên hệ về hình thức này</span>
+            </a>
           </li>
-          <li class="card">
-            <svg class="wm" aria-hidden="true" focusable="false"><use href="#i-growth" /></svg><svg class="icon card-icon" aria-hidden="true" focusable="false"><use href="#i-growth" /></svg>
-            <h3>Hợp tác kinh doanh, đầu tư</h3>
-            <p>Cùng mở rộng mạng lưới.</p>
+          <li>
+            <a class="choice" href="/?hinh-thuc=investor#partnership">
+              <h3 class="choice-name">Hợp&nbsp;tác kinh&nbsp;doanh, đầu&nbsp;tư</h3>
+              <p class="choice-desc">Cùng mở rộng mạng lưới.</p>
+              <span class="choice-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4.5 12h15M13.5 6l6 6-6 6" /></svg></span>
+              <span class="visually-hidden">Liên hệ về hình thức này</span>
+            </a>
           </li>
-          <li class="card">
-            <svg class="wm" aria-hidden="true" focusable="false"><use href="#i-gift" /></svg><svg class="icon card-icon" aria-hidden="true" focusable="false"><use href="#i-gift" /></svg>
-            <h3>Mua sỉ cho doanh nghiệp</h3>
-            <p>Làm quà cho nhân viên, đối&nbsp;tác.</p>
+          <li>
+            <a class="choice" href="/?hinh-thuc=wholesale#partnership">
+              <h3 class="choice-name">Mua sỉ cho doanh&nbsp;nghiệp</h3>
+              <p class="choice-desc">Làm quà cho nhân viên, đối&nbsp;tác.</p>
+              <span class="choice-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4.5 12h15M13.5 6l6 6-6 6" /></svg></span>
+              <span class="visually-hidden">Liên hệ về hình thức này</span>
+            </a>
           </li>
         </ul>
       </div>
     </section>
 
+    <!-- Quyền lợi — bảng hai cột (tên quyền lợi · nội dung), chia bằng đường kẻ mảnh như hàng thông số của tờ Chi tiết sản phẩm.
+         Dòng "Chiết khấu và thanh toán" trước là một thẻ riêng dưới mục Ba bước. -->
     <section class="section scene-crimson" aria-labelledby="supportTitle" data-fab-avoid>
-      <div class="container split">
+      <div class="container split split--top">
         <div class="split-text">
           <p class="page-kicker">03 · Quyền lợi</p>
           <h2 id="supportTitle">Chúng tôi hỗ trợ gì</h2>
           <p class="section-lead">Những gì bạn nhận được khi hợp tác.</p>
         </div>
-        <ul class="cards split-side">
-          <li class="card">
-            <svg class="wm" aria-hidden="true" focusable="false"><use href="#i-shield" /></svg><svg class="icon card-icon" aria-hidden="true" focusable="false"><use href="#i-shield" /></svg>
-            <h3>Đạt chuẩn GMP-WHO</h3>
-            <p>100% Đông Trùng Hạ Thảo Tây Tạng nguyên con.</p>
-          </li>
-          <li class="card">
-            <svg class="wm" aria-hidden="true" focusable="false"><use href="#i-chat" /></svg><svg class="icon card-icon" aria-hidden="true" focusable="false"><use href="#i-chat" /></svg>
-            <h3>Hỗ trợ trực tiếp</h3>
-            <p>Trao đổi 1:1, đủ tài liệu sản&nbsp;phẩm.</p>
-          </li>
-          <li class="card">
-            <svg class="wm" aria-hidden="true" focusable="false"><use href="#i-return" /></svg><svg class="icon card-icon" aria-hidden="true" focusable="false"><use href="#i-return" /></svg>
-            <h3>Cam kết chất lượng</h3>
-            <p><a href="/chinh-sach-doi-tra.html">Đổi trả</a> khi lỗi do sản xuất.</p>
-          </li>
-          <li class="card">
-            <svg class="wm" aria-hidden="true" focusable="false"><use href="#i-tag-off" /></svg><svg class="icon card-icon" aria-hidden="true" focusable="false"><use href="#i-tag-off" /></svg>
-            <h3>Không thu phí tham gia</h3>
-            <p>Không áp doanh số.</p>
-          </li>
-        </ul>
+        <dl class="term-list split-side">
+          <div class="term">
+            <dt>Đạt chuẩn GMP-WHO</dt>
+            <dd>100% Đông Trùng Hạ Thảo Tây Tạng nguyên con.</dd>
+          </div>
+          <div class="term">
+            <dt>Hỗ trợ trực tiếp</dt>
+            <dd>Trao đổi 1:1, đủ tài liệu sản&nbsp;phẩm.</dd>
+          </div>
+          <div class="term">
+            <dt>Cam kết chất lượng</dt>
+            <dd><a href="/chinh-sach-doi-tra.html">Đổi trả</a> khi lỗi do sản xuất.</dd>
+          </div>
+          <div class="term">
+            <dt>Không thu phí tham gia</dt>
+            <dd>Không áp doanh số.</dd>
+          </div>
+          <div class="term">
+            <dt>Chiết khấu và thanh toán</dt>
+            <dd>Trao đổi trực tiếp khi hợp tác. <span class="note term-note">Thu nhập phụ thuộc nỗ lực, không đảm bảo.</span></dd>
+          </div>
+        </dl>
       </div>
     </section>
 
-    <!-- Các bước — cảnh ảnh nền lớn (cùng kiểu mục Đại lý trang chủ): viên nang thật trên lụa vàng -->
+    <!-- Các bước — cảnh ảnh nền lớn: viên nang thật trên lụa vàng; ba bước nối nhau bằng một sợi chỉ vàng -->
     <section class="section scene-dark scene-photo" aria-labelledby="stepsTitle" data-fab-avoid>
-      <div class="scene-photo-main">
       <figure class="scene-photo-bg reveal reveal-media" data-photo="that">
         <img src="/images/that-vien-nang-850.webp" srcset="/images/that-vien-nang-480.webp 480w, /images/that-vien-nang-850.webp 850w, /images/that-vien-nang-1700.webp 1700w"
           sizes="(min-width: 960px) 62vw, 100vw" width="850" height="850" loading="lazy" decoding="async"
@@ -211,15 +223,6 @@
               <p>Ký hợp đồng đại lý bằng văn bản.</p>
             </li>
           </ol>
-        </div>
-      </div>
-      </div>
-      <div class="container">
-        <div class="card terms-card">
-          <svg class="wm" aria-hidden="true" focusable="false"><use href="#i-doc" /></svg><svg class="icon card-icon" aria-hidden="true" focusable="false"><use href="#i-doc" /></svg>
-          <h3>Chiết khấu và thanh toán</h3>
-          <p>Trao đổi trực tiếp khi hợp tác.</p>
-          <p class="note">Thu nhập phụ thuộc nỗ lực, không đảm bảo.</p>
         </div>
       </div>
     </section>
@@ -312,19 +315,6 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
   </button>
-
-  <!-- Bộ icon nét (một bộ, viewBox 24, nét tô bằng CSS .icon / .wm): dùng bằng <use href="#i-…"> cho icon nhỏ và watermark to.
-       Mỗi trang chỉ giữ các <symbol> trang đó dùng (test kiểm). -->
-  <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 19.5 6v5.3c0 4.7-3.2 8.4-7.5 10-4.3-1.6-7.5-5.3-7.5-10V6Z" /><path d="m8.6 12 2.4 2.4 4.6-4.8" /></symbol>
-    <symbol id="i-store" viewBox="0 0 24 24"><path d="M3.5 9.5 5 4h14l1.5 5.5" /><path d="M3.5 9.5a2.8 2.8 0 0 0 5.67 0 2.8 2.8 0 0 0 5.66 0 2.8 2.8 0 0 0 5.67 0" /><path d="M5 12v8.5h14V12" /><path d="M10 20.5v-5h4v5" /></symbol>
-    <symbol id="i-growth" viewBox="0 0 24 24"><path d="M3.5 17.5 9 12l4 3.5 7.5-8" /><path d="M15 7.5h5.5V13" /><path d="M3.5 21h17" /></symbol>
-    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1" /><path d="M5 12v8.5h14V12M12 8v12.5" /><path d="M12 8c-1.3-3.3-5.5-4-5.5-1.8C6.5 7.6 9.2 8 12 8Zm0 0c1.3-3.3 5.5-4 5.5-1.8 0 1.4-2.7 1.8-5.5 1.8Z" /></symbol>
-    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9a1.5 1.5 0 0 1-1.5 1.5h-7.5l-4.5 4v-4H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5Z" /><path d="M7.5 9h9M7.5 12.5h5.5" /></symbol>
-    <symbol id="i-return" viewBox="0 0 24 24"><path d="M4 9.5h11a5 5 0 0 1 0 10H8" /><path d="M8 5.5 4 9.5l4 4" /></symbol>
-    <symbol id="i-tag-off" viewBox="0 0 24 24"><path d="M3.5 12V4.8A1.3 1.3 0 0 1 4.8 3.5H12l8.5 8.5-8.5 8.5Z" /><circle cx="8" cy="8" r="1.3" /><path d="m3 21 18-18" /></symbol>
-    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></symbol>
-  </svg>
 
   <script type="module" src="/src/site.js"></script>
 </body>

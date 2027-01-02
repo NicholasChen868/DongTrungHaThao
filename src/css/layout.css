@@ -392,7 +392,6 @@
 /* --- Nền kính dùng chung cho mọi bề mặt nổi (DESIGN.md, mục "Chất liệu kính") ---
    Thẻ, khung nổi bật, thẻ liên hệ, form, thông báo, nhãn "Ảnh mẫu", dấu niêm, nút Zalo nổi:
    nền trong suốt + làm mờ phía sau + viền sáng mảnh + ánh sáng mép trên. Màu nền riêng khai ở từng component. */
-.card,
 .highlight-box,
 .contact-line,
 .contact-form,
@@ -818,6 +817,18 @@
     grid-column: 6 / span 8;
     grid-row: 1;
     order: 0;
+  }
+}
+
+/* Khối hai cột có danh sách bên phải (trang Đại lý, 02/01/2027): hai cột thẳng mép trên thay vì canh giữa — danh sách dài hơn khối
+   tiêu đề thì canh giữa làm mấy dòng đầu hiện ra trước tiêu đề của chúng. Đường kẻ đầu danh sách thẳng hàng với gạch vàng của nhãn mục. */
+@media (min-width: 960px) {
+  .split--top {
+    align-items: start;
+  }
+
+  .split--top > .split-side {
+    margin-top: calc(var(--fs-sm) * 0.7 - 0.5px);
   }
 }
 
@@ -1349,25 +1360,7 @@
 }
 
 /* ===================================
-   THẺ — một kiểu cho thông số, hình thức hợp tác, quyền lợi
-   =================================== */
-.card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  padding: var(--space-5);
-  color: var(--text-primary);
-  background: var(--glass-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
-}
-
-/* ===================================
-   ICON + WATERMARK — một bộ icon nét (sprite <symbol> trong HTML, <use href="#i-…">).
+   ICON + WATERMARK (tờ Chi tiết sản phẩm) — một bộ icon nét (sprite <symbol> trong HTML, <use href="#i-…">).
    Icon nhỏ: 26px, nét 1.6 (≈ 1.7px), vàng, đứng trên / cạnh nhãn. Watermark: cùng hình, cao ≈ 60% mục
    (tối thiểu 120px), lệch ra ngoài góc và bị mục cắt (overflow: hidden), vàng 7%, nằm SAU chữ, không bắt chuột.
    Hover mục: watermark dịch ≤ 6px (chỉ transform); giảm chuyển động thì đứng yên.
@@ -1409,57 +1402,6 @@
   color: color-mix(in srgb, var(--gold-primary) 7%, transparent);
   pointer-events: none;
   transition: transform var(--transition-base);
-}
-
-.card:hover > .wm {
-  transform: translate(-6px, -6px);
-}
-
-/* Thẻ: rê chuột thì nhích lên 2px, viền ấm lên (chỉ máy có chuột) */
-@media (hover: hover) {
-  .card {
-    transition: transform var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
-  }
-
-  .card:hover {
-    transform: translateY(-2px);
-    border-color: var(--border-gold);
-    box-shadow: inset 0 1px 0 var(--glass-highlight), 0 18px 36px -24px color-mix(in srgb, var(--ink) 90%, transparent);
-  }
-}
-
-.card-icon {
-  margin-bottom: var(--space-1);
-}
-
-.card-label {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  color: var(--accent-text);
-}
-
-.card p,
-.card dd {
-  color: var(--text-secondary);
-}
-
-.cards {
-  display: grid;
-  gap: var(--space-4);
-  list-style: none;
-}
-
-@media (min-width: 720px) {
-  .cards {
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    column-gap: var(--grid-gap);
-  }
-
-  /* Danh sách bốn thẻ: 2 × 2 từ 720px (không thẻ lẻ, không thẻ trải dài cả hàng), hai hàng cao bằng nhau */
-  .cards.split-side {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
-  }
 }
 
 /* ===================================
@@ -1558,7 +1500,172 @@
 }
 
 /* ===================================
-   DANH SÁCH BƯỚC — số tròn + h3 (+ một dòng)
+   HÀNG LỰA CHỌN (02/01/2027) — ba hình thức hợp tác của trang Đại lý. Tên hình thức bằng chữ tiêu đề lớn, một dòng mô tả,
+   nút tròn mũi tên bên phải; CẢ HÀNG là một link sang form liên hệ ở trang chủ với hình thức đó đã chọn sẵn.
+   Chia bằng đường kẻ mảnh như danh sách trơn: không thẻ, không icon. Rê chuột / chọn bằng phím: một đường chỉ vàng chạy
+   từ trái sang dọc đáy hàng, tên hình thức ngả vàng, nút tròn thành vàng đặc và nhích sang phải.
+   =================================== */
+.choice-list {
+  display: grid;
+  list-style: none;
+  border-top: 1px solid var(--border-strong);
+}
+
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-5);
+  row-gap: var(--space-1);
+  padding-block: var(--space-5);
+  color: var(--text-primary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.choice::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--accent-strong);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.6s var(--ease-expo);
+}
+
+.choice-name {
+  grid-column: 1;
+  font-family: var(--font-quote);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: wrap; /* không cân hai dòng: tên dài ngắt theo nghĩa sau dấu phẩy ("Hợp tác kinh doanh, / đầu tư") */
+  transition: color var(--transition-base);
+}
+
+.choice-desc {
+  grid-column: 1;
+  color: var(--text-secondary);
+}
+
+.choice-go {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--accent-text);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-full);
+  transition: color var(--transition-base), background-color var(--transition-base), border-color var(--transition-base), transform var(--transition-base);
+}
+
+.choice:focus-visible::after,
+.choice:active::after {
+  transform: scaleX(1);
+}
+
+.choice:focus-visible .choice-go,
+.choice:active .choice-go {
+  color: var(--text-on-gold);
+  background-color: var(--gold-primary);
+  border-color: var(--gold-primary);
+}
+
+/* Điện thoại: tên hình thức nhỏ hơn một nấc để "Hợp tác kinh doanh, / đầu tư" nằm gọn hai dòng, ngắt theo nghĩa */
+@media (max-width: 479px) {
+  .choice {
+    column-gap: var(--space-4);
+  }
+
+  .choice-name {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .choice-name {
+    font-size: 1.375rem;
+  }
+}
+
+@media (hover: hover) {
+  .choice:hover::after {
+    transform: scaleX(1);
+  }
+
+  .choice:hover .choice-name {
+    color: var(--accent-text);
+  }
+
+  .choice:hover .choice-go {
+    color: var(--text-on-gold);
+    background-color: var(--gold-primary);
+    border-color: var(--gold-primary);
+    transform: translateX(4px);
+  }
+}
+
+/* ===================================
+   BẢNG QUYỀN LỢI (02/01/2027) — tên quyền lợi · nội dung, chia bằng đường kẻ mảnh (như hàng thông số của tờ Chi tiết sản phẩm).
+   Thay bốn thẻ có icon của trang Đại lý; dòng "Chiết khấu và thanh toán" cũng nằm ở đây.
+   Từ 720px: hai cột, cột tên rộng vừa bằng tên dài nhất nên mọi dòng nội dung thẳng một mép (subgrid);
+   trình duyệt chưa có subgrid: chia 6 : 7. Hẹp hơn: tên trên, nội dung dưới.
+   =================================== */
+.term-list {
+  display: grid;
+  border-top: 1px solid var(--border-strong);
+}
+
+.term {
+  display: grid;
+  gap: var(--space-1) var(--grid-gap);
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.term > dt {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.term > dd {
+  color: var(--text-secondary);
+}
+
+.term-note {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+@media (min-width: 720px) {
+  .term {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    align-items: baseline;
+  }
+
+  @supports (grid-template-columns: subgrid) {
+    .term-list {
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: var(--grid-gap);
+    }
+
+    .term {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+  }
+}
+
+/* ===================================
+   DANH SÁCH BƯỚC — số trong vòng mảnh + h3 (+ một dòng). Thứ tự thật nên các vòng nối nhau bằng một sợi chỉ vàng
+   (cùng ý với sợi tiến trình của vòng đời). Trước 02/01/2027 là đĩa vàng đặc.
    =================================== */
 .steps {
   display: grid;
@@ -1580,10 +1687,26 @@
   place-items: center;
   width: 3rem;
   height: 3rem;
-  font-weight: var(--fw-bold);
-  color: var(--text-on-gold);
-  background: var(--gold-primary);
+  font-family: var(--font-quote);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--bg-primary) 55%, transparent);
+  border: 1px solid var(--border-gold);
   border-radius: var(--radius-full);
+}
+
+/* Sợi chỉ nối vòng này xuống vòng kế */
+.steps > .step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 3rem;
+  bottom: calc(-1 * var(--space-5));
+  left: calc(1.5rem - 0.5px);
+  width: 1px;
+  background: var(--border-gold);
 }
 
 .step h3 {

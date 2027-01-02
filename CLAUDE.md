@@ -150,6 +150,7 @@ vàng sáng pha chút ngà (vàng gốc ở đó chỉ ~3,7 : 1).
 └── that-vien-nang-*.webp    ← viên nang thật trên lụa vàng, in chữ DUY DUC / Maldala (gốc 850px). 19/12/2026: phục chế bằng AI,
                                thêm cỡ 1700 cho màn hình nét cao, chữ in trên viên đã đối chiếu ảnh gốc.
                                Dùng ở: màn Viên nang của cảnh Mở hộp (trang chủ) + ảnh nền lớn (.scene-photo) mục "Bắt đầu thế nào" trang Đại lý
+                               + ảnh thứ hai trong bài Câu chuyện (từ 02/01/2027, sau đoạn nói về viên nang)
 ```
 Nguồn gốc: tin đăng "Đông Trùng Hạ Thảo Maldala Duy Đức" (shop "Maldala Duy Đức") trên dropship.thitruongsi.com/product/2107075; anh Kha cho phép tải và dùng (06/12/2026).
 Ảnh `that-vien-nang` anh Kha tải về và xác nhận được phép dùng (07/12/2026).
@@ -181,7 +182,8 @@ DongTrungHaThao/
 │                             bộ quà thật đứng trên phiến đá, sau lưng là núi tuyết (Tối: bình minh, Sáng: ban ngày)
 │                             — src/modules/canh.js + src/css/canh.css, xem DESIGN.md
 ├── cau-chuyen.html         ← Câu chuyện thương hiệu
-├── tuyen-dai-ly.html       ← Chương trình đại lý (liên hệ bằng Gọi / Zalo / form hợp tác ở trang chủ)
+├── tuyen-dai-ly.html       ← Chương trình đại lý (liên hệ bằng Gọi / Zalo / form hợp tác ở trang chủ). Ba "hình thức hợp tác" là ba link
+│                             sang form đó với hình thức đã chọn sẵn: /?hinh-thuc=dealer|investor|wholesale#partnership (khớp value ô chọn #partnerType)
 ├── chinh-sach-*.html, dieu-khoan-su-dung.html  ← sinh từ generate_policies.cjs
 ├── 404.html
 ├── generate_policies.cjs   ← Nguồn 3 trang pháp lý (chạy: node generate_policies.cjs)
@@ -342,5 +344,5 @@ node generate_policies.cjs        # sinh lại 3 trang pháp lý sau khi sửa h
 ---
 
 *File này được tạo bởi Antigravity AI — 20/02/2026*
-*Cập nhật lần cuối: 02/01/2027 — Cảnh núi tuyết có thêm ở màn chào giá và ở giao diện Sáng (bản ban ngày); phông "núi xa" ở cảnh Đại lý + trang Đại lý; trang Câu chuyện dàn lại*
+*Cập nhật lần cuối: 02/01/2027 — Cảnh núi tuyết có thêm ở màn chào giá và ở giao diện Sáng (bản ban ngày); phông "núi xa" ở cảnh Đại lý + trang Đại lý; trang Câu chuyện dàn lại; đợt tối: trang Đại lý bỏ thẻ biểu tượng (ba hình thức hợp tác là ba link sang form chọn sẵn), bài Câu chuyện thêm ảnh viên nang, không dùng `mix-blend-mode`*
 *Cập nhật khi có thay đổi lớn về brand, architecture, hoặc workflow.*
