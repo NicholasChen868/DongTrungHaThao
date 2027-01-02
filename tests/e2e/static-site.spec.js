@@ -291,7 +291,12 @@ test('trang chủ: đúng 7 section theo thứ tự, 1 h1, 4 bước đúng nhã
     expect(await page.locator('#use .stage img').evaluateAll((im) => im.map((i) => i.getAttribute('src')))).toEqual(['/images/vong-doi-6-su-dung-1200.webp']);
     // Tờ Chi tiết chỉ có ảnh lọ; mục Đại lý không dùng lại ảnh viên nang (đã là màn 3 của cảnh Mở hộp)
     expect(await page.locator('#product img').evaluateAll((im) => im.map((i) => i.getAttribute('src')))).toEqual(['/images/that-lo-534.webp', '/images/qr-zalo.svg']); // mã QR: chỉ hiện trên tờ in A4
-    await expect(page.locator('#dealer img')).toHaveCount(0);
+    // 02/01/2027 (anh Kha cho push): cảnh Đại lý có phông "núi xa" — cùng tấm ảnh nền của màn đầu, có đánh dấu ảnh AI,
+    // chỉ trang trí (aria-hidden, alt rỗng), tải chậm; ngoài ra mục này không có ảnh nào khác
+    const nuiXa = (sel) => page.locator(sel).evaluateAll((im) => im.map((i) => ({ src: i.getAttribute('src'), mau: i.dataset.photo, an: !!i.closest('[aria-hidden="true"]'), alt: i.alt, nui: !!i.closest('.nui-xa') })));
+    expect(await nuiXa('#dealer img')).toEqual([{ src: '/images/canh-nui-1344.webp', mau: 'mau', an: true, alt: '', nui: true }]);
+    expect(await page.locator('#dealer img').getAttribute('loading')).toBe('lazy');
+    expect(await page.locator('#dealer .nui-xa').evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
     await expect(page.locator('.sample-badge'), 'không còn nhãn "Ảnh mẫu" trên trang chủ (anh Kha bỏ 19/12/2026)').toHaveCount(0);
     // Ảnh có alt (trừ ảnh trang trí aria-hidden), có width/height. Chỉ ảnh đầu của cảnh tải ngay; ảnh khác lazy hoặc hoãn tải
     for (const im of await page.locator('main img').evaluateAll((a) => a.map((i) => ({ alt: i.alt, hidden: i.getAttribute('aria-hidden'), w: i.getAttribute('width'), h: i.getAttribute('height'), lazy: i.loading, first: !!i.closest('.unbox-move[data-shot="tui"]'), deferred: !!i.dataset.src })))) {
@@ -484,6 +489,62 @@ const scrollToY = async (page, y) => {
     await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), y);
     await page.waitForTimeout(120);
 };
+
+// 02/01/2027 (anh Kha cho push): phông "núi xa" — cùng tấm ảnh nền của màn đầu làm phông mờ phía sau ở bước 1 của vòng đời, trang 404
+test('núi xa: bước 1 vòng đời ("nguồn gốc Tây Tạng") có dãy núi phía sau, sang bước 2 thì tan, bước 3 không hiện lại; giảm chuyển động thì không có và không tải ảnh; trang 404 có phông núi sau khối chữ; in ra giấy thì phông ẩn', async ({ page, browser }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await expect(page.locator('#process')).toHaveClass(/is-live/);
+    const g = await lifeGeo(page);
+    const nui = page.locator('#process .life-nui');
+    expect(await nui.locator('img').evaluate((i) => ({ src: i.getAttribute('src'), mau: i.dataset.photo, an: i.getAttribute('aria-hidden'), alt: i.alt }))).toEqual({ src: '/images/canh-nui-1344.webp', mau: 'mau', an: 'true', alt: '' });
+    const mo = async () => Number(await nui.evaluate((el) => getComputedStyle(el).opacity));
+    await scrollToY(page, g.top - g.header + g.run * 0.12);
+    await expect.poll(mo, { message: 'bước 1: núi hiện' }).toBe(1);
+    await expect(nui).toBeVisible();
+    // chữ của bước 1 nằm trên phông, không bị che
+    expect(await page.evaluate(() => { const h = document.querySelector('#process .life-step h3, #process .life-step h2'); const b = h.getBoundingClientRect(); return !!document.elementFromPoint(b.left + 12, b.top + b.height / 2)?.closest('.life-step'); })).toBe(true);
+    await scrollToY(page, g.top - g.header + g.run * 0.37);
+    await expect.poll(mo, { message: 'bước 2: núi tan' }).toBe(0);
+    await scrollToY(page, g.top - g.header + g.run * 0.62);
+    await expect.poll(mo, { message: 'bước 3 (nền tối): núi không hiện lại' }).toBe(0);
+    await scrollToY(page, g.top - g.header + g.run * 0.12);
+    await expect.poll(mo, { message: 'cuộn ngược về bước 1: núi hiện lại' }).toBe(1);
+
+    // giảm chuyển động: danh sách bước tĩnh, không có lớp núi, không tải ảnh nền
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const tinh = await ctx.newPage();
+    const nen = [];
+    tinh.on('request', (r) => { if (/canh-nui/.test(r.url())) nen.push(r.url()); });
+    await tinh.goto('/');
+    await tinh.locator('#process').scrollIntoViewIfNeeded();
+    await tinh.waitForTimeout(500);
+    await expect(tinh.locator('#process .life-nui')).toBeHidden();
+    // lớp núi của vòng đời bị ẩn (display: none) nên ảnh lazy của nó không tải; nếu có một lượt tải thì đó là của cảnh Đại lý phía dưới
+    expect(nen.length, 'ảnh nền không được tải thêm vì vòng đời').toBeLessThanOrEqual(1);
+    await ctx.close();
+
+    // trang 404: khối chữ đứng giữa một màn cao, phông núi nằm sau chữ
+    await page.goto('/404.html');
+    const l = await page.evaluate(() => {
+        const hero = document.querySelector('.page-hero--lost');
+        const img = hero.querySelector('.nui-xa img');
+        const h1 = hero.querySelector('h1').getBoundingClientRect();
+        return { cao: hero.getBoundingClientRect().height, vh: window.innerHeight, src: img.getAttribute('src'), mau: img.dataset.photo, an: img.getAttribute('aria-hidden'), tren: !!document.elementFromPoint(h1.left + 20, h1.top + h1.height / 2)?.closest('h1'), pe: getComputedStyle(hero.querySelector('.nui-xa')).pointerEvents };
+    });
+    expect(l.cao).toBeGreaterThanOrEqual(l.vh * 0.6);
+    expect([l.src, l.mau, l.an, l.tren, l.pe]).toEqual(['/images/canh-nui-1344.webp', 'mau', 'true', true, 'none']);
+    await page.getByRole('link', { name: 'Về trang chủ' }).first().click();
+    await expect(page).toHaveURL(/\/$/);
+
+    // in ra giấy: phông núi (chỉ trang trí) không in
+    for (const url of ['/404.html', '/tuyen-dai-ly.html']) {
+        await page.goto(url);
+        await page.emulateMedia({ media: 'print' });
+        await expect(page.locator('.nui-xa').first(), url).toBeHidden();
+        await page.emulateMedia({ media: 'screen' });
+    }
+});
 
 test('vòng đời: cuộn xuống thì cảnh 1→5 (4 bước + Cách dùng), cuộn lên thì lùi; mỗi cảnh 1–4 hiện đúng ảnh của nó', async ({ page }) => {
     for (const [w, h] of [[1280, 800], [390, 844]]) {
@@ -1006,9 +1067,11 @@ test('màn đầu núi tuyết (giao diện Tối): bộ quà đứng đúng tr�
     await expect(page.locator('#hero')).toHaveAttribute('data-canh', 'off');
     for (const sel of ['#hero .canh', '#hero .canh-as', '#hero .canh-dat']) await expect(page.locator(sel), sel).toBeHidden();
     expect(await page.locator('#hero .canh').getAttribute('data-chay')).toBe('0');
-    // màn kết (chào giá): bộ quà trên nền phòng chụp như cũ, không có cảnh
-    await scrollUnbox(page, 1);
-    await expect(page.locator('#hero')).toHaveAttribute('data-canh', 'off');
+    // hai màn giữa còn lại (Lọ, Viên nang): vẫn không có cảnh
+    for (const p of [0.605, 0.82]) {
+        await scrollUnbox(page, p);
+        await expect(page.locator('#hero'), `p = ${p}`).toHaveAttribute('data-canh', 'off');
+    }
     // cuộn về đầu: cảnh hiện lại
     await scrollUnbox(page, 0);
     await expect(page.locator('#hero')).toHaveAttribute('data-canh', 'on');
@@ -1018,35 +1081,108 @@ test('màn đầu núi tuyết (giao diện Tối): bộ quà đứng đúng tr�
     await expect.poll(() => page.locator('#hero .canh').getAttribute('data-chay')).toBe('0');
 });
 
-test('màn đầu núi tuyết chỉ có ở bản cuộn + giao diện Tối: giao diện Sáng và giảm chuyển động giữ màn đầu cũ, không tải ảnh nền; bấm đổi Sáng ↔ Tối thì cảnh tắt / hiện', async ({ browser }) => {
-    for (const [name, opts, sang] of [['Sáng', {}, true], ['giảm chuyển động', { reducedMotion: 'reduce' }, false]]) {
-        const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...opts });
+// 02/01/2027 (anh Kha cho push): mở hộp xong, bộ quà trở lại đỉnh núi ở màn kết (chào giá), máy quay gần hơn màn đầu
+test('màn kết núi tuyết: ở màn chào giá bộ quà đứng lại đúng trên phiến đá ở 1440 / 1280 / 1024 / 856 / 768 / 390, không nhỏ hơn màn đầu, ảnh nền vẫn phủ kín, lớp sáng phủ đúng bộ quà; mặt bàn + quầng sáng phòng chụp ẩn; chữ giá không bị bộ quà đè', async ({ page }) => {
+    test.setTimeout(120000);
+    for (const [w, h] of [[1440, 900], [1280, 800], [1024, 768], [856, 794], [768, 1024], [390, 844]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/');
+        await expect(page.locator('#hero .canh'), `${w}`).toHaveClass(/is-on/);
+        const dau = (await page.locator('#hero .unbox-move[data-shot="tui"] img').boundingBox()).width;
+        await scrollUnbox(page, 1);
+        await expect(page.locator('#hero'), `${w}`).toHaveAttribute('data-canh', 'on');
+        await expect(page.locator('#hero'), `${w}`).toHaveAttribute('data-beat', '4');
+        await expect.poll(() => page.locator('#hero').evaluate((el) => el.style.getPropertyValue('--canh')), { message: `${w}: cảnh hiện đủ` }).toBe('1.000');
+        const g = await page.evaluate(() => {
+            const root = document.getElementById('hero');
+            const box = (sel) => { const b = root.querySelector(sel).getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; };
+            const tui = root.querySelector('.unbox-move[data-shot="tui"]');
+            let chu = 0; // mép phải của chữ thật trong khối giá (không tính khung khối)
+            for (const el of root.querySelectorAll('.unbox-beat--offer :is(h2, .use-fact, .offer-price, .product-price-day, .offer-more, .btn)')) chu = Math.max(chu, el.getBoundingClientRect().right);
+            return {
+                k: box('.canh-khung'), t: box('.unbox-move[data-shot="tui"] img'), st: box('.unbox-stage'), as: box('.canh-as'), dat: box('.canh-dat'),
+                ban: getComputedStyle(tui, '::after').opacity, glow: getComputedStyle(root.querySelector('.unbox-glow')).opacity, chu,
+                ngang: window.matchMedia('(min-width: 960px) and (min-aspect-ratio: 5/4)').matches,
+            };
+        });
+        expect(Math.abs(g.t[0] + g.t[2] / 2 - (g.k[0] + 0.665 * g.k[2])), `${w}: chân bộ quà lệch ngang khỏi phiến đá`).toBeLessThanOrEqual(1.5);
+        expect(Math.abs(g.t[1] + g.t[3] * 0.985 - (g.k[1] + 0.8 * g.k[3])), `${w}: chân bộ quà lệch dọc khỏi phiến đá`).toBeLessThanOrEqual(1.5);
+        expect(g.k[0], `${w}: hở mép trái`).toBeLessThanOrEqual(g.st[0] + 0.5);
+        expect(g.k[0] + g.k[2], `${w}: hở mép phải`).toBeGreaterThanOrEqual(g.st[0] + g.st[2] - 0.5);
+        expect(g.k[1], `${w}: hở mép trên`).toBeLessThanOrEqual(g.st[1] + 0.5);
+        expect(g.t[2], `${w}: màn kết bộ quà không nhỏ hơn màn đầu`).toBeGreaterThanOrEqual(dau - 0.5);
+        expect(g.t[2], `${w}: gần hơn tối đa 1,18 lần`).toBeLessThanOrEqual(dau * 1.18 + 0.5);
+        expect(g.t[0], `${w}: bộ quà chạm mép trái`).toBeGreaterThanOrEqual(g.st[0] + 7.5);
+        expect(g.t[0] + g.t[2], `${w}: bộ quà chạm mép phải`).toBeLessThanOrEqual(g.st[0] + g.st[2] - 7.5);
+        if (g.ngang) expect(g.t[0], `${w}: bộ quà đè lên chữ giá`).toBeGreaterThanOrEqual(g.chu + 12);
+        for (let i = 0; i < 4; i += 1) {
+            expect(Math.abs(g.as[i] - g.t[i]), `${w}: lớp sáng lệch`).toBeLessThanOrEqual(1);
+            expect(Math.abs(g.dat[i] - g.t[i]), `${w}: lớp bóng lệch`).toBeLessThanOrEqual(1);
+        }
+        expect(Number(g.ban), `${w}: mặt bàn phòng chụp phải ẩn`).toBe(0);
+        expect(Number(g.glow), `${w}: quầng sáng phòng chụp phải ẩn`).toBeLessThan(0.01);
+    }
+    // máy tính rộng: đủ chỗ thì màn kết gần hơn hẳn màn đầu (bộ quà to hơn ít nhất 10%)
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await expect(page.locator('#hero .canh')).toHaveClass(/is-on/);
+    const dau = (await page.locator('#hero .unbox-move[data-shot="tui"] img').boundingBox()).width;
+    await scrollUnbox(page, 1);
+    await expect.poll(async () => (await page.locator('#hero .unbox-move[data-shot="tui"] img').boundingBox()).width).toBeGreaterThan(dau * 1.1);
+});
+
+// 02/01/2027 (anh Kha cho push): giao diện Sáng cũng có cảnh núi (bản "ban ngày": cùng ảnh nền, phần vẽ nâng sáng + sương ngà)
+test('cảnh núi tuyết có ở cả hai giao diện, chỉ ở bản cuộn: giảm chuyển động giữ màn đầu cũ, không tải ảnh nền; giao diện Sáng bộ quà đứng đúng trên phiến đá, chữ màn đầu tối trên sương ngà; bấm đổi Sáng ↔ Tối thì cảnh vẫn hiện, bộ quà đứng yên', async ({ browser }) => {
+    {
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
         const page = await ctx.newPage();
-        if (sang) await page.addInitScript(() => localStorage.setItem('giao-dien', 'sang'));
         const nen = [];
         page.on('request', (r) => { if (/canh-(nui|mat-na)/.test(r.url())) nen.push(r.url()); });
         await page.goto('/');
         await page.waitForLoadState('networkidle');
         await page.waitForTimeout(600);
-        expect(nen, `${name}: không tải ảnh nền / mặt nạ`).toEqual([]);
-        for (const sel of ['#hero .canh', '#hero .canh-as', '#hero .canh-dat']) await expect(page.locator(sel), `${name} ${sel}`).toBeHidden();
-        await expect(page.locator('canvas'), name).toHaveCount(0);
-        expect(await page.locator('#hero').getAttribute('data-canh'), name).toBeNull();
-        await expect(page.locator('#hero .unbox-move[data-shot="tui"] img'), name).toBeVisible();
+        expect(nen, 'giảm chuyển động: không tải ảnh nền / mặt nạ').toEqual([]);
+        for (const sel of ['#hero .canh', '#hero .canh-as', '#hero .canh-dat']) await expect(page.locator(sel), sel).toBeHidden();
+        await expect(page.locator('canvas')).toHaveCount(0);
+        expect(await page.locator('#hero').getAttribute('data-canh')).toBeNull();
+        await expect(page.locator('#hero .unbox-move[data-shot="tui"] img')).toBeVisible();
+        await ctx.close();
+    }
+    for (const [w, h] of [[1280, 800], [390, 844]]) {
+        const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+        const page = await ctx.newPage();
+        await page.addInitScript(() => localStorage.setItem('giao-dien', 'sang'));
+        await page.goto('/');
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+        await expect(page.locator('#hero .canh'), `${w}`).toHaveClass(/is-on/);
+        await expect(page.locator('#hero'), `${w}`).toHaveAttribute('data-canh', 'on');
+        const g = await page.evaluate(() => {
+            const root = document.getElementById('hero');
+            const box = (sel) => { const b = root.querySelector(sel).getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; };
+            const mau = (el) => getComputedStyle(el).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+            return { k: box('.canh-khung'), t: box('.unbox-move[data-shot="tui"] img'), st: box('.unbox-stage'), h1: mau(root.querySelector('h1')) };
+        });
+        expect(Math.abs(g.t[0] + g.t[2] / 2 - (g.k[0] + 0.665 * g.k[2])), `${w}: chân bộ quà lệch ngang khỏi phiến đá`).toBeLessThanOrEqual(1.5);
+        expect(Math.abs(g.t[1] + g.t[3] * 0.985 - (g.k[1] + 0.8 * g.k[3])), `${w}: chân bộ quà lệch dọc khỏi phiến đá`).toBeLessThanOrEqual(1.5);
+        expect(g.k[0] + g.k[2], `${w}: hở mép phải`).toBeGreaterThanOrEqual(g.st[0] + g.st[2] - 0.5);
+        // chữ tối trên sương ngà: từ 02/01/2027 là đỏ thẫm tối (--crimson-deep) như chữ in trên mặt hộp, không còn đen
+        expect(0.2126 * g.h1[0] + 0.7152 * g.h1[1] + 0.0722 * g.h1[2], `${w}: tiêu đề giao diện Sáng phải là chữ tối`).toBeLessThan(40);
+        expect(g.h1[0], `${w}: tiêu đề giao diện Sáng ngả đỏ`).toBeGreaterThan(g.h1[1] + 30);
         await ctx.close();
     }
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await ctx.newPage();
     await page.goto('/');
     await expect(page.locator('#hero')).toHaveAttribute('data-canh', 'on');
-    const rong = (await page.locator('#hero .unbox-move[data-shot="tui"] img').boundingBox()).width;
+    const truoc = await page.locator('#hero .unbox-move[data-shot="tui"] img').boundingBox();
     await page.locator('#themeToggle').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator('#hero .canh')).toBeHidden();
-    await expect.poll(() => page.locator('#hero').getAttribute('data-canh')).toBeNull();
-    // giao diện Sáng: bộ quà về tư thế cũ (lớn hơn, không có phiến đá)
-    await expect.poll(async () => (await page.locator('#hero .unbox-move[data-shot="tui"] img').boundingBox()).width).toBeGreaterThan(rong * 1.1);
+    await expect(page.locator('#hero')).toHaveAttribute('data-canh', 'on');
+    await expect(page.locator('#hero .canh')).toBeVisible();
+    const sau = await page.locator('#hero .unbox-move[data-shot="tui"] img').boundingBox();
+    for (const k of ['x', 'y', 'width']) expect(Math.abs(sau[k] - truoc[k]), `đổi giao diện: bộ quà xê dịch (${k})`).toBeLessThanOrEqual(1);
     await page.locator('#themeToggle').click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light');
     await expect(page.locator('#hero')).toHaveAttribute('data-canh', 'on');
     await expect(page.locator('#hero .canh')).toBeVisible();
     await ctx.close();
@@ -1233,7 +1369,7 @@ test('AC-7 trang đại lý: hero 1 h1 + ≤ 1 câu ≤ 12 từ + Gọi (vàng) 
     expect(await page.locator('main a[href="/#partnership"]').count()).toBeGreaterThanOrEqual(1);
 });
 
-test('trang đại lý: hero cùng khuôn sân khấu (cột 6–13 của lưới 13 cột), chỉ ảnh thật (túi + hộp + lọ, viên nang), không nhãn', async ({ page }) => {
+test('trang đại lý: hero cùng khuôn sân khấu (cột 6–13 của lưới 13 cột), ảnh sản phẩm chỉ là ảnh thật (túi + hộp + lọ, viên nang), không nhãn; phông "núi xa" là ảnh AI duy nhất, chỉ trang trí, không che chữ', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/tuyen-dai-ly.html');
     await waitAnimations(page);
@@ -1246,11 +1382,24 @@ test('trang đại lý: hero cùng khuôn sân khấu (cột 6–13 của lướ
     const col = (m.right - m.left - 12 * 32) / 13;
     expect(Math.abs(m.sl - (m.left + 5 * (col + 32)))).toBeLessThanOrEqual(1);
     expect(Math.abs(m.sr - m.right)).toBeLessThanOrEqual(1);
-    const srcs = await page.locator('main img').evaluateAll((im) => im.map((i) => i.getAttribute('src')));
+    const srcs = await page.locator('main img:not(.nui-xa img)').evaluateAll((im) => im.map((i) => i.getAttribute('src')));
     expect(srcs).toEqual(['/images/that-tui-hop-lo-1200.webp', '/images/that-vien-nang-850.webp']);
     await expect(page.locator('main [data-photo="that"] .sample-badge')).toHaveCount(0);
-    // Trang đại lý chỉ còn ảnh thật (viên nang thật thay ảnh AI từ 07/12/2026)
-    await expect(page.locator('main [data-photo="mau"]')).toHaveCount(0);
+    // Ảnh sản phẩm của trang đại lý chỉ là ảnh thật (viên nang thật thay ảnh AI từ 07/12/2026). Từ 02/01/2027 (anh Kha
+    // cho push) hero có thêm phông "núi xa": cùng tấm ảnh nền của trang chủ, là ảnh AI DUY NHẤT của trang, có đánh dấu, chỉ trang trí
+    const mau = await page.locator('main [data-photo="mau"]').evaluateAll((im) => im.map((i) => ({ src: i.getAttribute('src'), an: !!i.closest('[aria-hidden="true"]'), alt: i.alt, nui: !!i.closest('.hero > .nui-xa') })));
+    expect(mau).toEqual([{ src: '/images/canh-nui-1344.webp', an: true, alt: '', nui: true }]);
+    // phông nằm sau chữ và sau ảnh sản phẩm, không bắt chuột; tiêu đề vẫn đủ tương phản (chữ sáng trên phông đã chìm vào nền tối)
+    const lop = await page.evaluate(() => {
+        const hero = document.querySelector('main > section.hero');
+        const nui = hero.querySelector('.nui-xa');
+        const h1 = hero.querySelector('h1').getBoundingClientRect();
+        const tren = document.elementFromPoint(h1.left + 20, h1.top + h1.height / 2);
+        return { pe: getComputedStyle(nui).pointerEvents, trenLaChu: !!tren?.closest('h1'), mo: Number(getComputedStyle(nui.querySelector('img')).opacity) };
+    });
+    expect(lop.pe).toBe('none');
+    expect(lop.trenLaChu).toBe(true);
+    expect(lop.mo).toBeLessThanOrEqual(0.75);
     await expect(page.locator('#actor, .art-defs, main .stage svg')).toHaveCount(0);
 });
 

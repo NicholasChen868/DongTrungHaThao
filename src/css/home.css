@@ -544,6 +544,17 @@
   letter-spacing: 0;
 }
 
+/* Bước 1 "Chọn nguyên liệu … nguồn gốc Tây Tạng": sau lưng nguyên liệu là dãy núi xa (.nui-xa, layout.css); sang bước 2 thì tan
+   (--nui: 1 → 0, lifecycle.js). Chỉ có ở bản cuộn; danh sách bước tĩnh không có (và không tải ảnh) */
+.life-nui {
+  display: none;
+}
+
+.lifecycle.is-live .life-nui {
+  display: block;
+  opacity: var(--nui, 1);
+}
+
 /* Nền đỏ thẫm của cảnh chẵn: lớp phủ đổi độ trong (chỉ opacity) */
 .life-wash {
   position: absolute;

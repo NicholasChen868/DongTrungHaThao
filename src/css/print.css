@@ -44,6 +44,12 @@
     display: block;
   }
 
+  /* Phông núi (chỉ trang trí) không in ra giấy: trang Đại lý, trang 404 in ra chỉ còn chữ và ảnh sản phẩm */
+  .nui-xa,
+  .canh {
+    display: none !important;
+  }
+
   body > *:not(main):not(svg) {
     display: none !important;
   }

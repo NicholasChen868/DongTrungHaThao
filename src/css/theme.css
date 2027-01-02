@@ -190,6 +190,13 @@
 
 /* ---------- 2. Giao diện Sáng theo từng mục ---------- */
 
+/* Chữ tiêu đề màu đỏ thẫm (02/01/2027): giao diện Sáng trước đây chỉ có ngà + đen + vàng, mất hẳn màu đỏ của hộp. Tiêu đề lớn
+   (h1, h2) và hai câu trích đổi sang đỏ thẫm tối — như chữ in trên mặt hộp vàng — cho giao diện Sáng ấm và đúng nhận diện
+   mà vẫn không có mảng tối nào. Tương phản trên nền ngà khoảng 13 : 1, trên nền vàng khoảng 6 : 1 (chữ lớn). */
+[data-theme="light"] :is(h1, h2, .voice-quote p, .story-quote p) {
+  color: var(--crimson-deep);
+}
+
 /* Cảnh đỏ thẫm → dải kem lụa (ngà pha vàng); thẻ / form trong dải là giấy ngà nên nổi rõ. Mép dải tan về nền ngà.
    (Bản đầu pha đỏ thẫm vào ngà ra màu hồng đục, lệch khỏi cặp ngà – vàng; đổi 19/12/2026.) */
 [data-theme="light"] .scene-crimson {
@@ -262,6 +269,54 @@
 
 [data-theme="light"] .unbox-bg {
   background: radial-gradient(70% 55% at 12% 0%, color-mix(in srgb, var(--gold-primary) 8%, transparent), transparent 62%);
+}
+
+/* Cảnh núi tuyết ở giao diện Sáng = BAN NGÀY (02/01/2027): cùng ảnh nền, phần vẽ nâng sáng mà giữ tương phản và màu
+   (canh-ve.js, ngay = 1); lúc mở trang có sương màu ngà dày rồi tan hẳn cho núi hiện ra. Lớp .canh-toi pha từ
+   --bg-primary, ở giao diện Sáng là màu ngà, nên thành màn sương cho chữ tối đọc rõ (bố cục ngang: thu gọn quanh khối chữ, xem dưới).
+   Ánh sáng trên bộ quà dịu hơn bình minh: nắng ban ngày trắng hơn (nhuộm ít), bóng trên các mặt nhạt hơn. */
+[data-theme="light"] .canh-as > .canh-as--nhuom {
+  background: color-mix(in srgb, var(--gold-light) 14%, var(--paper));
+}
+
+[data-theme="light"] .canh-as > .canh-as--mat {
+  opacity: calc(var(--canh, 1) * 0.55);
+}
+
+[data-theme="light"] .canh-as > .canh-as--hop {
+  opacity: calc(var(--canh, 1) * 0.7);
+}
+
+[data-theme="light"] .canh-as > .canh-as--khuat {
+  opacity: calc(var(--canh, 1) * 0.55);
+}
+
+[data-theme="light"] .canh-as > .canh-as--nang {
+  opacity: calc(var(--canh, 1) * var(--nang, 0) * 0.4);
+}
+
+/* Màn sương cho chữ tối, bố cục ngang: chỉ quanh khối chữ bên trái (một quầng tròn mềm), không phủ cả nửa trái —
+   trời, đỉnh núi phía trên và biển mây phía dưới vẫn trong. Mép trên / dưới chỉ pha nhẹ vào nền trang. */
+[data-theme="light"] .canh:not(.canh--doc) .canh-toi {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg-primary) 30%, transparent), transparent 9%),
+    linear-gradient(to top, color-mix(in srgb, var(--bg-primary) 62%, transparent), transparent 12%),
+    radial-gradient(46% 72% at 15% 57%, color-mix(in srgb, var(--bg-primary) 80%, transparent) 26%, color-mix(in srgb, var(--bg-primary) 46%, transparent) 60%, transparent);
+}
+
+[data-theme="light"] .canh:not(.canh--doc) .canh-toi::after {
+  background: radial-gradient(40% 70% at 14% 58%, color-mix(in srgb, var(--bg-primary) 50%, transparent) 40%, transparent);
+}
+
+/* Lúc sương chưa tan, bộ quà cũng chìm trong sương (ở bình minh là chìm trong tối) */
+[data-theme="light"] .canh-as > .canh-as--dem {
+  mix-blend-mode: normal;
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+}
+
+/* Máy không có card đồ họa chỉ hiện ảnh tĩnh: nâng sáng bằng bộ lọc cho gần với bản vẽ */
+[data-theme="light"] .canh-nen {
+  filter: brightness(1.42) saturate(1.14) contrast(0.94);
 }
 
 /* Bụi vàng: trên nền ngà dùng vàng đậm hơn cho thấy được */

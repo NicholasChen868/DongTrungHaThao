@@ -18,9 +18,17 @@
   margin-top: var(--space-5);
 }
 
+/* ---------- 404 — lạc đường thì gặp núi (02/01/2027): phông núi xa (.nui-xa), khối chữ đứng giữa một màn cao ---------- */
+.page-hero--lost {
+  display: grid;
+  align-items: center;
+  min-height: min(76svh, 44rem);
+}
+
 /* ---------- CÂU CHUYỆN — bài đọc ngắn kiểu tâm sự (MD-UI-03 vòng 4) ----------
    Hero cùng hệ banner (layout.css). Thân bài: một cột chữ hẹp ~60 ký tự / dòng, chữ thân --fs-read (17 → 20px),
-   đoạn ngắn, khoảng cách đoạn thoáng. Hai chỗ nghỉ mắt: một ảnh thật lọ trong hộp, một câu trích Lora (một lần). */
+   đoạn ngắn, khoảng cách đoạn thoáng. Hai chỗ nghỉ mắt: một ảnh thật lọ trong hộp, một câu trích (một lần).
+   Trang này chỉ dùng ảnh thật: không đặt phông núi (ảnh AI) vào bài tâm sự. */
 .reading-progress {
   position: fixed;
   top: 0;
@@ -106,6 +114,59 @@
 @media (min-width: 768px) {
   .story-quote {
     margin-inline: calc(var(--space-6) * -1) 0;
+  }
+}
+
+/* Chữ cái đầu bài (02/01/2027): chữ "T" lớn ba dòng bằng chữ tiêu đề, màu vàng — dấu hiệu "bài đọc bắt đầu ở đây",
+   như trang mở đầu một cuốn sách. Chỉ đoạn đầu tiên sau lời chào. */
+.story-col > .story-hello + p::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 -0.03em;
+  font-family: var(--font-quote);
+  font-size: 3.55em;
+  font-weight: var(--fw-medium);
+  line-height: 0.8;
+  color: var(--accent-strong);
+}
+
+/* Máy tính rộng (02/01/2027): bài đọc theo lưới của cả site thay vì một cột đứng giữa trang — cột chữ thẳng mép trái
+   với tiêu đề ở hero, bên lề phải là tấm ảnh thật đi theo người đọc suốt bài (đứng yên khi cuộn). Cột chữ vẫn ~60 ký tự / dòng
+   (cửa sổ 960–1100px: cột chữ nhường chỗ cho lề ảnh tối thiểu 13rem, còn khoảng 57 ký tự / dòng). */
+@media (min-width: 960px) {
+  .story-col {
+    display: grid;
+    grid-template-columns: minmax(0, 33em) minmax(13rem, 1fr);
+    column-gap: clamp(2rem, 5vw, 7rem);
+    align-items: start;
+    max-width: calc(var(--container) + var(--gutter) + var(--gutter-left));
+  }
+
+  .story-col > * {
+    grid-column: 1;
+  }
+
+  .story-col > .story-photo-fig {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-7));
+    grid-column: 2;
+    grid-row: 1 / span 24; /* suốt chiều dài bài (bài có ít hàng hơn: các hàng thừa cao 0) */
+    justify-self: end;
+    width: min(100%, 24rem);
+    margin: 0;
+  }
+
+  .story-col > .story-photo-fig .story-photo {
+    width: 100%;
+  }
+
+  .story-col > .story-photo-fig figcaption {
+    text-align: left;
+  }
+
+  /* Câu trích: lớn hơn một nấc, là điểm dừng của bài */
+  .story-quote p {
+    font-size: clamp(1.75rem, 1.2rem + 1.3vw, 2.375rem);
+    line-height: 1.42;
   }
 }
 

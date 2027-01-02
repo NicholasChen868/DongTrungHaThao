@@ -621,6 +621,18 @@
   .motion .unbox-beat--offer .offer-price {
     font-size: clamp(1.75rem, 4.4vw, 2.25rem); /* vừa cột phải, không rớt "/ hộp" xuống dòng */
   }
+
+  /* Cột phải hẹp (khoảng 230–330px): "Khoảng 48.000đ mỗi ngày" và link "Chi tiết" không đủ chỗ đứng chung một hàng
+     (trước 02/01/2027 hai dòng chữ đè lên nhau ở cửa sổ ~856px) → link xuống hàng riêng, ngay dưới giá theo ngày */
+  html:is(.paged, .stepped) .unbox-beat--offer .product-buy--unbox .product-price {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html:is(.paged, .stepped) .unbox-beat--offer .offer-more {
+    justify-self: start;
+    margin-block: -8px -12px;
+    padding-left: 0;
+  }
 }
 
 /* ===================================

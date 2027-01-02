@@ -43,6 +43,11 @@ export function washAt(t) {
     return smooth(0.92, 1.08, t) * (1 - smooth(1.92, 2.08, t)) + smooth(2.92, 3.08, t);
 }
 
+// Dãy núi xa sau lưng nguyên liệu: chỉ ở cảnh 1 ("nguồn gốc Tây Tạng"), tan đúng lúc nền đỏ thẫm của cảnh 2 phủ lên
+export function nuiAt(t) {
+    return 1 - smooth(0.9, 1.06, t);
+}
+
 // Ảnh hoãn tải (data-src / data-srcset → src / srcset), gắn một lần
 export function loadDeferred(img) {
     if (!img) return;
@@ -143,6 +148,7 @@ export function initLifecycle() {
             img.style.setProperty('--out', v.out.toFixed(3));
         });
         life.style.setProperty('--wash', washAt(t).toFixed(3));
+        life.style.setProperty('--nui', nuiAt(t).toFixed(3));
         life.style.setProperty('--life-p', p.toFixed(4));
         for (const [k, v] of Object.entries(swirlAt(t))) life.style.setProperty(`--${k}`, v.toFixed(3));
         const local = Math.min(4, Math.floor(t) + 1);

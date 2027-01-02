@@ -1,8 +1,9 @@
 /* ===================================
-   CHÂN DUNG GIỮA NÚI TUYẾT (01/01/2027, anh Kha duyệt) — phông nền màn đầu của cảnh Mở hộp
+   CHÂN DUNG GIỮA NÚI TUYẾT (01/01/2027, anh Kha duyệt) — phông nền màn đầu + màn kết (chào giá) của cảnh Mở hộp
    Bộ quà thật đứng trên một phiến đá, sau lưng là dãy núi tuyết lúc bình minh (ảnh nền là ảnh AI, data-photo="mau").
-   Chỉ có ở bản cuộn (.motion) + giao diện Tối. Giao diện Sáng, bản tĩnh (giảm chuyển động, không JS) vẫn là màn đầu cũ.
-   Khi người xem cuộn, cảnh tan dần (--canh: 1 → 0, unbox.js đặt) và cảnh Mở hộp tiếp tục như trước.
+   Chỉ có ở bản cuộn (.motion); bản tĩnh (giảm chuyển động, không JS) vẫn là màn đầu cũ. Giao diện Sáng dùng cùng ảnh ở
+   bản "ban ngày" (phần vẽ nâng sáng + sương ngà); khác biệt của giao diện Sáng nằm ở theme.css.
+   Khi người xem cuộn, cảnh tan dần (--canh: 1 → 0, unbox.js đặt), ba màn giữa trên nền phòng chụp, tới màn kết cảnh hiện lại.
 
    Để bộ quà "ăn nhập" với cảnh (nắng sớm thấp, ấm, từ bên TRÁI hơi chếch phía trước), có hai khối lớp phủ đặt đúng lên
    ảnh bộ quà: .canh-dat = bóng trên mặt đá (sau ảnh), .canh-as = ánh sáng trên từng mặt (trước ảnh). Mọi lớp chỉ phủ lên
@@ -17,7 +18,7 @@
 }
 
 /* ---------- Ảnh nền ---------- */
-html.motion:not([data-theme="light"]) .canh {
+html.motion .canh {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -28,7 +29,7 @@ html.motion:not([data-theme="light"]) .canh {
   transition: opacity 0.9s var(--ease-out);
 }
 
-html.motion:not([data-theme="light"]) .canh.is-on {
+html.motion .canh.is-on {
   opacity: 1;
 }
 
@@ -68,6 +69,20 @@ html.motion:not([data-theme="light"]) .canh.is-on {
     linear-gradient(to right, color-mix(in srgb, var(--bg-primary) 80%, transparent), color-mix(in srgb, var(--bg-primary) 48%, transparent) 24%, transparent 47%);
 }
 
+/* Màn kết (--end: 0 → 1), bố cục ngang: khối giá có chữ nhỏ ("mỗi hộp", "/ hộp", giá theo ngày) nằm trên mây sáng →
+   bên trái tối thêm một lớp cho chữ nhỏ đọc rõ */
+.canh-toi::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--end, 0);
+  background: linear-gradient(to right, color-mix(in srgb, var(--bg-primary) 58%, transparent), color-mix(in srgb, var(--bg-primary) 42%, transparent) 26%, transparent 46%);
+}
+
+.canh--doc .canh-toi::after {
+  content: none;
+}
+
 /* Bố cục xếp dọc: từ đáy khung nhìn (--hv) trở xuống là khối chữ, nền tối hẳn; phía trên chỉ tối nhẹ sát header */
 .canh--doc .canh-toi {
   background:
@@ -78,7 +93,7 @@ html.motion:not([data-theme="light"]) .canh.is-on {
 /* ---------- Bộ quà khi có cảnh ---------- */
 /* Trước khi unbox.js đặt bộ quà lên phiến đá: chưa hiện (tránh hiện ở chỗ cũ rồi nhảy). JS không chạy thì
    /chuyen-dong.js bỏ .motion sau 2,5 giây và trang về bản tĩnh; dòng animation dưới là lưới an toàn thứ hai. */
-html.motion:not([data-theme="light"]) .unbox-move[data-shot="tui"]:not(.is-driven) {
+html.motion .unbox-move[data-shot="tui"]:not(.is-driven) {
   opacity: 0;
   animation: canh-cuu 0.01s linear 3s forwards;
 }
@@ -90,7 +105,7 @@ html.motion:not([data-theme="light"]) .unbox-move[data-shot="tui"]:not(.is-drive
 }
 
 /* Khung nhìn chỉ hiện dần, không co giãn (bộ quà phải đứng yên trên phiến đá) */
-html.motion:not([data-theme="light"]) .unbox-view {
+html.motion .unbox-view {
   animation-name: canh-vao;
 }
 
@@ -105,9 +120,14 @@ html.motion:not([data-theme="light"]) .unbox-view {
   clip-path: polygon(0 0, 47.2% 0, 47.2% 37.75%, 87.3% 32.45%, 87.3% 0, 100% 0, 100% 100%, 0 100%);
 }
 
-/* Có cảnh thì không cần mặt bàn và quầng sáng phòng chụp ở màn đầu (màn kết vẫn có) */
+/* Hoa văn nét mảnh ở góc sân khấu: có cảnh thì ẩn (ở giao diện Sáng nó lộ ra dưới mép ảnh nền) */
+#hero[data-canh="on"] .unbox-bg .hero-pattern {
+  opacity: calc(1 - var(--canh, 1));
+}
+
+/* Có cảnh thì không cần mặt bàn và quầng sáng phòng chụp: ở màn đầu lẫn màn kết bộ quà đứng trên phiến đá */
 #hero[data-canh] .unbox-move[data-shot="tui"]::after {
-  opacity: var(--b4, 0);
+  opacity: 0;
 }
 
 #hero[data-canh] .unbox-glow {
@@ -126,7 +146,7 @@ html.motion:not([data-theme="light"]) .unbox-view {
 /* Hai khối lớp phủ: canh.js đặt left / top / width / height trùng khung ảnh bộ quà */
 #hero[data-canh="on"] .canh-dat,
 #hero[data-canh="on"] .canh-as {
-  --muc: color-mix(in srgb, var(--bg-primary) 82%, var(--crimson-deep));
+  --muc: color-mix(in srgb, var(--ink) 82%, var(--crimson-deep));
   position: absolute;
   display: block;
   pointer-events: none;
@@ -261,5 +281,5 @@ html.motion:not([data-theme="light"]) .unbox-view {
 /* Lúc trời chưa hửng: bộ quà còn chìm trong tối, sáng dần theo nắng */
 .canh-as > .canh-as--dem {
   opacity: calc(var(--canh, 1) * (1 - var(--nang, 0)));
-  background: color-mix(in srgb, var(--bg-primary) 74%, transparent);
+  background: color-mix(in srgb, var(--ink) 74%, transparent);
 }

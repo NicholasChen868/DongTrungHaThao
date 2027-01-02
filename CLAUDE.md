@@ -108,7 +108,8 @@ người xem (localStorage, khóa `giao-dien`). Giao diện Sáng chỉ dùng 5 
 `--text-primary` cũ thành nền, chữ tối `--bg-primary` cũ thành chữ. Khi viết CSS mới: màu chữ vàng dùng `--accent-text` /
 `--accent-strong` (không dùng thẳng `--gold-light` / `--gold-primary` làm màu chữ); chỗ phải **luôn tối** (chữ trên nền vàng,
 bóng đổ) dùng `--ink`, chỗ phải **luôn sáng** (chữ trên nền đỏ thẫm) dùng `--paper`. Khác biệt theo từng mục nằm ở
-`src/css/theme.css`. Lưu ý: ở giao diện Sáng "Duy Đức" dùng vàng đậm hơn `--gold-primary` (vàng gốc trên nền ngà chỉ ~2,3 : 1,
+`src/css/theme.css`. Từ 02/01/2027 chữ tiêu đề (h1, h2) và câu trích ở giao diện Sáng màu đỏ thẫm tối (`--crimson-deep`, như chữ in trên
+mặt hộp), chữ thân vẫn tối (anh Kha cho push). Lưu ý: ở giao diện Sáng "Duy Đức" dùng vàng đậm hơn `--gold-primary` (vàng gốc trên nền ngà chỉ ~2,3 : 1,
 không đọc được) — anh Kha xem lại nếu muốn giữ đúng vàng gốc.
 
 ## 📸 QUY TẮC HÌNH ẢNH — QUAN TRỌNG
@@ -147,7 +148,7 @@ không đọc được) — anh Kha xem lại nếu muốn giữ đúng vàng g�
 │                              nét cao; chữ thương hiệu và dòng "Cordyceps Sinensis" giữ nguyên điểm ảnh gốc
 └── that-vien-nang-*.webp    ← viên nang thật trên lụa vàng, in chữ DUY DUC / Maldala (gốc 850px). 19/12/2026: phục chế bằng AI,
                                thêm cỡ 1700 cho màn hình nét cao, chữ in trên viên đã đối chiếu ảnh gốc.
-                               Ảnh nền lớn (.scene-photo): mục Đại lý trang chủ + mục "Bắt đầu thế nào" trang Đại lý
+                               Dùng ở: màn Viên nang của cảnh Mở hộp (trang chủ) + ảnh nền lớn (.scene-photo) mục "Bắt đầu thế nào" trang Đại lý
 ```
 Nguồn gốc: tin đăng "Đông Trùng Hạ Thảo Maldala Duy Đức" (shop "Maldala Duy Đức") trên dropship.thitruongsi.com/product/2107075; anh Kha cho phép tải và dùng (06/12/2026).
 Ảnh `that-vien-nang` anh Kha tải về và xác nhận được phép dùng (07/12/2026).
@@ -160,7 +161,9 @@ Nguồn gốc: tin đăng "Đông Trùng Hạ Thảo Maldala Duy Đức" (shop "
 ```
 ├── vong-doi-*.webp          ← 5 ảnh vòng đời viên nang (Gemini, anh Kha tạo theo viên nang thật)
 ├── canh-nui-1344.webp       ← núi tuyết lúc bình minh + phiến đá (Gemini, anh Kha tạo 01/01/2027; dấu Gemini ở góc đã xóa).
-│                              Phông nền màn đầu trang chủ ở giao diện Tối; bộ quà phía trước vẫn là ảnh thật
+│                              Phông nền màn đầu + màn chào giá trang chủ (Tối: bình minh; Sáng: cùng ảnh, nâng sáng thành ban ngày);
+│                              bộ quà phía trước vẫn là ảnh thật. Từ 02/01/2027 còn làm phông "núi xa" mờ phía sau (.nui-xa) ở cảnh
+│                              Đại lý trang chủ, hero trang Đại lý, trang 404 và bước 1 của vòng đời. KHÔNG dùng ở trang Câu chuyện (trang đó chỉ ảnh thật)
 ├── canh-mat-na.webp         ← không phải ảnh AI: hình bóng (kênh trong suốt) của ảnh that-tui-hop-lo, dùng làm mặt nạ cho các lớp sáng
 └── (ảnh AI cũ không dùng đã xóa khỏi public/images ngày 06/12/2026, còn trong lịch sử git)
 ```
@@ -173,8 +176,9 @@ DongTrungHaThao/
 ├── index.html              ← Trang chủ (từ 19/12/2026): cảnh Mở hộp (#hero, 5 màn: mở đầu → Hộp → Lọ → Viên nang → chào giá + Gọi / Zalo)
 │                             → tờ Chi tiết sản phẩm (#product) → Vòng đời 4 bước (#process) → Cách dùng (#use) → Lời người làm (#voice) → Đại lý (#dealer)
 │                             → Form liên hệ (#partnership). Cảnh Mở hộp: src/modules/unbox.js + src/css/unbox.css + public/chuyen-dong.js
-│                             Màn đầu ở giao diện Tối là "chân dung giữa núi tuyết" (01/01/2027): bộ quà thật đứng trên phiến đá, sau lưng là
-│                             núi tuyết lúc bình minh — src/modules/canh.js + src/css/canh.css, xem DESIGN.md
+│                             Màn đầu và màn chào giá là "chân dung giữa núi tuyết" (01/01/2027; màn chào giá + giao diện Sáng 02/01/2027):
+│                             bộ quà thật đứng trên phiến đá, sau lưng là núi tuyết (Tối: bình minh, Sáng: ban ngày)
+│                             — src/modules/canh.js + src/css/canh.css, xem DESIGN.md
 ├── cau-chuyen.html         ← Câu chuyện thương hiệu
 ├── tuyen-dai-ly.html       ← Chương trình đại lý (liên hệ bằng Gọi / Zalo / form hợp tác ở trang chủ)
 ├── chinh-sach-*.html, dieu-khoan-su-dung.html  ← sinh từ generate_policies.cjs
@@ -185,7 +189,7 @@ DongTrungHaThao/
 │   ├── config.js           ← SĐT, Zalo, key Web3Forms cho JS (form, toast); số hiển thị đã chép trong HTML — đổi số xem TASKS.md
 │   ├── site.js             ← Dùng chung mọi trang: menu mobile, header, hiện dần, ẩn/hiện nút nổi Gọi/Zalo
 │   ├── main.js             ← Trang chủ: hiển thị nội dung từ data/ (cả giá theo ngày) + cảnh Mở hộp + vòng đời + form Web3Forms
-│   ├── modules/            ← render-sections.js (sản phẩm, giá theo ngày), unbox.js (cảnh Mở hộp), canh.js (phông núi tuyết của màn đầu: đặt chỗ, bình minh,
+│   ├── modules/            ← render-sections.js (sản phẩm, giá theo ngày), unbox.js (cảnh Mở hộp), canh.js (phông núi tuyết của màn đầu + màn chào giá: đặt chỗ, bình minh,
 │   │                         vòng lặp vẽ tự dừng khi khuất), canh-ve.js (chỗ DUY NHẤT dùng WebGL), canh-tho.js (luồng phụ chạy canh-ve.js
 │   │                         để mở trang không khựng), lifecycle.js (cuộn vòng đời viên nang),
 │   │                         paged.js (mỗi lần vuốt / lăn một màn: màn cảm ứng và máy tính — xem DESIGN.md)
@@ -337,5 +341,5 @@ node generate_policies.cjs        # sinh lại 3 trang pháp lý sau khi sửa h
 ---
 
 *File này được tạo bởi Antigravity AI — 20/02/2026*
-*Cập nhật lần cuối: 01/01/2027 — Thêm cách làm việc với anh Kha, hướng dẫn làm tiếp trên máy khác, chế độ vuốt từng màn, màn đầu núi tuyết*
+*Cập nhật lần cuối: 02/01/2027 — Cảnh núi tuyết có thêm ở màn chào giá và ở giao diện Sáng (bản ban ngày); phông "núi xa" ở cảnh Đại lý + trang Đại lý; trang Câu chuyện dàn lại*
 *Cập nhật khi có thay đổi lớn về brand, architecture, hoặc workflow.*

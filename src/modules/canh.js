@@ -1,5 +1,5 @@
 // ===================================
-// CANH.JS — "chân dung giữa núi tuyết": phông nền của màn mở đầu trang chủ (01/01/2027, anh Kha duyệt)
+// CANH.JS — "chân dung giữa núi tuyết": phông nền của màn mở đầu + màn kết trang chủ (01/01/2027, anh Kha duyệt)
 // Bộ quà thật đứng trên một phiến đá, sau lưng là dãy núi tuyết lúc bình minh (ảnh AI anh Kha tạo, data-photo="mau").
 // File này lo ba việc:
 //   1. Đặt chỗ: phiến đá trong ảnh nền phải nằm đúng dưới chân bộ quà (tuTheCanh), máy quay tiến tới đâu thì
@@ -9,8 +9,9 @@
 //      (canh-tho.js) để lúc mở trang không khựng; file này chỉ gửi số cho nó. Máy không có WebGL thì hiện ảnh tĩnh.
 //   3. Bình minh lúc mở trang: trời hửng trước, rồi nắng mới chạm tới bộ quà (--nang: 0 … 1 cho các lớp sáng
 //      trong css/canh.css).
-// Chỉ chạy ở bản cuộn (.motion) và giao diện Tối. Đây là VÒNG LẶP DUY NHẤT của cả site: nó dừng khi màn mở đầu
-// khuất (đã cuộn qua), khi tab ẩn, và sau đoạn bình minh thì chỉ vẽ 30 hình / giây (mây trôi rất chậm).
+// Chỉ chạy ở bản cuộn (.motion). Có ở hai chỗ: màn mở đầu và màn kết (chào giá) của cảnh Mở hộp; có ở cả hai giao diện
+// (02/01/2027): Tối = bình minh, Sáng = ban ngày, núi hiện dần ra từ sương. Đây là VÒNG LẶP DUY NHẤT của cả site: nó dừng
+// khi cảnh khuất (đang ở các màn giữa, hoặc đã cuộn qua), khi tab ẩn, và sau đoạn bình minh thì chỉ vẽ 30 hình / giây.
 // Máy yếu thì không lặp: máy chỉ vẽ được WebGL bằng phần mềm (không có card đồ họa; trình duyệt chạy test cũng vậy) thì
 // không dựng WebGL, hiện ảnh tĩnh đã sáng hẳn (mỗi khung hình vẽ bằng CPU làm cả trang khựng nửa giây); máy có card mà
 // đoạn bình minh chạy dưới ~22 hình / giây thì xong bình minh là cho mây đứng yên.
@@ -28,8 +29,21 @@ const em = (x) => 1 - (1 - clamp(x)) ** 4; // nhanh đầu, chậm đuôi
 // sp = rộng / cao của ảnh bộ quà. Thay ảnh nền thì đo lại (và sửa theo ở canh-ve.js: TI_LE, FX, DAY, hình phiến đá trong FS).
 export const CANH = { tiLe: 1344 / 756, fx: 0.665, day: 0.8, q: 0.38, chan: 0.985, sp: 1800 / 1182 };
 
-// Cuộn tới đâu thì cảnh tan tới đó: còn nguyên ở màn đầu, tan hết khi máy quay tiến sát cái lọ
-export const canhAt = (p) => 1 - smooth(0.035, 0.15, p);
+// Cuộn tới đâu thì cảnh tan tới đó: còn nguyên ở màn đầu, tan hết khi máy quay tiến sát cái lọ. Tới màn kết (bộ quà
+// nguyên vẹn hiện lại, kèm giá) thì cảnh trở lại: mở hộp xong, bộ quà lại đứng trên đỉnh núi, lúc này trời đã sáng hẳn.
+export const canhAt = (p) => Math.max(1 - smooth(0.035, 0.15, p), smooth(0.86, 0.9, p));
+
+// Màn kết: máy quay đứng gần hơn màn đầu (bộ quà to hơn tối đa GAN lần). Trả về hệ số phóng quanh điểm chân bộ quà —
+// ảnh nền phóng theo quanh cùng điểm đó nên vẫn phủ kín sân khấu. tt = tư thế mở đầu (tuTheCanh); trai = mép phải khối chữ
+// màn kết (bố cục ngang). Không đủ chỗ (chữ bên trái, mép phải, mép trên khung nhìn) thì giữ nguyên cỡ màn đầu.
+export const GAN = 1.18;
+export function ganKet(tt, W, view, doc, trai = 0) {
+    const { chan, sp } = CANH;
+    const tr = doc ? view.x + 8 : Math.max(0.42 * W, trai);
+    const ph = Math.min(W - (doc ? 8 : 0.03 * W), view.x + view.w - 8);
+    const cao = (((tt.fy - view.y - 8) / chan) * sp) / tt.w;
+    return Math.max(1, Math.min(GAN, (2 * (tt.fx - tr)) / tt.w, (2 * (ph - tt.fx)) / tt.w, cao));
+}
 
 // Tư thế mở đầu khi có cảnh, theo toạ độ sân khấu (rộng W, cao H): khung ảnh nền (x, y, kw, kh) và bộ quà
 // (fx, fy = tâm ngang + chân; w = bề rộng). view = khung nhìn của máy quay trong sân khấu {x, y, w, h};
@@ -81,8 +95,9 @@ export function taoCanh(root, stage, view) {
     const lop = [view?.querySelector('.canh-dat'), view?.querySelector('.canh-as')];
     if (!box || !khung || !img || !lop[0] || !lop[1]) return null;
     const html = document.documentElement;
-    // Có dùng cảnh không: chỉ ở bản cuộn và giao diện Tối
-    const bat = () => html.classList.contains('motion') && html.dataset.theme !== 'light';
+    // Có dùng cảnh không: chỉ ở bản cuộn (cả hai giao diện: Tối là bình minh, Sáng là ban ngày — xem canh-ve.js)
+    const bat = () => html.classList.contains('motion');
+    const ngay = () => (html.dataset.theme === 'light' ? 1 : 0);
 
     let tuThe = null; // tư thế mở đầu đang dùng (tuTheCanh)
     let vx = 0; // góc trên-trái của khung nhìn trong sân khấu
@@ -108,7 +123,7 @@ export function taoCanh(root, stage, view) {
         if (!t0 || giay) t0 = performance.now() - giay * 1000;
     };
     // Số của một khung hình gửi cho phần vẽ. Ảnh nguồn rộng 1344 điểm ảnh và hậu cảnh vốn mờ: vẽ lớn hơn cũng không nét thêm
-    const so = (s, nang) => [Math.round(Math.min(img.naturalWidth, tuThe.kw * Math.min(window.devicePixelRatio || 1, 2))), s, em(s / 3.6), nang, tuThe.w / tuThe.kw];
+    const so = (s, nang) => [Math.round(Math.min(img.naturalWidth, tuThe.kw * Math.min(window.devicePixelRatio || 1, 2))), s, em(s / 3.6), nang, tuThe.w / tuThe.kw, ngay()];
     function canvasMoi() {
         canvas?.remove();
         canvas = document.createElement('canvas');
@@ -170,7 +185,7 @@ export function taoCanh(root, stage, view) {
         chay();
     }
 
-    function tai() { // tải ảnh nền (chỉ khi thật sự dùng cảnh: giao diện Sáng và bản tĩnh không tải)
+    function tai() { // tải ảnh nền (chỉ khi thật sự dùng cảnh: bản tĩnh không tải)
         if (img.dataset.src) {
             img.addEventListener('load', dung, { once: true });
             img.src = img.dataset.src;
@@ -188,7 +203,7 @@ export function taoCanh(root, stage, view) {
         if (veNen && tuThe) veNen(...so(s, nang));
     }
 
-    // Có nên lặp không: cảnh đang hiện, sân khấu trong màn hình, tab đang mở, giao diện Tối, và máy không yếu
+    // Có nên lặp không: cảnh đang hiện, sân khấu trong màn hình, tab đang mở, và máy không yếu
     const nen = () => hien > 0.002 && trongMan && !document.hidden && bat();
     function khung1(now) {
         raf = 0;
@@ -221,12 +236,12 @@ export function taoCanh(root, stage, view) {
 
     return {
         bat,
-        // Đổi giao diện Sáng ↔ Tối lúc đang xem: báo cho unbox.js đo lại
+        // Đổi giao diện Sáng ↔ Tối lúc đang xem: báo cho unbox.js đo lại (máy yếu không lặp thì do() vẽ lại một khung)
         khiDoi(fn) {
             new MutationObserver(fn).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
         },
         // Đo lại theo cỡ sân khấu; trả về tư thế mở đầu (null nếu không dùng cảnh)
-        do(rect, doc, trai) {
+        do(rect, doc, trai, traiKet = trai) {
             if (!bat()) {
                 tuThe = null;
                 hien = 0;
@@ -237,6 +252,7 @@ export function taoCanh(root, stage, view) {
                 return null;
             }
             tuThe = tuTheCanh(stage.clientWidth, stage.clientHeight, rect, doc, trai);
+            tuThe.gan = ganKet(tuThe, stage.clientWidth, rect, doc, traiKet); // màn kết: bộ quà to hơn bấy nhiêu lần
             vx = rect.x;
             vy = rect.y;
             khung.style.width = `${tuThe.kw.toFixed(1)}px`;

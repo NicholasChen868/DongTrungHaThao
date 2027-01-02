@@ -1,6 +1,6 @@
 // Màn đầu "chân dung giữa núi tuyết": phép đặt chỗ là hàm thuần nên kiểm được không cần trình duyệt.
 import { describe, it, expect } from 'vitest';
-import { CANH, tuTheCanh, canhAt } from '../../src/modules/canh.js';
+import { CANH, GAN, tuTheCanh, ganKet, canhAt } from '../../src/modules/canh.js';
 
 // [tên, rộng sân khấu, cao sân khấu, khung nhìn {x, y, w, h}, xếp dọc?]
 const NGANG = [
@@ -72,12 +72,55 @@ describe('Cảnh núi tuyết: đặt bộ quà lên phiến đá', () => {
         expect(canhAt(0)).toBe(1);
         expect(canhAt(0.035)).toBe(1);
         expect(canhAt(0.15)).toBe(0);
-        expect(canhAt(1)).toBe(0);
         let truoc = 1;
         for (let p = 0; p <= 0.2; p += 0.005) {
             const v = canhAt(p);
             expect(v).toBeLessThanOrEqual(truoc);
             truoc = v;
+        }
+    });
+
+    // 02/01/2027: mở hộp xong, bộ quà trở lại đỉnh núi ở màn kết (chào giá)
+    it('ba màn giữa (Hộp, Lọ, Viên nang) không có cảnh; cảnh trở lại đúng lúc bộ quà hiện lại (p = 0,855 … 0,875) và đủ ở màn kết', () => {
+        for (const p of [0.15, 0.41, 0.605, 0.82, 0.855]) expect(canhAt(p), `p = ${p}`).toBe(0);
+        expect(canhAt(0.9)).toBe(1);
+        expect(canhAt(1)).toBe(1);
+        let truoc = 0;
+        for (let p = 0.82; p <= 1; p += 0.005) {
+            const v = canhAt(p);
+            expect(v).toBeGreaterThanOrEqual(truoc);
+            truoc = v;
+        }
+    });
+
+    it('màn kết: máy quay gần hơn màn đầu tối đa GAN lần; bộ quà phóng quanh điểm chân vẫn nằm trong khung nhìn, không lấn khối chữ, không sát mép phải', () => {
+        for (const [W, H] of [[1920, 1012], [1440, 832], [1239, 697], [1024, 700]]) {
+            const view = { x: 0.38 * W, y: 0, w: 0.62 * W, h: H };
+            const tt = tuTheCanh(W, H, view, false, 0.42 * W);
+            const f = ganKet(tt, W, view, false, 0.42 * W);
+            expect(f, `${W}`).toBeGreaterThanOrEqual(1);
+            expect(f, `${W}`).toBeLessThanOrEqual(GAN);
+            const w = tt.w * f;
+            expect(tt.fx - w / 2, `${W}: lấn khối chữ`).toBeGreaterThanOrEqual(0.42 * W - 0.5);
+            expect(tt.fx + w / 2, `${W}: sát mép phải`).toBeLessThanOrEqual(0.97 * W + 0.5);
+            expect(tt.fy - (w / CANH.sp) * CANH.chan, `${W}: tràn mép trên`).toBeGreaterThanOrEqual(view.y + 8 - 0.5);
+        }
+        // đủ chỗ thì gần hơn hẳn (máy tính rộng); khối chữ màn kết rộng thì giữ nguyên cỡ màn đầu chứ không nhỏ đi
+        const view = { x: 547, y: 0, w: 893, h: 832 };
+        const tt = tuTheCanh(1440, 832, view, false, 560);
+        expect(ganKet(tt, 1440, view, false, 560)).toBe(GAN);
+        expect(ganKet(tt, 1440, view, false, tt.fx)).toBe(1);
+    });
+
+    it('màn kết, bố cục xếp dọc: bộ quà to lên nhưng không chạm hai mép màn hình và đỉnh khung nhìn', () => {
+        for (const [W, H, vh] of [[360, 572, 300], [390, 776, 422], [412, 712, 356], [768, 956, 663], [856, 726, 424]]) {
+            const view = { x: 0, y: 0, w: W, h: vh };
+            const tt = tuTheCanh(W, H, view, true);
+            const w = tt.w * ganKet(tt, W, view, true);
+            expect(w, `${W}`).toBeGreaterThanOrEqual(tt.w);
+            expect(tt.fx - w / 2, `${W}: chạm mép trái`).toBeGreaterThanOrEqual(8 - 0.5);
+            expect(tt.fx + w / 2, `${W}: chạm mép phải`).toBeLessThanOrEqual(W - 8 + 0.5);
+            expect(tt.fy - (w / CANH.sp) * CANH.chan, `${W}: tràn đỉnh khung nhìn`).toBeGreaterThanOrEqual(8 - 0.5);
         }
     });
 });

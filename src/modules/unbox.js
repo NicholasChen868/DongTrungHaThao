@@ -10,8 +10,9 @@
 // Máy quay có quán tính: nó đuổi theo vị trí cuộn chứ không nhảy theo từng nấc bánh xe chuột, nên chuyển động liền mạch.
 // Lần mở trang đầu chỉ tải ảnh đầu; ba ảnh còn lại tải khi khách bắt đầu cuộn, ảnh nào chưa về thì cảnh trước đứng lại chờ.
 // Cuộn ngược thì lùi. Chỉ chạy khi cảnh đang trong màn hình và máy quay chưa tới nơi; đứng yên thì không tốn gì.
-// Màn đầu ở giao diện Tối có phông núi tuyết (01/01/2027): bộ quà dùng tư thế riêng, đứng trên phiến đá của ảnh nền;
-// phần đặt chỗ + vẽ cảnh nằm ở canh.js, file này chỉ báo cho nó vị trí bộ quà ở mỗi khung hình.
+// Màn đầu và màn kết có phông núi tuyết (01/01/2027; màn kết + giao diện Sáng từ 02/01/2027): bộ quà dùng tư thế riêng,
+// đứng trên phiến đá của ảnh nền (màn kết máy quay gần hơn); phần đặt chỗ + vẽ cảnh nằm ở canh.js, file này chỉ báo cho nó
+// vị trí bộ quà ở mỗi khung hình.
 // Bản tĩnh (giảm chuyển động / không JS) do CSS lo, file này không đụng tới.
 // ===================================
 
@@ -131,7 +132,7 @@ export function initUnbox() {
     const flash = view.querySelector('.unbox-flash');
     if (!M.tui || !M.hop || !M.vien || beats.length !== BEATS.length) throw new Error('Thiếu phần tử của cảnh Mở hộp');
     root.dataset.mode = 'live';
-    // Màn đầu "chân dung giữa núi tuyết" (bản cuộn + giao diện Tối): bộ quà đứng trên phiến đá của ảnh nền (xem canh.js)
+    // Màn đầu + màn kết "chân dung giữa núi tuyết" (bản cuộn): bộ quà đứng trên phiến đá của ảnh nền (xem canh.js)
     const canh = taoCanh(root, stage, view);
     // Màn cảm ứng: mỗi lần vuốt một màn (năm điểm dừng, xem paged.js)
     const paged = isPaged();
@@ -150,7 +151,8 @@ export function initUnbox() {
     let wV = 0;
     let hV = 0;
     let tl = [];
-    let K0 = { U: 1, x: 0, y: 0 }; // tư thế mở đầu (cũng là tư thế kết: bộ quà nguyên vẹn)
+    let K0 = { U: 1, x: 0, y: 0 }; // tư thế "phòng chụp": bộ quà nằm gọn giữa khung nhìn
+    let KE = K0; // tư thế kết (bộ quà nguyên vẹn hiện lại, kèm giá). Có cảnh núi tuyết thì bộ quà đứng lại trên phiến đá
     let sTui = 1; // tỉ lệ ứng với bề rộng bố cục của ảnh túi (lúc to nhất)
     let sHop = 1; // … của ảnh hộp mở (lúc cầm lọ)
     let loaded = false;
@@ -173,24 +175,32 @@ export function initUnbox() {
         tl = timeline(wV, hV, cx, rest);
         const K = keyframes(wV, hV, cx, rest);
         K0 = K[0];
-        // Có cảnh núi tuyết: màn đầu dùng tư thế riêng (bộ quà nhỏ hơn, đứng đúng trên phiến đá); màn kết vẫn là K0
+        // Có cảnh núi tuyết: màn đầu và màn kết dùng tư thế riêng (bộ quà đứng đúng trên phiến đá; màn kết máy quay gần hơn)
         vx = view.offsetLeft;
         vy = view.offsetTop;
-        let trai = 0; // bố cục ngang: mép phải của khối chữ màn đầu (+ một khe), bộ quà không lấn qua
-        if (canh && side.matches) {
+        // bố cục ngang: mép phải của khối chữ (+ một khe), bộ quà không lấn qua
+        const mepChu = (beat) => {
+            if (!canh || !side.matches) return 0;
             const left = stage.getBoundingClientRect().left;
-            for (const el of beats[0].children) {
+            let r = 0;
+            for (const el of beat.children) {
                 const b = el.getBoundingClientRect();
-                if (b.width && b.height) trai = Math.max(trai, b.right - left);
+                if (b.width && b.height) r = Math.max(r, b.right - left);
             }
-            trai += 24;
-        }
-        const tt = canh?.do({ x: vx, y: vy, w: wV, h: hV }, !side.matches, trai);
+            return r + 24;
+        };
+        const tt = canh?.do({ x: vx, y: vy, w: wV, h: hV }, !side.matches, mepChu(beats[0]), mepChu(beats[BEATS.length - 1]));
+        KE = K0;
         if (tt) {
-            const s = tt.w / T.w;
-            const KS = { U: T.u * s, x: tt.fx - tt.w / 2 - vx + T.ax * s, y: tt.fy - (tt.w / CANH.sp) * CANH.chan - vy + T.ay * s };
+            const dung = (f) => { // bộ quà to gấp f lần tư thế mở đầu, chân vẫn đặt đúng chỗ trên phiến đá
+                const w = tt.w * f;
+                const s = w / T.w;
+                return { U: T.u * s, x: tt.fx - w / 2 - vx + T.ax * s, y: tt.fy - (w / CANH.sp) * CANH.chan - vy + T.ay * s };
+            };
+            const KS = dung(1);
             tl[0] = { p: 0, ...KS };
             tl[1] = { p: 0.035, ...KS };
+            KE = dung(tt.gan);
         }
         sTui = (K[1].U * 1.42) / T.u; // ảnh túi to nhất lúc màn trập mở
         sHop = (K[3].U * 1.04) / H.u; // ảnh hộp mở lúc cầm lọ
@@ -265,10 +275,10 @@ export function initUnbox() {
         const cam = cameraAt(tl, p);
         const hopOk = ready(shotHop);
         const vienOk = ready(shotVien);
-        const jar0 = { x: K0.x, y: K0.y - K0.U * 0.55 }; // tâm cái lọ trong bộ quà ở tư thế mở đầu / kết
+        const jar0 = { x: KE.x, y: KE.y - KE.U * 0.55 }; // tâm cái lọ trong bộ quà ở tư thế kết
 
-        // Ảnh túi + hộp + lọ: mở đầu đi theo máy quay; tắt khi màn trập mở ra ảnh hộp; cuối cảnh hiện lại ở tư thế mở đầu
-        const c1 = p > 0.6 ? K0 : cam;
+        // Ảnh túi + hộp + lọ: mở đầu đi theo máy quay; tắt khi màn trập mở ra ảnh hộp; cuối cảnh hiện lại ở tư thế kết
+        const c1 = p > 0.6 ? KE : cam;
         const s1 = c1.U / T.u;
         const x1 = c1.x - T.ax * s1;
         const y1 = c1.y - T.ay * s1;
@@ -303,7 +313,7 @@ export function initUnbox() {
             put(iris.vien, { '--ix': `${cam.x.toFixed(1)}px`, '--iy': `${iy.toFixed(1)}px`, '--ir': `${r.toFixed(1)}px` });
         } else if (p > 0.86) {
             const t = smooth(0.865, 0.945, p) ** 0.8;
-            const r = lerp(far(jar0.x, jar0.y) * 1.5, K0.U * 0.4, t);
+            const r = lerp(far(jar0.x, jar0.y) * 1.5, KE.U * 0.4, t);
             put(iris.vien, { '--ix': `${jar0.x.toFixed(1)}px`, '--iy': `${jar0.y.toFixed(1)}px`, '--ir': `${r.toFixed(1)}px` });
         } else {
             iris.vien.style.setProperty('--ir', '99999px');
@@ -315,7 +325,7 @@ export function initUnbox() {
         if (flash) {
             const f = [bell(p, 0.2, 0.028) * 0.5, bell(p, 0.7, 0.03) * 0.42, bell(p, 0.94, 0.02) * 0.45];
             const k = f.indexOf(Math.max(...f));
-            const at = [{ x: cam.x, y: cam.y - cam.U * 0.55, r: cam.U * 2.6 }, { x: cam.x, y: iy, r: hV * 0.5 }, { x: jar0.x, y: jar0.y, r: K0.U * 2.4 }][k];
+            const at = [{ x: cam.x, y: cam.y - cam.U * 0.55, r: cam.U * 2.6 }, { x: cam.x, y: iy, r: hV * 0.5 }, { x: jar0.x, y: jar0.y, r: KE.U * 2.4 }][k];
             put(flash, { '--flash': f[k].toFixed(3), '--fx': `${at.x.toFixed(1)}px`, '--fy': `${at.y.toFixed(1)}px`, '--fr': `${at.r.toFixed(1)}px` });
         }
 
@@ -398,7 +408,7 @@ export function initUnbox() {
         new ResizeObserver(() => { if (seen) snap(); seen = true; }).observe(view);
     }
     document.fonts?.ready?.then(snap).catch(() => {});
-    canh?.khiDoi(snap); // đổi giao diện Sáng ↔ Tối: màn đầu đổi giữa tư thế có cảnh và tư thế thường
+    canh?.khiDoi(snap); // đổi giao diện Sáng ↔ Tối: cảnh đổi giữa bình minh và ban ngày (máy yếu không lặp thì vẽ lại một khung)
     for (const ev of ['touchstart', 'pointerdown', 'keydown', 'wheel']) window.addEventListener(ev, loadRest, { once: true, passive: true });
     // Chế độ từng màn: cú vuốt đầu tiên đã sang ngay màn Hộp, nên ba ảnh sau tải sớm (ngay khi trang tải xong, lúc rảnh)
     // thay vì chờ chạm — không ảnh hưởng lần vẽ đầu

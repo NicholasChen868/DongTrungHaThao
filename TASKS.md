@@ -116,6 +116,77 @@ MD-UI-03 bỏ câu "Mỗi viên là 100% … nguyên chất" khỏi trang Câu c
 
 ---
 
+## Rà toàn web, nâng một tầng — 02/01/2027 (anh Kha: "rà lại toàn web… nó phải chất, mở ra phải wow"; anh Kha cho commit và push 02/01/2027)
+
+Anh Kha xem vòng đầu (mục dưới) và chưa ưng hai điều: **giao diện Sáng chưa đẹp**, và muốn **làm tiếp các chỗ khác** của web.
+
+Xong là:
+- [x] Giao diện Sáng: cảnh núi trong và rực (giữ tương phản + màu, bỏ lớp sương phủ cả cảnh; sương chỉ còn quanh khối chữ), màn đầu + màn chào giá
+- [x] Cảnh núi (màn đầu + màn chào giá, hai giao diện): dãy núi rõ nét hơn hẳn — giảm độ mờ hậu cảnh từ 90% xuống 34% (bản trước núi bị nhòe)
+- [x] Trang chủ, cảnh Đại lý: có phông "núi xa" (dãy núi tuyết mờ phía sau) thay nền phẳng, hai giao diện
+- [x] Trang Đại lý: phần mở đầu có cùng phông "núi xa" sau bộ quà
+- [x] Trang Câu chuyện: chữ cái đầu lớn; máy tính từ 960px dàn theo lưới, ảnh thật đi theo người đọc ở lề phải, câu trích lớn hơn. Không đổi chữ, không thêm ảnh
+- [x] Build + unit + e2e đạt; 2 bài test theo quy tắc cũ ("mục Đại lý không có ảnh", "trang Đại lý không có ảnh AI") viết lại theo quy tắc mới
+
+Vòng 3 (anh Kha: "tiếp tục nâng cấp và cứ lặp lại"):
+- [x] Cảnh núi nét hơn trên màn hình nét cao (màn của anh Kha phóng ảnh nguồn 1344 điểm ảnh lên ~1,4 lần): phần vẽ cộng lại chi tiết
+      ở thân núi và phiến đá (mức vừa phải; mức mạnh làm lộ vân "sơn dầu" của ảnh AI)
+- [x] Trang 404: khối chữ đứng giữa một màn cao, sau lưng là phông núi xa ("lạc đường thì gặp núi"), hai giao diện
+- [ ] Đã thử rồi bỏ: phông núi xa trôi theo cuộn bằng animation-timeline — hàm chờ animation của bộ test sẽ treo; lợi ít, không đáng sửa bộ test
+
+Vòng 4:
+- [x] Vòng đời, bước 1 "Chọn nguyên liệu… nguồn gốc Tây Tạng": sau lưng nguyên liệu là dãy núi xa, sang bước 2 (nền đỏ thẫm) thì tan;
+      chỉ ở bản cuộn, danh sách bước tĩnh không có. Hai giao diện. Thêm 1 unit test (`nuiAt`)
+
+Vòng 5:
+- [x] Rà lại các màn vừa đổi trên điện thoại 390 × 844 và máy tính bảng 768 × 1024 (màn đầu, màn giá, vòng đời bước 1, Đại lý, 404,
+      Câu chuyện; hai giao diện): không thấy lỗi bố cục
+- [x] In ra giấy: phông núi (chỉ trang trí) không in — trước đó trang Đại lý và trang 404 sẽ in cả ảnh núi sau chữ
+- [x] Test e2e mới cho quy tắc "núi xa": vòng đời bước 1 có núi / bước 2 tan / bước 3 không hiện lại / giảm chuyển động không có,
+      trang 404, in ra giấy thì ẩn
+
+Đã kiểm sau vòng 5: build đạt, 67 unit test đạt, e2e 118 đạt + 1 bỏ qua (chưa có key Web3Forms).
+
+Vòng 6:
+- [x] Giao diện Sáng: chữ tiêu đề (h1, h2) và hai câu trích đổi từ đen sang **đỏ thẫm tối** (`--crimson-deep`), như chữ in trên mặt hộp vàng.
+      Trước đó giao diện Sáng chỉ có ngà + đen + vàng, mất hẳn màu đỏ của hộp. Vẫn không có mảng tối nào (đúng quy tắc 19/12).
+      Tương phản trên nền ngà khoảng 13 : 1, trên nền vàng (cảnh Cách dùng) khoảng 6 : 1
+
+Đã kiểm sau vòng 6: build đạt, 67 unit test đạt, e2e 118 đạt + 1 bỏ qua.
+
+Việc cho các vòng sau (chưa làm):
+- Giao diện Sáng, các mục giữa trang chủ: chờ anh Kha quyết có cho dải đỏ thẫm trở lại không (chữ tiêu đề đã đỏ thẫm ở vòng 6)
+
+Quy tắc đổi (anh Kha cho push 02/01/2027): tấm ảnh núi (ảnh AI) giờ dùng thêm làm phông trang trí ở cảnh Đại lý trang chủ, hero trang Đại lý, trang 404
+và bước 1 của vòng đời.
+Trang Câu chuyện **giữ nguyên quy tắc chỉ ảnh thật** (không đặt ảnh núi AI vào bài tâm sự của Bố).
+
+Chưa làm / gợi ý vòng sau:
+- Các mục giữa trang chủ ở giao diện Sáng (vòng đời, Lời người làm) vẫn cùng một màu ngà, ít điểm nhấn. Muốn mạnh hơn thì cho một dải đỏ thẫm
+  trở lại giao diện Sáng — trái với quy tắc 19/12 "giao diện Sáng không có mảng tối", cần anh quyết.
+- Thêm ảnh nền: anh tạo thêm 1–2 tấm cùng phong cách (ví dụ bãi cỏ cao nguyên nơi đông trùng mọc) thì cảnh Đại lý và trang Đại lý có phông riêng, không lặp ảnh màn đầu.
+- Chưa thử trên điện thoại thật, Safari, Firefox.
+
+## Cảnh núi ở màn chào giá + giao diện Sáng — 02/01/2027 (vòng đầu của đợt trên; đã push cùng đợt)
+
+Rà lại cả web ở khung anh đang xem (1239 × 765) + điện thoại, hai giao diện. Sau màn đầu núi tuyết, hai chỗ kém hẳn:
+màn chào giá (bộ quà lơ lửng trên nền phẳng) và giao diện Sáng (không có cảnh núi). Chi tiết: DESIGN.md mục "Màn đầu + màn kết".
+
+Xong là:
+- [x] Màn chào giá (màn 5 của cảnh Mở hộp): bộ quà trở lại phiến đá giữa núi tuyết, máy quay gần hơn màn đầu (tối đa 1,18 lần), mọi cỡ màn hình
+- [x] Giao diện Sáng có cảnh núi "ban ngày" ở màn đầu và màn chào giá: cùng ảnh nền, nâng sáng + sương ngà; mở trang thì sương tan, núi hiện ra
+- [x] Sửa lỗi cũ ở cửa sổ ~680–959px: dòng "Khoảng 48.000đ mỗi ngày" đè lên link "Chi tiết" (link xuống hàng riêng)
+- [x] Build + unit + e2e đạt; test theo quy tắc đổi được viết lại (ghi dưới)
+
+Quy tắc đổi (anh Kha cho push 02/01/2027): cảnh núi có ở **hai màn** (đầu + kết) và **hai giao diện**; giao diện Sáng giờ có tải ảnh nền (117 kB).
+Test viết lại: bài "giao diện Sáng giữ màn đầu cũ, không tải ảnh nền" → "cảnh núi có ở cả hai giao diện, chỉ giảm chuyển động mới giữ màn cũ";
+bài màn đầu bỏ dòng "màn kết không có cảnh". Test mới: màn kết đứng đúng trên phiến đá ở 6 cỡ, không đè chữ giá; 3 unit test (`canhAt` ở màn kết, `ganKet`).
+
+Chưa kiểm / còn lại:
+- Chưa thử trên điện thoại thật, Safari, Firefox.
+- Máy không có card đồ họa: giao diện Sáng hiện ảnh tĩnh nâng sáng bằng bộ lọc, không có sương tan (vân ảnh AI lộ hơn bản vẽ).
+- Hai chỗ em thấy còn yếu, chưa làm: cảnh Đại lý trang chủ (chỉ có chữ trên nền đen) và trang Câu chuyện (một cột chữ dài, ít nhịp).
+
 ## Màn đầu "chân dung giữa núi tuyết" — 01/01/2027 (anh Kha duyệt và cho push)
 
 Anh Kha xem một đoạn phim trên Facebook và muốn màn đầu "wow như xem phim": cảnh Tây Tạng hùng vĩ phía sau, **bộ quà là chủ thể ở tiền cảnh**
@@ -148,10 +219,10 @@ Chưa kiểm / còn lại:
 - Máy không có card đồ họa (vẽ WebGL bằng phần mềm) chỉ thấy ảnh nền tĩnh, không có mây trôi, hậu cảnh không mờ.
 - Ảnh nền chỉ 1344 × 756: núi hơi mềm trên màn lớn. Anh có bản lớn hơn (từ 2560 bề ngang) hoặc bản dọc 9:16 cho điện thoại thì thay.
 - Bộ quà vốn chụp sáng đều trong phòng nên soi thật gần vẫn hơi phẳng. Muốn hơn nữa: nhờ Gemini chiếu sáng lại khung ghép, giữ chữ bao bì từ ảnh thật.
-- Màn kết (chào giá) và giao diện Sáng chưa có cảnh này — làm tiếp nếu anh muốn.
+- ~~Màn kết (chào giá) và giao diện Sáng chưa có cảnh này~~ → làm 02/01/2027, xem mục trên.
 - Bản thử cũ nằm ở thư mục `thu/` (không commit, không lên web), xóa được.
 
-## Cảnh "Lời của Bố" ở trang chủ — 01/01/2027 (anh Kha chọn hướng A; chờ anh xem rồi mới commit)
+## Cảnh "Lời của Bố" ở trang chủ — 01/01/2027 (anh Kha chọn hướng A; đã push 01/01/2027)
 
 - [x] Thêm cảnh `#voice` giữa Cách dùng và Đại lý: câu trích nguyên văn từ trang Câu chuyện, chữ nghiêng lớn trên nền đỏ thẫm,
       người nói + nút "Đọc câu chuyện". Vào chuỗi lăn / vuốt (12 cảnh). Chi tiết: DESIGN.md, Component 18.
@@ -159,21 +230,21 @@ Chưa kiểm / còn lại:
 - [ ] **Hỏi Bố:** có đồng ý đưa câu "Mỗi viên nang tôi làm ra…" ra trang chủ không; dòng người nói "Người làm ra Maldala Duy Đức"
       có đúng không (TASKS đang chờ xác nhận Bố là nhà sản xuất hay phân phối; vế "tôi bỏ cả mẻ" cũng thuộc việc đó).
 
-## Chữ tiêu đề mới: Noto Serif Display — 01/01/2027 (anh Kha chọn; chờ anh xem rồi mới commit)
+## Chữ tiêu đề mới: Noto Serif Display — 01/01/2027 (anh Kha chọn; đã push 01/01/2027)
 
 - [x] Đổi chữ tiêu đề cả web từ Lora sang Noto Serif Display (tự lưu, gói `@fontsource/noto-serif-display`; gỡ gói Lora).
 - [x] Chữ nhỏ đậm hơn một nấc (tên thương hiệu); font dự phòng đo lại; tiêu đề bước vòng đời khép khoảng cách chữ ở màn 1280–1365px.
 - [x] Dựng lại ảnh chia sẻ link và biểu tượng web bằng font mới (`scripts/dung-anh-chia-se.mjs`).
 - [ ] Anh Kha xem trên điện thoại thật và ở giao diện Sáng.
 
-## Font tự lưu, mã QR Zalo, tờ in A4 — 01/01/2027 (anh Kha chọn hướng 2 + 3; chờ anh xem rồi mới commit)
+## Font tự lưu, mã QR Zalo, tờ in A4 — 01/01/2027 (anh Kha chọn hướng 2 + 3; đã push 01/01/2027)
 
 - [x] Font tự lưu trong web, bỏ Google Fonts ở cả 7 trang và CSP. Thêm 2 gói dev `@fontsource/lora`, `@fontsource/be-vietnam-pro`.
 - [x] Mã QR Zalo ở mục Liên hệ (màn từ 960px). Thêm gói dev `qrcode` + `scripts/tao-qr-zalo.mjs`.
 - [x] Tờ giới thiệu in A4 từ trang chủ (một trang). 3 test e2e + 2 unit test mới.
 - [ ] Anh Kha thử quét mã QR bằng điện thoại thật (em chưa quét thử được) và in thử một tờ ra giấy.
 
-## Rà lại ở kích thước thật — 01/01/2027 (chờ anh Kha xem rồi mới commit)
+## Rà lại ở kích thước thật — 01/01/2027 (đã push 01/01/2027)
 
 Soi 48 màn điện thoại (Tối + Sáng), máy tính 1440 × 900 (tờ Chi tiết, form báo lỗi, chân trang) và khung 877 × 755.
 
@@ -182,7 +253,7 @@ Soi 48 màn điện thoại (Tối + Sáng), máy tính 1440 × 900 (tờ Chi ti
 - [x] Hai test e2e hỏng trên Ubuntu (GitHub): test dấu niêm đo bằng font thật; test nút nổi trang Câu chuyện nhận 3 nấc (Linux) thay vì phải hơn 3.
 - [ ] Chờ lượt chạy trên GitHub để biết hai test đó đã đạt trên Ubuntu chưa.
 
-## Máy tính: mỗi lần lăn một cảnh — 01/01/2027 (anh Kha yêu cầu; chờ anh xem rồi mới commit)
+## Máy tính: mỗi lần lăn một cảnh — 01/01/2027 (anh Kha yêu cầu; đã push 01/01/2027)
 
 Anh Kha: trên máy tính "không phải kiểu con lăn chuột nó chậm thì chuyển cảnh chậm", chuyển cảnh không phụ thuộc con lăn.
 

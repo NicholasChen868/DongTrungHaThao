@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import * as renderSections from '../../src/modules/render-sections.js';
 import { cleanText, renderProduct } from '../../src/modules/render-sections.js';
-import { shotAt, washAt } from '../../src/modules/lifecycle.js';
+import { shotAt, washAt, nuiAt } from '../../src/modules/lifecycle.js';
 import { product } from '../../data/products.js';
 import { processSteps } from '../../data/processSteps.js';
 
@@ -77,6 +77,15 @@ describe('vòng đời viên nang', () => {
         expect(washAt(1.5)).toBe(1);
         expect(washAt(2.5)).toBe(0);
         expect(washAt(3.5)).toBe(1);
+    });
+
+    // 02/01/2027: bước 1 ("nguồn gốc Tây Tạng") có dãy núi xa phía sau
+    it('dãy núi xa chỉ ở cảnh 1: còn nguyên khi đang xem cảnh 1, tan hết khi nền đỏ thẫm của cảnh 2 phủ kín, các cảnh sau không có', () => {
+        expect(nuiAt(0)).toBe(1);
+        expect(nuiAt(0.5)).toBe(1);
+        expect(nuiAt(0.9)).toBe(1);
+        for (const t of [1.06, 1.5, 2.5, 3.5, 4]) expect(nuiAt(t), `t = ${t}`).toBe(0);
+        expect(nuiAt(1.08)).toBeLessThanOrEqual(1 - washAt(1.08)); // không lộ qua nền đỏ thẫm
     });
 });
 

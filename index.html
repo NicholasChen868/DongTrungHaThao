@@ -131,7 +131,7 @@
       <span class="snap-stop" data-k="4" aria-hidden="true"></span>
       <div class="unbox-stage">
         <div class="unbox-bg" aria-hidden="true"><svg class="hero-pattern" viewBox="0 0 600 600" focusable="false"><path d="M300 580C198 515 73 503 -11 441M300 580C199 484 63 435 -20 348M300 580C227 472 111 402 53 305M300 580C241 442 133 334 88 213M300 580C274 442 193 322 177 201M300 580C301 421 245 267 253 130M300 580C333 438 308 290 343 169M300 580C365 440 374 281 435 163M300 580C383 473 415 336 492 247M300 580C409 486 476 352 574 276M300 580C411 521 488 416 587 371M300 580C429 542 535 451 648 425M120 580A180 180 0 0 1 480 580M60 580A240 240 0 0 1 540 580" /></svg></div>
-        <!-- Chân dung giữa núi tuyết (01/01/2027, anh Kha duyệt): phông nền của màn đầu ở bản cuộn, giao diện Tối. Ảnh nền là ảnh AI
+        <!-- Chân dung giữa núi tuyết (01/01/2027, anh Kha duyệt): phông nền của màn đầu + màn chào giá ở bản cuộn (Tối: bình minh, Sáng: ban ngày). Ảnh nền là ảnh AI
              (data-photo="mau", anh Kha tạo bằng Gemini), chỉ tải khi dùng tới; bộ quà phía trước vẫn là ảnh thật. Xem src/modules/canh.js -->
         <div class="canh" aria-hidden="true">
           <div class="canh-khung"><img class="canh-nen" data-src="/images/canh-nui-1344.webp" width="1344" height="756" alt="" aria-hidden="true" loading="lazy" decoding="async" data-photo="mau" /></div>
@@ -313,6 +313,8 @@
       <span class="snap-stop" data-k="2" aria-hidden="true"></span>
       <span class="snap-stop" data-k="3" aria-hidden="true"></span>
       <div class="life-stage">
+        <!-- Núi xa (02/01/2027): bước 1 "Chọn nguyên liệu … nguồn gốc Tây Tạng" có dãy núi mờ phía sau, sang bước 2 thì tan (ảnh AI, chỉ trang trí) -->
+        <div class="nui-xa life-nui" aria-hidden="true"><img src="/images/canh-nui-1344.webp" width="1344" height="756" alt="" aria-hidden="true" loading="lazy" decoding="async" data-photo="mau" /></div>
         <div class="life-wash" aria-hidden="true"></div>
         <div class="life-glow" aria-hidden="true"></div>
         <!-- Lớp hạt phía sau vật thể (trôi chậm theo cuộn) -->
@@ -422,7 +424,9 @@
       </div>
     </section>
 
-    <section class="section scene-dark" id="dealer" aria-labelledby="dealerTitle" data-fab-avoid>
+    <section class="section scene-dark co-nui" id="dealer" aria-labelledby="dealerTitle" data-fab-avoid>
+      <!-- Núi xa (02/01/2027): phông đỉnh núi Tây Tạng mờ phía xa, cùng tấm ảnh nền của màn đầu (ảnh AI, chỉ trang trí) -->
+      <div class="nui-xa" aria-hidden="true"><img src="/images/canh-nui-1344.webp" width="1344" height="756" alt="" aria-hidden="true" loading="lazy" decoding="async" data-photo="mau" /></div>
       <div class="container split">
         <div class="split-text">
           <p class="page-kicker">Hợp tác · Đại lý</p>
